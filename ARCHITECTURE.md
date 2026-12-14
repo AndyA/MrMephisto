@@ -60,8 +60,8 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    StagePointers["stage_object_data_pointers<br/>one-based stage lookup"]
-    Layouts["Stage layout streams<br/>48 three-byte staircase descriptors<br/>plus metadata"]
+    StagePointers["stairs_layout_pointers<br/>one-based level lookup"]
+    Layouts["Stairs layout streams<br/>48 three-byte staircase descriptors<br/>plus metadata"]
     StagePointers --> Layouts
 
     Layouts --> StageInit["initialise_stage"]
