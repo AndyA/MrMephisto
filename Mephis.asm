@@ -21,7 +21,7 @@
 ; &0F8D-&0FFF  unclassified text/data fragment
 ; &10E5-&209C  graphics and game tables
 ; &210E-&211B  CRTC register values
-; &22F5-&24B6  object/level data
+; &22F5-&24B6  stage layout streams
 ; &2516-&2595  graphics
 ; &2C30-&2CCF  tables and game data
 ; &2D90-&2F0F  graphics
@@ -2995,7 +2995,14 @@ ORG &0A00
     STA screen_ptr+1             ; &22F2
     RTS                          ; &22F4
 
-; Game object/level data; exact format not fully classified.
+; Stage 1 and stage 4 share this layout stream. It contains 16 rows of
+; three staircase descriptors per row; each descriptor is type, X, width.
+; The six-byte metadata trailer is copied to &05FB-&0600; two further
+; bytes are copied to &0601-&0602, overlapping the next stream's first
+; record (or code after stage 3). For stages 1-3, its first three bytes
+; also supply background-feature IDs; the remaining fields feed exit/
+; item logic.
+.stage1_and_stage4_layout_data
     EQUB &04, &00, &4C, &00, &00, &00, &00, &00, &00, &05, &20, &28 ; &22F5  ..L....... (
     EQUB &00, &00, &00, &00, &00, &00, &01, &22, &26, &00, &00, &00 ; &2301  ......."&...
     EQUB &00, &00, &00, &05, &24, &24, &00, &00, &00, &00, &00, &00 ; &230D  ....$$......
@@ -3008,7 +3015,10 @@ ORG &0A00
     EQUB &01, &36, &12, &00, &00, &00, &00, &00, &00, &05, &38, &10 ; &2361  .6........8.
     EQUB &00, &00, &00, &00, &00, &00, &01, &3A, &0E, &00, &00, &00 ; &236D  .......:....
     EQUB &00, &00, &00, &04, &00, &4C, &00, &00, &00, &00, &00, &00 ; &2379  .....L......
-    EQUB &48, &FF, &FF, &02, &00, &00, &04, &01, &14, &04, &34, &32 ; &2385  H.........42
+    EQUB &48, &FF, &FF, &02, &00, &00                             ; &2385  H.....
+; Stage 2 stream, 150 bytes after the stage-1/stage-4 stream.
+.stage2_layout_data
+    EQUB &04, &01, &14, &04, &34, &32                             ; &238B  ....42
     EQUB &00, &00, &00, &05, &06, &0A, &05, &3A, &0A, &05, &64, &14 ; &2391  .......:..d.
     EQUB &01, &08, &08, &01, &3C, &08, &01, &66, &12, &05, &0A, &20 ; &239D  ....<..f...
     EQUB &00, &00, &00, &05, &68, &10, &01, &0C, &1E, &00, &00, &00 ; &23A9  ....h.......
@@ -3021,6 +3031,8 @@ ORG &0A00
     EQUB &00, &00, &00, &05, &08, &0A, &05, &3C, &0A, &00, &00, &00 ; &23FD  .......<....
     EQUB &01, &0A, &08, &01, &3E, &08, &00, &00, &00, &04, &00, &15 ; &2409  ....>.......
     EQUB &04, &36, &31, &00, &00, &00, &10, &50, &80, &03, &01, &02 ; &2415  .61....P....
+; Stage 3 stream, 150 bytes after the stage-2 stream.
+.stage3_layout_data
     EQUB &04, &00, &4C, &00, &00, &00, &00, &00, &00, &05, &00, &16 ; &2421  ..L.........
     EQUB &05, &62, &16, &00, &00, &00, &01, &04, &14, &01, &64, &14 ; &242D  .b........d.
     EQUB &00, &00, &00, &05, &06, &12, &05, &66, &12, &00, &00, &00 ; &2439  .......f....
@@ -3667,8 +3679,8 @@ ORG &0A00
     BNE asr1                     ; &28AD
     RTS                          ; &28AF
 
-; Stage-indexed pointers into game object/level data. The stage number is
-; one-based, so the low/high-byte lookups use this table's base -2/-1.
+; One-based stage pointers into the layout streams; stages 1 and 4 share
+; the first stream. Lookups use this table's base -2/-1.
 .stage_object_data_pointers
     EQUB &F5, &22, &8B, &23, &21, &24, &F5, &22                 ; &28B0  .".#!$."
 ; Entry: no arguments.
