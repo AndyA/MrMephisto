@@ -39,11 +39,16 @@ OSWRCH = &FFEE
 OSWORD = &FFF1
 OSBYTE = &FFF4
 
+USERV = &0200
+BRKV = &0202
+IRQ1V = &0204
+
 load_address = &1A00
 high_scores = &0400
 screen_base = &4000
 sound_parameter_buffer = &0500
 speech_parameter_buffer = &05D0
+saved_irq1v = &05F9
 
 key_up = &14
 key_down = &15
@@ -56,6 +61,8 @@ score_bcd_0 = &1D
 score_bcd_1 = &1E
 score_bcd_2 = &1F
 score_bcd_3 = &20
+
+sound_enabled = &5A
 
 ; BBC MOS VDU commands: https://tobylobster.github.io/mos/mos/S-s5.html
 CARRIAGE_RETURN$ = CHR$(&0D) ; print_inline uses OSASCI, which adds a line feed
@@ -271,7 +278,7 @@ ORG &0A00
     SEI                          ; &0B75
 .L0B76
     LDA (&00),Y                  ; &0B76
-    STA &0200,Y                  ; &0B78
+    STA USERV,Y                  ; &0B78  Restore the MOS default vector table
     DEY                          ; &0B7B
     BPL L0B76                    ; &0B7C
     CLI                          ; &0B7E
@@ -280,11 +287,11 @@ ORG &0A00
     LDY #&00                     ; &0B83
     JSR OSBYTE                   ; &0B85  &F7: set BREAK interception flag
     LDA #&F8                     ; &0B88
-    LDX #&1B                     ; &0B8A
+    LDX #<L0B1B                  ; &0B8A
     LDY #&00                     ; &0B8C
     JSR OSBYTE                   ; &0B8E  &F8: set low byte of BREAK interceptor address
     LDA #&F9                     ; &0B91
-    LDX #&0B                     ; &0B93
+    LDX #>L0B1B                  ; &0B93
     LDY #&00                     ; &0B95
     JSR OSBYTE                   ; &0B97  &F9: set high byte of BREAK interceptor address
     LDA #&8C                     ; &0B9A
@@ -294,10 +301,10 @@ ORG &0A00
 .L0BA3
     JSR define_envelope          ; &0BA3
     JSR initialise_high_scores   ; &0BA6
-    LDA #&39                     ; &0BA9
-    STA &0202                    ; &0BAB
-    LDA #&0B                     ; &0BAE
-    STA &0203                    ; &0BB0
+    LDA #<L0B39                  ; &0BA9
+    STA BRKV                     ; &0BAB
+    LDA #>L0B39                  ; &0BAE
+    STA BRKV+1                   ; &0BB0
     LDX #&07                     ; &0BB3
 .L0BB5
     LDA L0A09,X                  ; &0BB5
@@ -726,7 +733,7 @@ ORG &0A00
     STY score_bcd_2              ; &100F
     STY score_bcd_3              ; &1011
     DEY                          ; &1013
-    STY &5A                      ; &1014
+    STY sound_enabled            ; &1014
     STY &5C                      ; &1016
     JSR L3377                    ; &1018
 ; Start again at stage 1 after completing a set of stages.
@@ -814,14 +821,14 @@ ORG &0A00
 .install_game_irq
     PHP                          ; &10AA
     SEI                          ; &10AB
-    LDA &0204                    ; &10AC
-    STA &05F9                    ; &10AF
-    LDA &0205                    ; &10B2
-    STA &05FA                    ; &10B5
+    LDA IRQ1V                    ; &10AC
+    STA saved_irq1v              ; &10AF
+    LDA IRQ1V+1                  ; &10B2
+    STA saved_irq1v+1            ; &10B5
     LDA #<frame_timer_irq        ; &10B8
-    STA &0204                    ; &10BA
+    STA IRQ1V                    ; &10BA
     LDA #>frame_timer_irq        ; &10BD
-    STA &0205                    ; &10BF
+    STA IRQ1V+1                  ; &10BF
     LDA #&90                     ; &10C2
     STA &72                      ; &10C4
     LDA #&5F                     ; &10C6
@@ -835,10 +842,10 @@ ORG &0A00
     SEI                          ; &10D1
     LDA #&40                     ; &10D2
     STA &FE6E                    ; &10D4
-    LDA &05F9                    ; &10D7
-    STA &0204                    ; &10DA
-    LDA &05FA                    ; &10DD
-    STA &0205                    ; &10E0
+    LDA saved_irq1v              ; &10D7
+    STA IRQ1V                    ; &10DA
+    LDA saved_irq1v+1            ; &10DD
+    STA IRQ1V+1                  ; &10E0
     PLP                          ; &10E3
     RTS                          ; &10E4
 
@@ -3185,7 +3192,7 @@ ORG &0A00
     EQUB &FF,&FF,&00,&00,&00,&00,&00,&00                 ; &3155  ........
 ; X and Y contain the caller's sound parameter block address.
 .play_sound_if_enabled
-    LDA &5A                      ; &315D
+    LDA sound_enabled            ; &315D
     BEQ L3166                    ; &315F
     LDA #&07                     ; &3161
     JMP OSWORD                   ; &3163  &07: queue a sound
@@ -3998,7 +4005,7 @@ ORG &0A00
     STA &FE64                    ; &3BA5
     STA &FE65                    ; &3BA8
 .L3BAB
-    JMP (&05F9)                  ; &3BAB
+    JMP (saved_irq1v)            ; &3BAB
 .start_frame_timer
     LDA &72                      ; &3BAE
     STA &FE64                    ; &3BB0
