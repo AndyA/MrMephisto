@@ -192,19 +192,19 @@ MENU_PROMPT_POSITION$ = CHR$(&13) + CHR$(&18) ; column 19, row 24
 MENU_INPUT_POSITION$ = CHR$(&26) + CHR$(&18)  ; column 38, row 24
 SCORE_WINDOW_BOUNDS$ = CHR$(&01) + CHR$(&15) + CHR$(&26) + CHR$(&03) ; left, bottom, right, top
 
-; INLINE_TEXT "text" calls print_inline, compressing each run of spaces
+; PR "text" calls print_inline, compressing each run of spaces
 ; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
 ; cannot be represented as literals in this encoding. Set
 ; inline_text_literal_spaces to TRUE in a local scope to emit spaces literally.
 inline_text_literal_spaces = FALSE
-MACRO INLINE_TEXT text
+MACRO PR text
     JSR print_inline
     IF LEN(text) > 0
         padded_text = CHR$(1) + text + CHR$(1)
         FOR pos, 2, LEN(padded_text) - 1
             char = ASC(MID$(padded_text, pos, 1))
             IF char = 0 OR char >= &A0
-                ERROR "INLINE_TEXT cannot encode NUL or characters &A0-&FF"
+                ERROR "PR cannot encode NUL or characters &A0-&FF"
             ELIF char <> &20 OR inline_text_literal_spaces
                 EQUB char
             ELIF MID$(padded_text, pos - 1, 1) <> " "
@@ -333,7 +333,7 @@ ORG &0A00
     BNE sck1                     ; &0A67
     JMP select_control_key       ; &0A69
 .redefine_controls
-    INLINE_TEXT MODE_CHANGE$ + MODE_TELETEXT$ ; &0A6C
+    PR MODE_CHANGE$ + MODE_TELETEXT$ ; &0A6C
     LDA #&E5                     ; &0A72
     LDX #&01                     ; &0A74
     JSR OSBYTE                   ; &0A76  &E5: read/write Escape key interpretation
@@ -351,21 +351,21 @@ ORG &0A00
 .rdc2
     TXA                          ; &0A8F
     PHA                          ; &0A90
-    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CR$ ; &0A91
+    PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CR$ ; &0A91
     PLA                          ; &0AA6
     TAX                          ; &0AA7
     DEX                          ; &0AA8
     BNE rdc2                     ; &0AA9
-    INLINE_TEXT CR$ + CR$ + CR$ + CHR$(&81) + "  Press key for" + CR$ + CR$ + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
+    PR CR$ + CR$ + CR$ + CHR$(&81) + "  Press key for" + CR$ + CR$ + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
     JSR select_control_key       ; &0ACA
     STX key_up                   ; &0ACD
-    INLINE_TEXT CR$ + CR$ + CHR$(&83) + "    Down  :" + CHR$(&88) ; &0ACF
+    PR CR$ + CR$ + CHR$(&83) + "    Down  :" + CHR$(&88) ; &0ACF
     JSR select_control_key       ; &0ADE
     STX key_down                 ; &0AE1
-    INLINE_TEXT CR$ + CR$ + CHR$(&83) + "    Left  :" + CHR$(&88) ; &0AE3
+    PR CR$ + CR$ + CHR$(&83) + "    Left  :" + CHR$(&88) ; &0AE3
     JSR select_control_key       ; &0AF2
     STX key_left                 ; &0AF5
-    INLINE_TEXT CR$ + CR$ + CHR$(&83) + "    Right :" + CHR$(&88) ; &0AF7
+    PR CR$ + CR$ + CHR$(&83) + "    Right :" + CHR$(&88) ; &0AF7
     JSR select_control_key       ; &0B07
     STX key_right                ; &0B0A
     LDA #&0F                     ; &0B0C
@@ -462,11 +462,11 @@ ORG &0A00
     LDX #&00                     ; &0BBF
     JSR OSBYTE                   ; &0BC1  &0F: flush all buffers
     JSR display_high_scores      ; &0BC4
-    INLINE_TEXT CR$ + CR$ + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CR$ + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
+    PR CR$ + CR$ + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CR$ + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
 .smm1
 {
     inline_text_literal_spaces = TRUE
-    INLINE_TEXT POSITION_TEXT_CURSOR$ + MENU_PROMPT_POSITION$ + "L" + CHR$(&89) + "to load" + POSITION_TEXT_CURSOR$ + MENU_INPUT_POSITION$ ; &0C08
+    PR POSITION_TEXT_CURSOR$ + MENU_PROMPT_POSITION$ + "L" + CHR$(&89) + "to load" + POSITION_TEXT_CURSOR$ + MENU_INPUT_POSITION$ ; &0C08
 }
     LDA #&00                     ; &0C1B
     STA control_selection        ; &0C1D
@@ -474,7 +474,7 @@ ORG &0A00
     BCC smm2                     ; &0C22
 {
     inline_text_literal_spaces = TRUE
-    INLINE_TEXT POSITION_TEXT_CURSOR$ + MENU_PROMPT_POSITION$ + "S" + CHR$(&89) + "to save" + POSITION_TEXT_CURSOR$ + MENU_INPUT_POSITION$ ; &0C24
+    PR POSITION_TEXT_CURSOR$ + MENU_PROMPT_POSITION$ + "S" + CHR$(&89) + "to save" + POSITION_TEXT_CURSOR$ + MENU_INPUT_POSITION$ ; &0C24
 }
     JSR poll_menu_input          ; &0C37
     BCS smm1                     ; &0C3A
@@ -545,7 +545,7 @@ ORG &0A00
     RTS                          ; &0CA5
 .transfer_high_scores
     PHA                          ; &0CA6
-    INLINE_TEXT DEFINE_TEXT_WINDOW$ + SCORE_WINDOW_BOUNDS$ + CLEAR_TEXT_WINDOW$ ; &0CA7
+    PR DEFINE_TEXT_WINDOW$ + SCORE_WINDOW_BOUNDS$ + CLEAR_TEXT_WINDOW$ ; &0CA7
     LDX #&12                     ; &0CB1
 .ths1
     LDA score_file_control_block,X ; &0CB3
@@ -752,18 +752,18 @@ ORG &0A00
     INX                          ; &0EBC
     RTS                          ; &0EBD
 .display_high_scores
-    INLINE_TEXT MODE_CHANGE$ + MODE_TELETEXT$ ; &0EBE
+    PR MODE_CHANGE$ + MODE_TELETEXT$ ; &0EBE
     JSR play_default_tone        ; &0EC4
     LDX #&02                     ; &0EC7
 .dhs1
     TXA                          ; &0EC9
     PHA                          ; &0ECA
-    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CR$ ; &0ECB
+    PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CR$ ; &0ECB
     PLA                          ; &0EE3
     TAX                          ; &0EE4
     DEX                          ; &0EE5
     BNE dhs1                     ; &0EE6
-    INLINE_TEXT CR$ + CR$ + CR$ ; &0EE8
+    PR CR$ + CR$ + CR$ ; &0EE8
     LDX #&00                     ; &0EEF
 .dhs2
     JSR print_high_score_value   ; &0EF1
