@@ -1,9 +1,12 @@
 BEEBASM ?= $(HOME)/.local/bin/beebasm
 
-.PHONY: all verify
+.PHONY: all verify test
 .DELETE_ON_ERROR:
 
 all: verify
+
+test: verify
+	sh tests/check_print_inline.sh "$(BEEBASM)"
 
 verify: out/Mephis
 	@set -e; \

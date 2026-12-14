@@ -48,6 +48,43 @@ key_down = &15
 key_left = &16
 key_right = &17
 
+; INLINE_TEXT "text" calls print_inline, compressing each run of spaces
+; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
+; cannot be represented as literals in this encoding. Set
+; inline_text_literal_spaces to TRUE in a local scope to emit spaces literally.
+inline_text_literal_spaces = FALSE
+MACRO INLINE_TEXT text
+    JSR print_inline
+    IF LEN(text) > 0
+        padded_text = CHR$(1) + text + CHR$(1)
+        FOR pos, 2, LEN(padded_text) - 1
+            char = ASC(MID$(padded_text, pos, 1))
+            IF char = 0 OR char >= &A0
+                ERROR "INLINE_TEXT cannot encode NUL or characters &A0-&FF"
+            ELIF char <> &20 OR inline_text_literal_spaces
+                EQUB char
+            ELIF MID$(padded_text, pos - 1, 1) <> " "
+                FOR last, pos, LEN(padded_text) - 1
+                    IF MID$(padded_text, last + 1, 1) <> " "
+                        count = last - pos + 1
+                        IF MID$(padded_text, pos, count) = STRING$(count, " ")
+                            IF count >= 96
+                                FOR chunk, 1, count DIV 96
+                                    EQUB &A0
+                                NEXT
+                            ENDIF
+                            IF count MOD 96 <> 0
+                                EQUB 256 - (count MOD 96)
+                            ENDIF
+                        ENDIF
+                    ENDIF
+                NEXT
+            ENDIF
+        NEXT
+    ENDIF
+    EQUB 0
+ENDMACRO
+
 ORG &0A00
 .game_entry
     JMP L0B5D                    ; &0A00
@@ -121,10 +158,7 @@ ORG &0A00
     BNE L0A46                    ; &0A67
     JMP select_control_key       ; &0A69
 .redefine_controls
-    JSR print_inline             ; &0A6C
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &16,&07,&00                                     ; &0A6F  ...
+    INLINE_TEXT CHR$(&16) + CHR$(&07) ; &0A6C
     LDA #&E5                     ; &0A72
     LDX #&01                     ; &0A74
     JSR OSBYTE                   ; &0A76  &E5: read/write Escape key interpretation
@@ -142,40 +176,21 @@ ORG &0A00
 .L0A8F
     TXA                          ; &0A8F
     PHA                          ; &0A90
-    JSR print_inline             ; &0A91
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &83,&9D,&84,&8D,&F5,&4B,&65,&79,&FF,&64,&65,&66 ; &0A94  .....Key.def
-    EQUB &69,&6E,&65,&72,&0D,&00                         ; &0AA0  iner..
+    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CHR$(&0D) ; &0A91
     PLA                          ; &0AA6
     TAX                          ; &0AA7
     DEX                          ; &0AA8
     BNE L0A8F                    ; &0AA9
-    JSR print_inline             ; &0AAB
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &0D,&0D,&0D,&81,&FE,&50,&72,&65,&73,&73,&FF,&6B ; &0AAE  .....Press.k
-    EQUB &65,&79,&FF,&66,&6F,&72,&0D,&0D,&83,&FC,&55,&70 ; &0ABA  ey.for....Up
-    EQUB &FC,&3A,&88,&00                                 ; &0AC6  .:..
+    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&0D) + CHR$(&81) + "  Press key for" + CHR$(&0D) + CHR$(&0D) + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
     JSR select_control_key       ; &0ACA
     STX key_up                   ; &0ACD
-    JSR print_inline             ; &0ACF
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &0D,&0D,&83,&FC,&44,&6F,&77,&6E,&FE,&3A,&88,&00 ; &0AD2  ....Down.:..
+    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&83) + "    Down  :" + CHR$(&88) ; &0ACF
     JSR select_control_key       ; &0ADE
     STX key_down                 ; &0AE1
-    JSR print_inline             ; &0AE3
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &0D,&0D,&83,&FC,&4C,&65,&66,&74,&FE,&3A,&88,&00 ; &0AE6  ....Left.:..
+    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&83) + "    Left  :" + CHR$(&88) ; &0AE3
     JSR select_control_key       ; &0AF2
     STX key_left                 ; &0AF5
-    JSR print_inline             ; &0AF7
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &0D,&0D,&83,&FC,&52,&69,&67,&68,&74,&FF,&3A,&88 ; &0AFA  ....Right.:.
-    EQUB &00                                             ; &0B06  .
+    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&83) + "    Right :" + CHR$(&88) ; &0AF7
     JSR select_control_key       ; &0B07
     STX key_right                ; &0B0A
     LDA #&0F                     ; &0B0C
@@ -272,30 +287,20 @@ ORG &0A00
     LDX #&00                     ; &0BBF
     JSR OSBYTE                   ; &0BC1  &0F: flush all buffers
     JSR display_high_scores      ; &0BC4
-    JSR print_inline             ; &0BC7
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &0D,&0D,&FB,&50,&72,&65,&73,&73,&88,&53,&50,&41 ; &0BCA  ...Press.SPA
-    EQUB &43,&45,&89,&66,&6F,&72,&FF,&61,&6E,&6F,&74,&68 ; &0BD6  CE.for.anoth
-    EQUB &65,&72,&FF,&67,&61,&6D,&65,&0D,&88,&4B,&89,&74 ; &0BE2  er.game..K.t
-    EQUB &6F,&FF,&64,&65,&66,&69,&6E,&65,&FF,&6B,&65,&79 ; &0BEE  o.define.key
-    EQUB &73,&2C,&88,&F6,&48,&69,&FF,&53,&63,&6F,&72,&65 ; &0BFA  s,..Hi.Score
-    EQUB &73,&00                                         ; &0C06  s.
+    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CHR$(&0D) + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
 .L0C08
-    JSR print_inline             ; &0C08
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &1F,&13,&18,&4C,&89,&74,&6F,&20,&6C,&6F,&61,&64 ; &0C0B  ...L.to load
-    EQUB &1F,&26,&18,&00                                 ; &0C17  .&..
+{
+    inline_text_literal_spaces = TRUE
+    INLINE_TEXT CHR$(&1F) + CHR$(&13) + CHR$(&18) + "L" + CHR$(&89) + "to load" + CHR$(&1F) + "&" + CHR$(&18) ; &0C08
+}
     LDA #&00                     ; &0C1B
     STA &1C                      ; &0C1D
     JSR poll_menu_input          ; &0C1F
     BCC L0C3C                    ; &0C22
-    JSR print_inline             ; &0C24
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &1F,&13,&18,&53,&89,&74,&6F,&20,&73,&61,&76,&65 ; &0C27  ...S.to save
-    EQUB &1F,&26,&18,&00                                 ; &0C33  .&..
+{
+    inline_text_literal_spaces = TRUE
+    INLINE_TEXT CHR$(&1F) + CHR$(&13) + CHR$(&18) + "S" + CHR$(&89) + "to save" + CHR$(&1F) + "&" + CHR$(&18) ; &0C24
+}
     JSR poll_menu_input          ; &0C37
     BCS L0C08                    ; &0C3A
 .L0C3C
@@ -365,10 +370,7 @@ ORG &0A00
     RTS                          ; &0CA5
 .transfer_high_scores
     PHA                          ; &0CA6
-    JSR print_inline             ; &0CA7
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &1C,&01,&15,&26,&03,&0C,&00                     ; &0CAA  ...&...
+    INLINE_TEXT CHR$(&1C) + CHR$(&01) + CHR$(&15) + "&" + CHR$(&03) + CHR$(&0C) ; &0CA7
     LDX #&12                     ; &0CB1
 .L0CB3
     LDA L0CC9,X                  ; &0CB3
@@ -573,28 +575,18 @@ ORG &0A00
     INX                          ; &0EBC
     RTS                          ; &0EBD
 .display_high_scores
-    JSR print_inline             ; &0EBE
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &16,&07,&00                                     ; &0EC1  ...
+    INLINE_TEXT CHR$(&16) + CHR$(&07) ; &0EBE
     JSR play_default_tone        ; &0EC4
     LDX #&02                     ; &0EC7
 .L0EC9
     TXA                          ; &0EC9
     PHA                          ; &0ECA
-    JSR print_inline             ; &0ECB
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &83,&9D,&84,&8D,&F7,&48,&69,&FF,&53,&63,&6F,&72 ; &0ECE  .....Hi.Scor
-    EQUB &65,&FF,&54,&61,&62,&6C,&65,&0D,&00             ; &0EDA  e.Table..
+    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CHR$(&0D) ; &0ECB
     PLA                          ; &0EE3
     TAX                          ; &0EE4
     DEX                          ; &0EE5
     BNE L0EC9                    ; &0EE6
-    JSR print_inline             ; &0EE8
-
-; Inline text/VDU data for the routine at &0F25.
-    EQUB &0D,&0D,&0D,&00                                 ; &0EEB  ....
+    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&0D) ; &0EE8
     LDX #&00                     ; &0EEF
 .L0EF1
     JSR print_high_score_value   ; &0EF1
