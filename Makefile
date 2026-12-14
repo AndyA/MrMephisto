@@ -7,6 +7,7 @@ all: verify
 
 test: verify
 	sh tests/check_print_inline.sh "$(BEEBASM)"
+	sh tests/check_sprite_rows.sh "$(BEEBASM)"
 
 verify: out/Mephis
 	@set -e; \
