@@ -43,6 +43,24 @@ USERV = &0200
 BRKV = &0202
 IRQ1V = &0204
 
+; User VIA registers.
+user_via_port_b = &FE60
+user_via_port_a = &FE61
+user_via_ddr_b = &FE62
+user_via_ddr_a = &FE63
+user_via_timer1_counter_low = &FE64
+user_via_timer1_counter_high = &FE65
+user_via_timer1_latch_low = &FE66
+user_via_timer1_latch_high = &FE67
+user_via_timer2_counter_low = &FE68
+user_via_timer2_counter_high = &FE69
+user_via_shift = &FE6A
+user_via_aux_control = &FE6B
+user_via_peripheral_control = &FE6C
+user_via_interrupt_flags = &FE6D
+user_via_interrupt_enable = &FE6E
+user_via_port_a_no_handshake = &FE6F
+
 load_address = &1A00
 high_scores = &0400
 screen_base = &4000
@@ -841,7 +859,7 @@ ORG &0A00
     PHP                          ; &10D0
     SEI                          ; &10D1
     LDA #&40                     ; &10D2
-    STA &FE6E                    ; &10D4
+    STA user_via_interrupt_enable ; &10D4
     LDA saved_irq1v              ; &10D7
     STA IRQ1V                    ; &10DA
     LDA saved_irq1v+1            ; &10DD
@@ -3992,29 +4010,29 @@ ORG &0A00
     BNE L3B6C                    ; &3B8E
     RTS                          ; &3B90
 .frame_timer_irq
-    LDA &FE6D                    ; &3B91
+    LDA user_via_interrupt_flags ; &3B91
     AND #&40                     ; &3B94
     BEQ L3BAB                    ; &3B96
     DEC &75                      ; &3B98
     BPL L3BA3                    ; &3B9A
-    STA &FE6E                    ; &3B9C
+    STA user_via_interrupt_enable ; &3B9C
     STA &71                      ; &3B9F
     BEQ L3BAB                    ; &3BA1
 .L3BA3
     LDA #&FF                     ; &3BA3
-    STA &FE64                    ; &3BA5
-    STA &FE65                    ; &3BA8
+    STA user_via_timer1_counter_low ; &3BA5
+    STA user_via_timer1_counter_high ; &3BA8
 .L3BAB
     JMP (saved_irq1v)            ; &3BAB
 .start_frame_timer
     LDA &72                      ; &3BAE
-    STA &FE64                    ; &3BB0
+    STA user_via_timer1_counter_low ; &3BB0
     LDA &73                      ; &3BB3
-    STA &FE65                    ; &3BB5
+    STA user_via_timer1_counter_high ; &3BB5
     LDA &74                      ; &3BB8
     STA &75                      ; &3BBA
     LDA #&C0                     ; &3BBC
-    STA &FE6E                    ; &3BBE
+    STA user_via_interrupt_enable ; &3BBE
     LDA #&00                     ; &3BC1
     STA &71                      ; &3BC3
     RTS                          ; &3BC5
