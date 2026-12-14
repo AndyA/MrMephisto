@@ -176,10 +176,11 @@ item_collected = &79
 stage_exit_target = &7A
 joystick_x_high = &7B
 joystick_y_high = &7C
+
 mos_error_pointer = &FD
 
 ; BBC MOS VDU commands: https://tobylobster.github.io/mos/mos/S-s5.html
-CARRIAGE_RETURN$ = CHR$(&0D) ; print_inline uses OSASCI, which adds a line feed
+CR$ = CHR$(&0D) ; print_inline uses OSASCI, which adds a line feed
 CLEAR_TEXT_WINDOW$ = CHR$(&0C)
 MODE_CHANGE$ = CHR$(&16)
 DEFINE_TEXT_WINDOW$ = CHR$(&1C)
@@ -350,21 +351,21 @@ ORG &0A00
 .rdc2
     TXA                          ; &0A8F
     PHA                          ; &0A90
-    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CARRIAGE_RETURN$ ; &0A91
+    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CR$ ; &0A91
     PLA                          ; &0AA6
     TAX                          ; &0AA7
     DEX                          ; &0AA8
     BNE rdc2                     ; &0AA9
-    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&81) + "  Press key for" + CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
+    INLINE_TEXT CR$ + CR$ + CR$ + CHR$(&81) + "  Press key for" + CR$ + CR$ + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
     JSR select_control_key       ; &0ACA
     STX key_up                   ; &0ACD
-    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&83) + "    Down  :" + CHR$(&88) ; &0ACF
+    INLINE_TEXT CR$ + CR$ + CHR$(&83) + "    Down  :" + CHR$(&88) ; &0ACF
     JSR select_control_key       ; &0ADE
     STX key_down                 ; &0AE1
-    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&83) + "    Left  :" + CHR$(&88) ; &0AE3
+    INLINE_TEXT CR$ + CR$ + CHR$(&83) + "    Left  :" + CHR$(&88) ; &0AE3
     JSR select_control_key       ; &0AF2
     STX key_left                 ; &0AF5
-    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&83) + "    Right :" + CHR$(&88) ; &0AF7
+    INLINE_TEXT CR$ + CR$ + CHR$(&83) + "    Right :" + CHR$(&88) ; &0AF7
     JSR select_control_key       ; &0B07
     STX key_right                ; &0B0A
     LDA #&0F                     ; &0B0C
@@ -461,7 +462,7 @@ ORG &0A00
     LDX #&00                     ; &0BBF
     JSR OSBYTE                   ; &0BC1  &0F: flush all buffers
     JSR display_high_scores      ; &0BC4
-    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CARRIAGE_RETURN$ + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
+    INLINE_TEXT CR$ + CR$ + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CR$ + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
 .smm1
 {
     inline_text_literal_spaces = TRUE
@@ -757,12 +758,12 @@ ORG &0A00
 .dhs1
     TXA                          ; &0EC9
     PHA                          ; &0ECA
-    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CARRIAGE_RETURN$ ; &0ECB
+    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CR$ ; &0ECB
     PLA                          ; &0EE3
     TAX                          ; &0EE4
     DEX                          ; &0EE5
     BNE dhs1                     ; &0EE6
-    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CARRIAGE_RETURN$ ; &0EE8
+    INLINE_TEXT CR$ + CR$ + CR$ ; &0EE8
     LDX #&00                     ; &0EEF
 .dhs2
     JSR print_high_score_value   ; &0EF1
