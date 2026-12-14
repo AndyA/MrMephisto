@@ -68,6 +68,7 @@ user_via_port_a_no_handshake = &FE6F
 load_address = &1A00
 high_scores = &0400
 screen_base = &4000
+screen_row_bytes = &0280
 sound_parameter_buffer = &0500
 speech_parameter_buffer = &05D0
 saved_irq1v = &05F9
@@ -1399,9 +1400,9 @@ ORG &0A00
     LDA #&9A                     ; &20F2
     LDX #&14                     ; &20F4
     JSR OSBYTE                   ; &20F6  &9A: write video ULA control register
-    LDY #<&4280                  ; &20F9
+    LDY #<(screen_base + screen_row_bytes) ; &20F9
     STY screen_ptr               ; &20FB
-    LDA #>&4280                  ; &20FD
+    LDA #>(screen_base + screen_row_bytes) ; &20FD
     STA screen_ptr+1             ; &20FF
     LDY #&00                     ; &2101
     TYA                          ; &2103
@@ -1680,20 +1681,20 @@ ORG &0A00
 .next_screen_column_after_16_scanlines
     SEC                          ; &22D9
     LDA screen_ptr               ; &22DA
-    SBC #&F8                     ; &22DC
+    SBC #<(2 * screen_row_bytes - &08) ; &22DC
     STA screen_ptr               ; &22DE
     LDA screen_ptr+1             ; &22E0
-    SBC #&04                     ; &22E2
+    SBC #>(2 * screen_row_bytes - &08) ; &22E2
     STA screen_ptr+1             ; &22E4
     RTS                          ; &22E6
 ; As above, after advancing eight scanlines.
 .next_screen_column_after_8_scanlines
     SEC                          ; &22E7
     LDA screen_ptr               ; &22E8
-    SBC #&78                     ; &22EA
+    SBC #<(screen_row_bytes - &08) ; &22EA
     STA screen_ptr               ; &22EC
     LDA screen_ptr+1             ; &22EE
-    SBC #&02                     ; &22F0
+    SBC #>(screen_row_bytes - &08) ; &22F0
     STA screen_ptr+1             ; &22F2
     RTS                          ; &22F4
 
@@ -1925,10 +1926,10 @@ ORG &0A00
     BNE ass2                     ; &264F
     CLC                          ; &2651
     LDA screen_ptr               ; &2652
-    ADC #&78                     ; &2654
+    ADC #<(screen_row_bytes - &08) ; &2654
     STA screen_ptr               ; &2656
     LDA screen_ptr+1             ; &2658
-    ADC #&02                     ; &265A
+    ADC #>(screen_row_bytes - &08) ; &265A
     STA screen_ptr+1             ; &265C
 .ass2
     RTS                          ; &265E
@@ -2883,10 +2884,10 @@ ORG &0A00
 .advance_screen_character_row
     LDA screen_ptr               ; &2D22
     CLC                          ; &2D24
-    ADC #&80                     ; &2D25
+    ADC #<screen_row_bytes       ; &2D25
     STA screen_ptr               ; &2D27
     LDA screen_ptr+1             ; &2D29
-    ADC #&02                     ; &2D2B
+    ADC #>screen_row_bytes       ; &2D2B
     STA screen_ptr+1             ; &2D2D
     RTS                          ; &2D2F
 .L2D30
@@ -3027,10 +3028,10 @@ ORG &0A00
 .L2F4D
     LDA screen_ptr               ; &2F4D
     CLC                          ; &2F4F
-    ADC #&40                     ; &2F50
+    ADC #<(screen_row_bytes - &40) ; &2F50
     STA screen_ptr               ; &2F52
     LDA screen_ptr+1             ; &2F54
-    ADC #&02                     ; &2F56
+    ADC #>(screen_row_bytes - &40) ; &2F56
     STA screen_ptr+1             ; &2F58
     RTS                          ; &2F5A
 .L2F5B
@@ -3733,10 +3734,10 @@ ORG &0A00
     BNE l3738_4                  ; &375A
     SEC                          ; &375C
     LDA screen_ptr               ; &375D
-    SBC #&F8                     ; &375F
+    SBC #<(6 * screen_row_bytes - &08) ; &375F
     STA screen_ptr               ; &3761
     LDA screen_ptr+1             ; &3763
-    SBC #&0E                     ; &3765
+    SBC #>(6 * screen_row_bytes - &08) ; &3765
     STA screen_ptr+1             ; &3767
     RTS                          ; &3769
 .L376A
