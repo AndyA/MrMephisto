@@ -35,6 +35,10 @@ OSWRCH = &FFEE
 OSWORD = &FFF1
 OSBYTE = &FFF4
 
+load_address = &1A00
+high_scores = &0400
+screen_base = &4000
+
 ORG &0A00
 .game_entry
 .L0A00
@@ -60,7 +64,7 @@ ORG &0A00
     PHA                          ; &0A1D
     LDA #&81                     ; &0A1E
     LDY #&FF                     ; &0A20
-    JSR OSBYTE                   ; &0A22
+    JSR OSBYTE                   ; &0A22  &81: test a particular key
     TYA                          ; &0A25
     ASL A                        ; &0A26
     PLA                          ; &0A27
@@ -115,7 +119,7 @@ ORG &0A00
     EQUB &16,&07,&00                                     ; &0A6F  ...
     LDA #&E5                     ; &0A72
     LDX #&01                     ; &0A74
-    JSR OSBYTE                   ; &0A76
+    JSR OSBYTE                   ; &0A76  &E5: read/write Escape key interpretation
     LDA #&00                     ; &0A79
     STA &14                      ; &0A7B
     STA &15                      ; &0A7D
@@ -168,20 +172,20 @@ ORG &0A00
     STX &17                      ; &0B0A
     LDA #&0F                     ; &0B0C
     LDX #&01                     ; &0B0E
-    JSR OSBYTE                   ; &0B10
+    JSR OSBYTE                   ; &0B10  &0F: flush current input buffer
     LDA #&E5                     ; &0B13
     LDX #&00                     ; &0B15
-    JSR OSBYTE                   ; &0B17
+    JSR OSBYTE                   ; &0B17  &E5: read/write Escape key interpretation
     RTS                          ; &0B1A
 .L0B1B
     LDA #&F7                     ; &0B1B
     LDX #&00                     ; &0B1D
     LDY #&00                     ; &0B1F
-    JSR OSBYTE                   ; &0B21
+    JSR OSBYTE                   ; &0B21  &F7: set BREAK interception flag
     LDA #&C8                     ; &0B24
     LDX #&03                     ; &0B26
     LDY #&00                     ; &0B28
-    JSR OSBYTE                   ; &0B2A
+    JSR OSBYTE                   ; &0B2A  &C8: set BREAK/Escape actions
     JMP (&FFFC)                  ; &0B2D
 
 ; BRK error block: error number and zero-terminated Escape message.
@@ -191,7 +195,7 @@ ORG &0A00
     EQUB &45,&73,&63,&61,&70,&65,&00                     ; &0B32  Escape.
 .L0B39
     LDA #&7E                     ; &0B39
-    JSR OSBYTE                   ; &0B3B
+    JSR OSBYTE                   ; &0B3B  &7E: acknowledge Escape
     JSR &FFE7                    ; &0B3E
     LDY #&01                     ; &0B41
     LDA #&81                     ; &0B43
@@ -212,7 +216,7 @@ ORG &0A00
     LDA #&C8                     ; &0B5E
     LDX #&02                     ; &0B60
     LDY #&00                     ; &0B62
-    JSR OSBYTE                   ; &0B64
+    JSR OSBYTE                   ; &0B64  &C8: set BREAK/Escape actions
     LDA &FFB7                    ; &0B67
     STA &00                      ; &0B6A
     LDA &FFB8                    ; &0B6C
@@ -229,19 +233,19 @@ ORG &0A00
     LDA #&F7                     ; &0B7F
     LDX #&00                     ; &0B81
     LDY #&00                     ; &0B83
-    JSR OSBYTE                   ; &0B85
+    JSR OSBYTE                   ; &0B85  &F7: set BREAK interception flag
     LDA #&F8                     ; &0B88
     LDX #&1B                     ; &0B8A
     LDY #&00                     ; &0B8C
-    JSR OSBYTE                   ; &0B8E
+    JSR OSBYTE                   ; &0B8E  &F8: set low byte of BREAK interceptor address
     LDA #&F9                     ; &0B91
     LDX #&0B                     ; &0B93
     LDY #&00                     ; &0B95
-    JSR OSBYTE                   ; &0B97
+    JSR OSBYTE                   ; &0B97  &F9: set high byte of BREAK interceptor address
     LDA #&8C                     ; &0B9A
     LDX #&00                     ; &0B9C
     LDY #&00                     ; &0B9E
-    JSR OSBYTE                   ; &0BA0
+    JSR OSBYTE                   ; &0BA0  &8C: select tape filing system, default speed
 .L0BA3
     JSR L0F60                    ; &0BA3
     JSR L0D9A                    ; &0BA6
@@ -258,7 +262,7 @@ ORG &0A00
 .L0BBD
     LDA #&0F                     ; &0BBD
     LDX #&00                     ; &0BBF
-    JSR OSBYTE                   ; &0BC1
+    JSR OSBYTE                   ; &0BC1  &0F: flush all buffers
     JSR L0EBE                    ; &0BC4
     JSR L0F25                    ; &0BC7
 
@@ -322,17 +326,17 @@ ORG &0A00
     LDA #&81                     ; &0C75
     LDX #&0A                     ; &0C77
     LDY #&00                     ; &0C79
-    JSR OSBYTE                   ; &0C7B
+    JSR OSBYTE                   ; &0C7B  &81: read a key with a 10-centisecond timeout
     BCC L0C9C                    ; &0C7E
     CPY #&1B                     ; &0C80
     BNE L0C89                    ; &0C82
     LDA #&7E                     ; &0C84
-    JSR OSBYTE                   ; &0C86
+    JSR OSBYTE                   ; &0C86  &7E: acknowledge Escape
 .L0C89
     LDA #&80                     ; &0C89
     LDX #&00                     ; &0C8B
     LDY #&00                     ; &0C8D
-    JSR OSBYTE                   ; &0C8F
+    JSR OSBYTE                   ; &0C8F  &80: read joystick buttons and ADC status
     TXA                          ; &0C92
     BNE L0CA1                    ; &0C93
     PLA                          ; &0C95
@@ -415,10 +419,10 @@ ORG &0A00
 .L0DCE
     LDA #&0F                     ; &0DCE
     LDX #&00                     ; &0DD0
-    JSR OSBYTE                   ; &0DD2
-    LDY #&04                     ; &0DD5
+    JSR OSBYTE                   ; &0DD2  &0F: flush all buffers
+    LDY #>high_scores            ; &0DD5
     STY &13                      ; &0DD7
-    LDY #&00                     ; &0DD9
+    LDY #<high_scores            ; &0DD9
     STY &12                      ; &0DDB
 .L0DDD
     SEC                          ; &0DDD
@@ -457,7 +461,7 @@ ORG &0A00
     LDA &12                      ; &0E16
     PHA                          ; &0E18
     JSR L0EBE                    ; &0E19
-    LDA #&04                     ; &0E1C
+    LDA #>high_scores            ; &0E1C
     STA &13                      ; &0E1E
     PLA                          ; &0E20
     STA &12                      ; &0E21
@@ -482,7 +486,7 @@ ORG &0A00
     TYA                          ; &0E45
     PHA                          ; &0E46
     LDA #&7E                     ; &0E47
-    JSR OSBYTE                   ; &0E49
+    JSR OSBYTE                   ; &0E49  &7E: acknowledge Escape
     PLA                          ; &0E4C
     TAY                          ; &0E4D
     BNE L0E40                    ; &0E4E
@@ -656,7 +660,7 @@ ORG &0A00
     LDX #&52                     ; &0F60
     LDY #&0F                     ; &0F62
     LDA #&08                     ; &0F64
-    JMP OSWORD                   ; &0F66
+    JMP OSWORD                   ; &0F66  &08: define a sound envelope
 
 ; OSWORD sound parameter block.
 .L0F69
@@ -672,7 +676,7 @@ ORG &0A00
     LDX #&00                     ; &0F7F
     LDY #&05                     ; &0F81
     LDA #&07                     ; &0F83
-    JMP OSWORD                   ; &0F85
+    JMP OSWORD                   ; &0F85  &07: queue a sound
 .L0F88
     LDY #&64                     ; &0F88
     JMP L0F71                    ; &0F8A
@@ -825,7 +829,9 @@ ORG &0A00
     EQUB &00,&20,&10,&10,&10,&10,&20,&00,&40,&40,&40,&40 ; &116D  . .... .@@@@
     EQUB &40,&40,&40,&00,&C0,&10,&30,&10,&10,&10,&C0,&30 ; &1179  @@@...0....0
     EQUB &C0,&40,&60,&40,&40,&40,&C0,&30,&00,&20,&20,&20 ; &1185  .@`@@@.0.   
-    EQUB &20,&20,&20,&20,&00,&00,&00,&01,&01,&01,&01,&01 ; &1191      ........
+    EQUB &20,&20,&20,&20                                 ; &1191
+.L1195
+    EQUB &00,&00,&00,&01,&01,&01,&01,&01                 ; &1195
     EQUB &01,&01,&01,&01,&01,&01,&01,&01,&01,&01,&00,&00 ; &119D  ............
     EQUB &00,&00,&00,&00,&02,&03,&01,&03,&02,&00,&00,&00 ; &11A9  ............
     EQUB &00,&00,&00,&00,&00,&00,&00,&01,&01,&01,&01,&01 ; &11B5  ............
@@ -857,7 +863,9 @@ ORG &0A00
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00 ; &12ED  ............
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00 ; &12F9  ............
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00 ; &1305  ............
-    EQUB &00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00 ; &1311  ............
+    EQUB &00,&00,&00,&00                                 ; &1311
+.L1315
+    EQUB &00,&00,&00,&00,&00,&00,&00,&00                 ; &1315
     EQUB &00,&00,&00,&00,&00,&00,&01,&03,&03,&03,&03,&03 ; &131D  ............
     EQUB &03,&03,&03,&03,&03,&03,&07,&0F,&0F,&0F,&0A,&0A ; &1329  ............
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00 ; &1335  ............
@@ -938,7 +946,9 @@ ORG &0A00
     EQUB &FF,&C0,&FF,&C0,&AF,&C0,&00,&AA,&00,&3F,&AA,&AB ; &167D  .........?..
     EQUB &00,&00,&00,&00,&FF,&F0,&FF,&F0,&2B,&F0,&00,&2A ; &1689  ........+..*
     EQUB &00,&0F,&AA,&AA,&00,&00,&00,&00,&FF,&FC,&FF,&FC ; &1695  ............
-    EQUB &0A,&FC,&00,&0A,&00,&00,&00,&00,&04,&04,&04,&04 ; &16A1  ............
+    EQUB &0A,&FC,&00,&0A                                 ; &16A1
+.L16A5
+    EQUB &00,&00,&00,&00,&04,&04,&04,&04                 ; &16A5
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&04,&0C ; &16AD  ............
     EQUB &08,&08,&08,&0C,&0C,&0C,&04,&04,&04,&04,&04,&00 ; &16B9  ............
     EQUB &00,&0C,&0C,&00,&00,&0C,&04,&00,&0C,&0C,&08,&0C ; &16C5  ............
@@ -960,9 +970,12 @@ ORG &0A00
     EQUB &20,&20,&30,&30,&30,&30,&10,&10,&00,&00,&00,&00 ; &1751    0000......
     EQUB &30,&30,&30,&30,&30,&30,&10,&10,&30,&30,&30,&30 ; &175D  000000..0000
     EQUB &30,&30,&20,&20,&30,&30,&20,&20,&00,&00,&00,&00 ; &1769  00  00  ....
+.L1775
     EQUB &F0,&F0,&F0,&00,&F0,&F0,&F0,&00,&F0,&F0,&F0,&00 ; &1775  ............
     EQUB &50,&50,&50,&00,&F0,&F0,&F0,&00,&F0,&F0,&F0,&00 ; &1781  PPP.........
-    EQUB &50,&50,&50,&00,&F0,&F0,&F0,&00,&F0,&F0,&F0,&00 ; &178D  PPP.........
+    EQUB &50,&50,&50,&00,&F0,&F0,&F0,&00                 ; &178D
+.L1795
+    EQUB &F0,&F0,&F0,&00                                 ; &1795
     EQUB &F0,&F0,&F0,&00,&F0,&F0,&A0,&00,&50,&50,&50,&00 ; &1799  ........PPP.
     EQUB &A0,&50,&F0,&00,&F0,&F0,&F0,&00,&F0,&F0,&F0,&00 ; &17A5  .P..........
     EQUB &F0,&F0,&F0,&00                                 ; &17B1  ....
@@ -1020,7 +1033,9 @@ ORG &0A00
     EQUB &F0,&F0,&00,&00,&00,&00,&00,&00,&F0,&F0,&00,&00 ; &199D  ............
     EQUB &00,&00,&00,&00,&50,&50,&00,&00,&00,&00,&00,&00 ; &19A9  ....PP......
     EQUB &F0,&F0,&F0,&00,&00,&00,&00,&00,&F0,&F0,&F0,&00 ; &19B5  ............
-    EQUB &F0,&50,&50,&00,&00,&00,&00,&00,&00,&00,&00,&00 ; &19C1  .PP.........
+    EQUB &F0,&50,&50,&00                                 ; &19C1
+.L19C5
+    EQUB &00,&00,&00,&00,&00,&00,&00,&00                 ; &19C5
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&01,&01,&01,&04 ; &19CD  ............
     EQUB &07,&07,&07,&07,&09,&05,&05,&05,&05,&05,&05,&01 ; &19D9  ............
     EQUB &02,&02,&02,&08,&0B,&0B,&0B,&0B,&06,&0A,&0A,&0A ; &19E5  ............
@@ -1100,7 +1115,9 @@ ORG &0A00
     EQUB &01,&05,&0F,&0A,&0A,&00,&00,&00,&02,&02,&02,&08 ; &1D5D  ............
     EQUB &02,&03,&0B,&0A,&02,&0A,&0A,&0F,&05,&00,&00,&01 ; &1D69  ............
     EQUB &00,&00,&00,&00,&00,&00,&02,&06,&04,&00,&00,&00 ; &1D75  ............
-    EQUB &00,&0A,&02,&00,&00,&40,&40,&40,&40,&40,&40,&40 ; &1D81  .....@@@@@@@
+    EQUB &00,&0A,&02,&00                                 ; &1D81
+.L1D85
+    EQUB &00,&40,&40,&40,&40,&40,&40,&40                 ; &1D85
     EQUB &00,&C0,&80,&40,&00,&00,&00,&40,&00,&C0,&00,&00 ; &1D8D  ...@...@....
     EQUB &80,&40,&C0,&40,&00,&C0,&00,&40,&80,&00,&C0,&00 ; &1D99  .@.@...@....
     EQUB &00,&C0,&00,&80,&40,&00,&C0,&00,&00,&C0,&00,&00 ; &1DA5  ....@.......
@@ -1116,7 +1133,9 @@ ORG &0A00
     EQUB &00,&C0,&00,&80,&40,&00,&C0,&00,&00,&C0,&00,&40 ; &1E1D  ....@......@
     EQUB &80,&00,&C0,&00,&80,&C0,&80,&40,&00,&00,&C0,&00 ; &1E29  .......@....
     EQUB &80,&00,&00,&00,&80,&40,&C0,&00,&80,&80,&80,&80 ; &1E35  .....@......
-    EQUB &80,&80,&80,&00,&00,&00,&00,&00,&00,&00,&40,&40 ; &1E41  ..........@@
+    EQUB &80,&80,&80,&00                                 ; &1E41
+.L1E45
+    EQUB &00,&00,&00,&00,&00,&00,&40,&40                 ; &1E45
     EQUB &00,&00,&00,&40,&C0,&C0,&C0,&C0,&00,&40,&C0,&C0 ; &1E4D  ...@.....@..
     EQUB &80,&80,&80,&80,&40,&C0,&C0,&C0,&40,&40,&40,&40 ; &1E59  ....@...@@@@
     EQUB &80,&C0,&C0,&C0,&80,&80,&80,&80,&00,&80,&C0,&C0 ; &1E65  ............
@@ -1132,7 +1151,9 @@ ORG &0A00
     EQUB &C0,&00,&C0,&C0,&C0,&00,&C0,&00,&C0,&00,&C0,&C0 ; &1EDD  ............
     EQUB &C0,&00,&C0,&00,&80,&00,&C0,&C0,&C0,&00,&C0,&00 ; &1EE9  ............
     EQUB &00,&00,&C0,&C0,&C0,&00,&C0,&00,&00,&00,&80,&80 ; &1EF5  ............
-    EQUB &80,&00,&C0,&00,&00,&00,&00,&00,&00,&00,&C0,&00 ; &1F01  ............
+    EQUB &80,&00,&C0,&00                                 ; &1F01
+.L1F05
+    EQUB &00,&00,&00,&00,&00,&00,&C0,&00                 ; &1F05
     EQUB &00,&40,&C0,&C0,&40,&40,&C0,&40,&00,&00,&80,&80 ; &1F0D  .@..@@.@....
     EQUB &00,&00,&C0,&00,&00,&00,&00,&00,&00,&00,&C0,&00 ; &1F19  ............
     EQUB &00,&00,&00,&00,&00,&00,&C0,&00,&40,&C0,&C0,&C0 ; &1F25  ........@...
@@ -1156,7 +1177,9 @@ ORG &0A00
     EQUB &00,&00,&40,&80,&00,&00,&C0,&00,&40,&80,&00,&00 ; &1FFD  ..@.....@...
     EQUB &00,&00,&C0,&00,&00,&00,&00,&00,&00,&00,&C0,&00 ; &2009  ............
     EQUB &80,&80,&80,&80,&80,&80,&C0,&80,&40,&00,&00,&00 ; &2015  ........@...
-    EQUB &00,&00,&C0,&00,&00,&40,&40,&40,&00,&40,&40,&40 ; &2021  .....@@@.@@@
+    EQUB &00,&00,&C0,&00                                 ; &2021
+.L2025
+    EQUB &00,&40,&40,&40,&00,&40,&40,&40                 ; &2025
     EQUB &00,&C0,&C0,&C0,&00,&80,&80,&80,&00,&C0,&C0,&C0 ; &202D  ............
     EQUB &00,&C0,&C0,&C0,&00,&40,&40,&40,&00,&C0,&C0,&C0 ; &2039  .....@@@....
     EQUB &00,&C0,&C0,&C0,&00,&80,&80,&80,&00,&C0,&C0,&C0 ; &2045  ............
@@ -1200,7 +1223,7 @@ ORG &0A00
     STA &02                      ; &20D2
     LDA &03                      ; &20D4
     ADC &06                      ; &20D6
-    ADC #&40                     ; &20D8
+    ADC #>screen_base            ; &20D8
     STA &03                      ; &20DA
     RTS                          ; &20DC
 .L20DD
@@ -1223,10 +1246,10 @@ ORG &0A00
     BPL L20E6                    ; &20F0
     LDA #&9A                     ; &20F2
     LDX #&14                     ; &20F4
-    JSR OSBYTE                   ; &20F6
-    LDY #&80                     ; &20F9
+    JSR OSBYTE                   ; &20F6  &9A: write video ULA control register
+    LDY #<&4280                  ; &20F9
     STY &02                      ; &20FB
-    LDA #&42                     ; &20FD
+    LDA #>&4280                  ; &20FD
     STA &03                      ; &20FF
     LDY #&00                     ; &2101
     TYA                          ; &2103
@@ -1243,7 +1266,7 @@ ORG &0A00
     EQUB &7F,&50,&62,&28,&26,&00,&18,&1F,&00,&07,&67,&08 ; &210E  .Pb(&.....g.
     EQUB &08,&50                                         ; &211A  .P
 .L211C
-    LDA #&05                     ; &211C
+    LDA #>&0500                  ; &211C
     STA &09                      ; &211E
     LDY #&00                     ; &2120
     LDA &07                      ; &2122
@@ -1253,7 +1276,7 @@ ORG &0A00
     ASL A                        ; &2127
     TAX                          ; &2128
 .L2129
-    LDA #&00                     ; &2129
+    LDA #<&0500                  ; &2129
     STA &08                      ; &212B
     TYA                          ; &212D
     PHA                          ; &212E
@@ -1261,7 +1284,7 @@ ORG &0A00
     JSR L2147                    ; &2132
     PLA                          ; &2135
     TAY                          ; &2136
-    LDA #&40                     ; &2137
+    LDA #<&0540                  ; &2137
     STA &08                      ; &2139
     LDA L15A5,X                  ; &213B
     JSR L2147                    ; &213E
@@ -1288,15 +1311,15 @@ ORG &0A00
     TAX                          ; &215D
     RTS                          ; &215E
 .L215F
-    LDA #&40                     ; &215F
+    LDA #<&0540                  ; &215F
     STA &08                      ; &2161
-    LDA #&05                     ; &2163
+    LDA #>&0540                  ; &2163
     STA &09                      ; &2165
     BNE L2171                    ; &2167
 .L2169
-    LDA #&00                     ; &2169
+    LDA #<&0500                  ; &2169
     STA &08                      ; &216B
-    LDA #&05                     ; &216D
+    LDA #>&0500                  ; &216D
     STA &09                      ; &216F
 .L2171
     LDY #&1F                     ; &2171
@@ -1606,14 +1629,15 @@ ORG &0A00
 .L2506
     PHA                          ; &2506
     JSR L209D                    ; &2507
-    LDA #&16                     ; &250A
+    LDA #<L2516                  ; &250A
     STA &08                      ; &250C
-    LDA #&25                     ; &250E
+    LDA #>L2516                  ; &250E
     STA &09                      ; &2510
     PLA                          ; &2512
     JMP L25A0                    ; &2513
 
 ; Graphics data.
+.L2516
     EQUB &0A,&0A,&0A,&05,&00,&00,&00,&00,&00,&00,&00,&00 ; &2516  ............
     EQUB &00,&00,&00,&00,&00,&00,&00,&05,&0A,&03,&0B,&0A ; &2522  ............
     EQUB &0A,&0A,&0A,&0A,&0A,&0A,&0A,&0A,&0A,&0A,&0A,&00 ; &252E  ............
@@ -1626,9 +1650,9 @@ ORG &0A00
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00 ; &2582  ............
     EQUB &00,&00,&00,&00,&00,&00,&00,&00                 ; &258E  ........
 .L2596
-    LDA #&A5                     ; &2596
+    LDA #<L16A5                  ; &2596
     STA &08                      ; &2598
-    LDA #&16                     ; &259A
+    LDA #>L16A5                  ; &259A
     STA &09                      ; &259C
     LDA &0E                      ; &259E
 .L25A0
@@ -1940,9 +1964,9 @@ ORG &0A00
     LDX #&05                     ; &2782
     LDY #&40                     ; &2784
 .L2786
-    LDA #&75                     ; &2786
+    LDA #<L1775                  ; &2786
     STA &08                      ; &2788
-    LDA #&17                     ; &278A
+    LDA #>L1775                  ; &278A
     STA &09                      ; &278C
     TXA                          ; &278E
     PHA                          ; &278F
@@ -1950,9 +1974,9 @@ ORG &0A00
     PHA                          ; &2791
     LDX #&13                     ; &2792
     JSR L275B                    ; &2794
-    LDA #&B5                     ; &2797
+    LDA #<L17B5                  ; &2797
     STA &08                      ; &2799
-    LDA #&17                     ; &279B
+    LDA #>L17B5                  ; &279B
     STA &09                      ; &279D
     JSR L2778                    ; &279F
     PLA                          ; &27A2
@@ -1963,16 +1987,16 @@ ORG &0A00
     TAX                          ; &27A8
     DEX                          ; &27A9
     BNE L2786                    ; &27AA
-    LDA #&95                     ; &27AC
+    LDA #<L1795                  ; &27AC
     STA &08                      ; &27AE
-    LDA #&17                     ; &27B0
+    LDA #>L1795                  ; &27B0
     STA &09                      ; &27B2
     TYA                          ; &27B4
     LDX #&13                     ; &27B5
     JSR L275B                    ; &27B7
-    LDA #&B5                     ; &27BA
+    LDA #<L17B5                  ; &27BA
     STA &08                      ; &27BC
-    LDA #&17                     ; &27BE
+    LDA #>L17B5                  ; &27BE
     STA &09                      ; &27C0
     JSR L2778                    ; &27C2
     LDY #&0F                     ; &27C5
@@ -1990,7 +2014,7 @@ ORG &0A00
     STX &6D                      ; &27DB
     STX &6F                      ; &27DD
     LDY #&00                     ; &27DF
-    JSR OSBYTE                   ; &27E1
+    JSR OSBYTE                   ; &27E1  &0F: flush all buffers
     JSR L3377                    ; &27E4
     LDA &27                      ; &27E7
     CLC                          ; &27E9
@@ -2129,9 +2153,9 @@ ORG &0A00
     STA &1D,X                    ; &28D6
     BCS L28D1                    ; &28D8
     CLD                          ; &28DA
-    LDA #&10                     ; &28DB
+    LDA #<&4310                  ; &28DB
     STA &02                      ; &28DD
-    LDA #&43                     ; &28DF
+    LDA #>&4310                  ; &28DF
     STA &03                      ; &28E1
     LDA &1F                      ; &28E3
     JSR L28EF                    ; &28E5
@@ -2179,9 +2203,9 @@ ORG &0A00
     SBC #&00                     ; &2925
     STA &6F                      ; &2927
     PLP                          ; &2929
-    LDA #&40                     ; &292A
+    LDA #<&4440                  ; &292A
     STA &02                      ; &292C
-    LDA #&44                     ; &292E
+    LDA #>&4440                  ; &292E
     STA &03                      ; &2930
     LDA &6F                      ; &2932
     JSR L28EF                    ; &2934
@@ -2230,7 +2254,7 @@ ORG &0A00
     TAX                          ; &297C
     LDY #&FF                     ; &297D
     LDA #&81                     ; &297F
-    JSR OSBYTE                   ; &2981
+    JSR OSBYTE                   ; &2981  &81: test a particular key
     TYA                          ; &2984
     ROL A                        ; &2985
     ROL &22                      ; &2986
@@ -2252,14 +2276,14 @@ ORG &0A00
     TAX                          ; &299B
     LDA #&80                     ; &299C
     LDY #&00                     ; &299E
-    JSR OSBYTE                   ; &29A0
+    JSR OSBYTE                   ; &29A0  &80: read an ADC channel
     STY &7C                      ; &29A3
     PLA                          ; &29A5
     TAX                          ; &29A6
     DEX                          ; &29A7
     LDA #&80                     ; &29A8
     LDY #&00                     ; &29AA
-    JSR OSBYTE                   ; &29AC
+    JSR OSBYTE                   ; &29AC  &80: read an ADC channel
     STY &7B                      ; &29AF
     LDA #&32                     ; &29B1
     CMP &7B                      ; &29B3
@@ -2279,7 +2303,7 @@ ORG &0A00
     LDA #&81                     ; &29CD
     LDX &1B                      ; &29CF
     LDY #&FF                     ; &29D1
-    JSR OSBYTE                   ; &29D3
+    JSR OSBYTE                   ; &29D3  &81: test a particular key
     CPX #&FF                     ; &29D6
     BNE L29E1                    ; &29D8
 .L29DA
@@ -2293,7 +2317,7 @@ ORG &0A00
     LDA #&D2                     ; &29E7
     LDX #&00                     ; &29E9
     LDY #&00                     ; &29EB
-    JSR OSBYTE                   ; &29ED
+    JSR OSBYTE                   ; &29ED  &D2: enable sound
     JMP L3377                    ; &29F0
 .L29F3
     LDA #&20                     ; &29F3
@@ -2302,10 +2326,10 @@ ORG &0A00
     LDA #&D2                     ; &29F9
     LDX #&01                     ; &29FB
     LDY #&00                     ; &29FD
-    JSR OSBYTE                   ; &29FF
+    JSR OSBYTE                   ; &29FF  &D2: suppress sound
     LDA #&0F                     ; &2A02
     LDX #&00                     ; &2A04
-    JSR OSBYTE                   ; &2A06
+    JSR OSBYTE                   ; &2A06  &0F: flush all buffers
 .L2A09
     LDA #&40                     ; &2A09
     BIT &22                      ; &2A0B
@@ -2314,7 +2338,7 @@ ORG &0A00
     LDA #&7E                     ; &2A12
     LDX #&00                     ; &2A14
     LDY #&00                     ; &2A16
-    JSR OSBYTE                   ; &2A18
+    JSR OSBYTE                   ; &2A18  &7E: acknowledge Escape
     JMP L0A06                    ; &2A1B
 .L2A1E
     RTS                          ; &2A1E
@@ -2328,11 +2352,11 @@ ORG &0A00
     ROL &09                      ; &2A2A
     STA &08                      ; &2A2C
     CLC                          ; &2A2E
-    ADC #&C5                     ; &2A2F
+    ADC #<L19C5                  ; &2A2F
     STA &08                      ; &2A31
     STA &64                      ; &2A33
     LDA &09                      ; &2A35
-    ADC #&19                     ; &2A37
+    ADC #>L19C5                  ; &2A37
     STA &09                      ; &2A39
     STA &65                      ; &2A3B
     LDA &23                      ; &2A3D
@@ -2701,23 +2725,23 @@ ORG &0A00
     STA &03                      ; &2D2D
     RTS                          ; &2D2F
 .L2D30
-    LDA #&05                     ; &2D30
+    LDA #<L1F05                  ; &2D30
     STA &08                      ; &2D32
-    LDA #&1F                     ; &2D34
+    LDA #>L1F05                  ; &2D34
     STA &09                      ; &2D36
     LDY #&5F                     ; &2D38
     BNE L2D52                    ; &2D3A
 .L2D3C
-    LDA #&85                     ; &2D3C
+    LDA #<L1D85                  ; &2D3C
     STA &08                      ; &2D3E
-    LDA #&1D                     ; &2D40
+    LDA #>L1D85                  ; &2D40
     STA &09                      ; &2D42
     LDY #&3F                     ; &2D44
     BNE L2D52                    ; &2D46
 .L2D48
-    LDA #&45                     ; &2D48
+    LDA #<L1E45                  ; &2D48
     STA &08                      ; &2D4A
-    LDA #&1E                     ; &2D4C
+    LDA #>L1E45                  ; &2D4C
     STA &09                      ; &2D4E
     LDY #&3F                     ; &2D50
 .L2D52
@@ -2738,9 +2762,9 @@ ORG &0A00
     LDA #&3F                     ; &2D66
     PHA                          ; &2D68
 .L2D69
-    LDA #&25                     ; &2D69
+    LDA #<L2025                  ; &2D69
     STA &08                      ; &2D6B
-    LDA #&20                     ; &2D6D
+    LDA #>L2025                  ; &2D6D
     STA &09                      ; &2D6F
     LDY #&3F                     ; &2D71
     JSR L2D0E                    ; &2D73
@@ -2763,6 +2787,7 @@ ORG &0A00
     RTS                          ; &2D8F
 
 ; Graphics data.
+.L2D90
     EQUB &0A,&0A,&0A,&05,&00,&00,&00,&00,&00,&00,&00,&05 ; &2D90  ............
     EQUB &0A,&0A,&0A,&0A,&0A,&0B,&0B,&00,&01,&01,&00,&00 ; &2D9C  ............
     EQUB &00,&00,&00,&03,&09,&03,&06,&01,&00,&01,&01,&02 ; &2DA8  ............
@@ -2805,9 +2830,9 @@ ORG &0A00
     ASL A                        ; &2F18
     ROL &06                      ; &2F19
     CLC                          ; &2F1B
-    ADC #&90                     ; &2F1C
+    ADC #<L2D90                  ; &2F1C
     STA &08                      ; &2F1E
-    LDA #&2D                     ; &2F20
+    LDA #>L2D90                  ; &2F20
     ADC &06                      ; &2F22
     STA &09                      ; &2F24
     JSR L2F29                    ; &2F26
@@ -3018,9 +3043,9 @@ ORG &0A00
     LDA &46,X                    ; &3093
     STA &01                      ; &3095
     JSR L209D                    ; &3097
-    LDA #&16                     ; &309A
+    LDA #<L2516                  ; &309A
     STA &08                      ; &309C
-    LDA #&25                     ; &309E
+    LDA #>L2516                  ; &309E
     STA &09                      ; &30A0
     LDA #&00                     ; &30A2
     JMP L25A0                    ; &30A4
@@ -3109,7 +3134,7 @@ ORG &0A00
     LDA #&EB                     ; &3132
     LDY #&FF                     ; &3134
     LDX #&00                     ; &3136
-    JSR OSBYTE                   ; &3138
+    JSR OSBYTE                   ; &3138  &EB: read speech processor presence
     TXA                          ; &313B
     BEQ L3166                    ; &313C
     LDX #&07                     ; &313E
@@ -3131,7 +3156,7 @@ ORG &0A00
     LDA &5A                      ; &315D
     BEQ L3166                    ; &315F
     LDA #&07                     ; &3161
-    JMP OSWORD                   ; &3163
+    JMP OSWORD                   ; &3163  &07: queue a sound
 .L3166
     RTS                          ; &3166
 .L3167
@@ -3148,9 +3173,9 @@ ORG &0A00
     CLC                          ; &3174
     ADC &08                      ; &3175
     CLC                          ; &3177
-    ADC #&F5                     ; &3178
+    ADC #<L31F5                  ; &3178
     STA &08                      ; &317A
-    LDA #&31                     ; &317C
+    LDA #>L31F5                  ; &317C
     ADC #&00                     ; &317E
     STA &09                      ; &3180
     LDY #&00                     ; &3182
@@ -3158,7 +3183,7 @@ ORG &0A00
     LDA (&08),Y                  ; &3184
     STA &05                      ; &3186
     CLC                          ; &3188
-    ADC #&F5                     ; &3189
+    ADC #<L31F5                  ; &3189
     STA &05ED,Y                  ; &318B
     INY                          ; &318E
     LDA (&08),Y                  ; &318F
@@ -3169,7 +3194,7 @@ ORG &0A00
     BEQ L31A4                    ; &319B
 .L319D
     LDA (&08),Y                  ; &319D
-    ADC #&31                     ; &319F
+    ADC #>L31F5                  ; &319F
     STA &05ED,Y                  ; &31A1
 .L31A4
     INY                          ; &31A4
@@ -3222,6 +3247,7 @@ ORG &0A00
     RTS                          ; &31F4
 
 ; Sound and other game data.
+.L31F5
     EQUB &C1,&00,&D5,&00,&C1,&00,&D5,&00,&00,&00,&00,&00 ; &31F5  ............
     EQUB &C1,&00,&D5,&00,&C1,&00,&D5,&00,&00,&00,&00,&00 ; &3201  ............
     EQUB &C1,&00,&D5,&00,&C1,&00,&D5,&00,&00,&00,&00,&00 ; &320D  ............
@@ -3259,7 +3285,7 @@ ORG &0A00
     LDA #&0F                     ; &3377
     LDX #&00                     ; &3379
     LDY #&00                     ; &337B
-    JSR OSBYTE                   ; &337D
+    JSR OSBYTE                   ; &337D  &0F: flush all buffers
     LDX #&8E                     ; &3380
     LDY #&33                     ; &3382
     JSR L315D                    ; &3384
@@ -3289,14 +3315,16 @@ ORG &0A00
     LDX #&BC                     ; &33CA
     LDY #&33                     ; &33CC
     LDA #&08                     ; &33CE
-    JMP OSWORD                   ; &33D0
+    JMP OSWORD                   ; &33D0  &08: define a sound envelope
 .L33D3
     LDX #&DA                     ; &33D3
     LDY #&33                     ; &33D5
     JMP L315D                    ; &33D7
 
 ; Sound parameter block and unclassified game data.
-    EQUB &03,&00,&01,&00,&C8,&00,&01,&00,&00,&00,&00,&00 ; &33DA  ............
+    EQUB &03,&00,&01,&00,&C8,&00,&01,&00                 ; &33DA
+.L33E2
+    EQUB &00,&00,&00,&00                                 ; &33E2
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00,&00 ; &33E6  ............
     EQUB &00,&00,&00,&00,&01,&00,&00,&00,&01,&00,&00,&01 ; &33F2  ............
     EQUB &00,&01,&01,&06,&00,&00,&01,&03,&09,&06,&04,&06 ; &33FE  ............
@@ -3355,10 +3383,10 @@ ORG &0A00
     STA &08                      ; &362C
     CLC                          ; &362E
     LDA &08                      ; &362F
-    ADC #&E2                     ; &3631
+    ADC #<L33E2                  ; &3631
     STA &08                      ; &3633
     LDA &09                      ; &3635
-    ADC #&33                     ; &3637
+    ADC #>L33E2                  ; &3637
     STA &09                      ; &3639
     JMP L209D                    ; &363B
 .L363E
@@ -3448,15 +3476,15 @@ ORG &0A00
     LDA #&0F                     ; &36D0
     LDX #&00                     ; &36D2
     LDY #&00                     ; &36D4
-    JSR OSBYTE                   ; &36D6
+    JSR OSBYTE                   ; &36D6  &0F: flush all buffers
     LDA &23                      ; &36D9
     STA &5D                      ; &36DB
     LDA &24                      ; &36DD
     STA &5E                      ; &36DF
     JSR L2BE3                    ; &36E1
-    LDY #&40                     ; &36E4
+    LDY #>screen_base            ; &36E4
     STY &09                      ; &36E6
-    LDY #&00                     ; &36E8
+    LDY #<screen_base            ; &36E8
     STY &08                      ; &36EA
 .L36EC
     LDA (&08),Y                  ; &36EC
@@ -3544,9 +3572,9 @@ ORG &0A00
     LDA &66                      ; &3772
     LSR A                        ; &3774
     BCS L37A9                    ; &3775
-    LDA #&95                     ; &3777
+    LDA #<L1195                  ; &3777
     STA &08                      ; &3779
-    LDA #&11                     ; &377B
+    LDA #>L1195                  ; &377B
     STA &09                      ; &377D
     JMP L37AA                    ; &377F
 .L3782
@@ -3554,9 +3582,9 @@ ORG &0A00
     CMP #&C8                     ; &3784
     BCS L3795                    ; &3786
     INC &67                      ; &3788
-    LDA #&15                     ; &378A
+    LDA #<L1315                  ; &378A
     STA &08                      ; &378C
-    LDA #&13                     ; &378E
+    LDA #>L1315                  ; &378E
     STA &09                      ; &3790
     JMP L37AA                    ; &3792
 .L3795
@@ -3615,9 +3643,9 @@ ORG &0A00
     LDA #&34                     ; &37EC
     STA &01                      ; &37EE
     JSR L209D                    ; &37F0
-    LDA #&87                     ; &37F3
+    LDA #<L3887                  ; &37F3
     STA &08                      ; &37F5
-    LDA #&38                     ; &37F7
+    LDA #>L3887                  ; &37F7
     STA &09                      ; &37F9
     JSR L37B5                    ; &37FB
     PLA                          ; &37FE
@@ -3697,7 +3725,9 @@ ORG &0A00
 
 ; Game data, including graphics; exact format not fully classified.
 .L3883
-    EQUB &00,&60,&C0,&60,&00,&00,&00,&00,&05,&0A,&0A,&0A ; &3883  .`.`........
+    EQUB &00,&60,&C0,&60                                 ; &3883
+.L3887
+    EQUB &00,&00,&00,&00,&05,&0A,&0A,&0A                 ; &3887
     EQUB &0A,&0A,&0A,&0A,&0A,&0A,&0A,&0A,&00,&00,&00,&00 ; &388F  ............
     EQUB &00,&0A,&05,&05,&05,&05,&05,&05,&05,&05,&05,&05 ; &389B  ............
     EQUB &00,&00,&00,&00,&00,&00,&00,&00,&0F,&0F,&0F,&0F ; &38A7  ............
@@ -3861,9 +3891,9 @@ ORG &0A00
     BNE L3B17                    ; &3B30
     RTS                          ; &3B32
 .L3B33
-    LDA #&00                     ; &3B33
+    LDA #<&5000                  ; &3B33
     STA &02                      ; &3B35
-    LDA #&50                     ; &3B37
+    LDA #>&5000                  ; &3B37
     STA &03                      ; &3B39
     LDX #&03                     ; &3B3B
 .L3B3D
@@ -3884,9 +3914,9 @@ ORG &0A00
     LDA #&FF                     ; &3B57
     JMP L3B0D                    ; &3B59
 .L3B5C
-    LDA #&00                     ; &3B5C
+    LDA #<&4A00                  ; &3B5C
     STA &02                      ; &3B5E
-    LDA #&4A                     ; &3B60
+    LDA #>&4A00                  ; &3B60
     STA &03                      ; &3B62
     LDX &70                      ; &3B64
     CPX #&05                     ; &3B66
@@ -4138,18 +4168,19 @@ ASSERT P% = &3D00
 
 ; Loader executes at its original load-time address, not at &3D00.
 ORG &4D00
+ASSERT <game_entry = <load_address
 .loader_entry
 .L4D00
     LDA #&8C                     ; &4D00
     LDX #&00                     ; &4D02
     LDY #&00                     ; &4D04
-    JSR OSBYTE                   ; &4D06
-    LDA #&00                     ; &4D09
+    JSR OSBYTE                   ; &4D06  &8C: select tape filing system, default speed
+    LDA #<game_entry             ; &4D09  Both addresses are page-aligned.
     STA &70                      ; &4D0B
     STA &72                      ; &4D0D
-    LDA #&0A                     ; &4D0F
+    LDA #>game_entry             ; &4D0F
     STA &71                      ; &4D11
-    LDA #&1A                     ; &4D13
+    LDA #>load_address           ; &4D13
     STA &73                      ; &4D15
     LDY #&00                     ; &4D17
 .L4D19
@@ -4164,7 +4195,7 @@ ORG &4D00
     BNE L4D19                    ; &4D28
     LDA #&E1                     ; &4D2A
     LDX #&00                     ; &4D2C
-    JSR OSBYTE                   ; &4D2E
+    JSR OSBYTE                   ; &4D2E  &E1: set function/cursor key interpretation
     JMP L0A00                    ; &4D31
 
 ; Padding at the end of the load file; not copied by the loader.
