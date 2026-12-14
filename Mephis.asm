@@ -181,13 +181,13 @@ mos_error_pointer = &FD
 
 ; BBC MOS VDU commands: https://tobylobster.github.io/mos/mos/S-s5.html
 CR$ = CHR$(&0D) ; print_inline uses OSASCI, which adds a line feed
-CLEAR_TEXT_WINDOW$ = CHR$(&0C)
-MODE_CHANGE$ = CHR$(&16)
+CLS$ = CHR$(&0C)
+MODE$ = CHR$(&16)
 DEFINE_TEXT_WINDOW$ = CHR$(&1C)
-POSITION_TEXT_CURSOR$ = CHR$(&1F)
+TAB$ = CHR$(&1F)
 
 ; Parameters to the preceding VDU commands, not VDU commands themselves.
-MODE_TELETEXT$ = CHR$(&07)
+TELETEXT$ = CHR$(&07)
 MENU_PROMPT_POSITION$ = CHR$(&13) + CHR$(&18) ; column 19, row 24
 MENU_INPUT_POSITION$ = CHR$(&26) + CHR$(&18)  ; column 38, row 24
 SCORE_WINDOW_BOUNDS$ = CHR$(&01) + CHR$(&15) + CHR$(&26) + CHR$(&03) ; left, bottom, right, top
@@ -333,7 +333,7 @@ ORG &0A00
     BNE sck1                     ; &0A67
     JMP select_control_key       ; &0A69
 .redefine_controls
-    PR MODE_CHANGE$ + MODE_TELETEXT$ ; &0A6C
+    PR MODE$ + TELETEXT$ ; &0A6C
     LDA #&E5                     ; &0A72
     LDX #&01                     ; &0A74
     JSR OSBYTE                   ; &0A76  &E5: read/write Escape key interpretation
@@ -466,7 +466,7 @@ ORG &0A00
 .smm1
 {
     inline_text_literal_spaces = TRUE
-    PR POSITION_TEXT_CURSOR$ + MENU_PROMPT_POSITION$ + "L" + CHR$(&89) + "to load" + POSITION_TEXT_CURSOR$ + MENU_INPUT_POSITION$ ; &0C08
+    PR TAB$ + MENU_PROMPT_POSITION$ + "L" + CHR$(&89) + "to load" + TAB$ + MENU_INPUT_POSITION$ ; &0C08
 }
     LDA #&00                     ; &0C1B
     STA control_selection        ; &0C1D
@@ -474,7 +474,7 @@ ORG &0A00
     BCC smm2                     ; &0C22
 {
     inline_text_literal_spaces = TRUE
-    PR POSITION_TEXT_CURSOR$ + MENU_PROMPT_POSITION$ + "S" + CHR$(&89) + "to save" + POSITION_TEXT_CURSOR$ + MENU_INPUT_POSITION$ ; &0C24
+    PR TAB$ + MENU_PROMPT_POSITION$ + "S" + CHR$(&89) + "to save" + TAB$ + MENU_INPUT_POSITION$ ; &0C24
 }
     JSR poll_menu_input          ; &0C37
     BCS smm1                     ; &0C3A
@@ -545,7 +545,7 @@ ORG &0A00
     RTS                          ; &0CA5
 .transfer_high_scores
     PHA                          ; &0CA6
-    PR DEFINE_TEXT_WINDOW$ + SCORE_WINDOW_BOUNDS$ + CLEAR_TEXT_WINDOW$ ; &0CA7
+    PR DEFINE_TEXT_WINDOW$ + SCORE_WINDOW_BOUNDS$ + CLS$ ; &0CA7
     LDX #&12                     ; &0CB1
 .ths1
     LDA score_file_control_block,X ; &0CB3
@@ -752,7 +752,7 @@ ORG &0A00
     INX                          ; &0EBC
     RTS                          ; &0EBD
 .display_high_scores
-    PR MODE_CHANGE$ + MODE_TELETEXT$ ; &0EBE
+    PR MODE$ + TELETEXT$ ; &0EBE
     JSR play_default_tone        ; &0EC4
     LDX #&02                     ; &0EC7
 .dhs1
