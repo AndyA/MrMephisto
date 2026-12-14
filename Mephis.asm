@@ -692,6 +692,7 @@ ORG &0A00
     EQUB &75,&74,&0D,&03,&52,&10,&20,&54,&4C,&4F,&20,&3D ; &0FE1  ut..R. TLO =
     EQUB &A4,&5A,&50,&28,&31,&29,&0D,&03,&5C,&10,&20,&54 ; &0FED  .ZP(1)..\. T
     EQUB &4D,&44,&20,&3D,&A4,&5A,&50                     ; &0FF9  MD =.ZP
+; Start a game: install the timer IRQ, initialise lives and score.
 .L1000
     JSR L10AA                    ; &1000
     LDA #&03                     ; &1003
@@ -706,9 +707,11 @@ ORG &0A00
     STY &5A                      ; &1014
     STY &5C                      ; &1016
     JSR L3377                    ; &1018
+; Start again at stage 1 after completing a set of stages.
 .L101B
     LDA #&01                     ; &101B
     STA &27                      ; &101D
+; Initialise the current stage and its scripted objects.
 .L101F
     JSR L27D7                    ; &101F
     JSR L29CA                    ; &1022
@@ -718,21 +721,27 @@ ORG &0A00
     STY &25                      ; &102D
     DEY                          ; &102F
     STY &5C                      ; &1030
+; Main game loop: arm the frame timer, update the world and player, then
+; check for collisions or a stage exit.
+.game_loop
 .L1032
-    JSR L3BAE                    ; &1032
-    JSR L223B                    ; &1035
-    JSR L3127                    ; &1038
-    JSR L29CA                    ; &103B
-    JSR L2AA8                    ; &103E
-    JSR L3BFE                    ; &1041
-    JSR L3BC6                    ; &1044
+    JSR L3BAE                    ; &1032  Start the timer for this iteration
+    JSR L223B                    ; &1035  Update stage objects and countdown
+    JSR L3127                    ; &1038  Update scripted objects
+    JSR L29CA                    ; &103B  Read controls and handle game options
+    JSR L2AA8                    ; &103E  Update the player
+    JSR L3BFE                    ; &1041  Handle nearby interactive objects
+    JSR L3BC6                    ; &1044  Check for a collision or stage exit
     LDA &78                      ; &1047
     BEQ L1055                    ; &1049
+
+; A collision or an exhausted countdown costs a life; restart or end.
 .L104B
     JSR L36D0                    ; &104B
     DEC &70                      ; &104E
     BNE L101F                    ; &1050
     JMP L10A4                    ; &1052
+; Wait for the timer IRQ unless the countdown has reached zero.
 .L1055
     LDA &6D                      ; &1055
     ORA &6E                      ; &1057
@@ -740,10 +749,10 @@ ORG &0A00
     BEQ L104B                    ; &105B
     LDA &71                      ; &105D
     BEQ L1055                    ; &105F
-    LDA &7A                      ; &1061
+    LDA &7A                      ; &1061  Negative means no stage exit
     BMI L1032                    ; &1063
     STA &27                      ; &1065
-    SED                          ; &1067
+    SED                          ; &1067  Add the remaining BCD countdown to the score
     CLC                          ; &1068
     LDA &6D                      ; &1069
     ADC &1D                      ; &106B
@@ -755,14 +764,14 @@ ORG &0A00
     ADC &1F                      ; &1077
     STA &1F                      ; &1079
     CLD                          ; &107B
-    INC &7A                      ; &107C
+    INC &7A                      ; &107C  &7F marks the end of a stage set
     BPL L101F                    ; &107E
-    LDA #&FA                     ; &1080
+    LDA #&FA                     ; &1080  Award a life, subject to the limit
     CMP &70                      ; &1082
     LDA #&00                     ; &1084
     ADC &70                      ; &1086
     STA &70                      ; &1088
-    LDA &72                      ; &108A
+    LDA &72                      ; &108A  Adjust the timer for the next stage set
     SEC                          ; &108C
     SBC #&28                     ; &108D
     STA &72                      ; &108F
@@ -777,6 +786,7 @@ ORG &0A00
     STA &5B                      ; &109F
 .L10A1
     JMP L101B                    ; &10A1
+; Restore the original IRQ handler, then process the score and return to menu.
 .L10A4
     JSR L10D0                    ; &10A4
     JMP L0A03                    ; &10A7
