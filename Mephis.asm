@@ -389,8 +389,7 @@ ORG &0A00
 ; BRK error block: error number and zero-terminated Escape message.
 .err_escape
     BRK                          ; &0B30
-    EQUB &11                     ; &0B31 error number
-    EQUB &45,&73,&63,&61,&70,&65,&00                     ; &0B32  Escape.
+    EQUB &11, "Escape", 0
 .display_error_and_wait_for_key
     LDA #&7E                     ; &0B39
     JSR OSBYTE                   ; &0B3B  &7E: acknowledge Escape
