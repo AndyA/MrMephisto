@@ -42,11 +42,33 @@ OSBYTE = &FFF4
 load_address = &1A00
 high_scores = &0400
 screen_base = &4000
+sound_parameter_buffer = &0500
+speech_parameter_buffer = &05D0
 
 key_up = &14
 key_down = &15
 key_left = &16
 key_right = &17
+
+; Packed BCD score, least significant byte first. The game displays three
+; bytes; a fourth is carried into and copied to the high-score table.
+score_bcd_0 = &1D
+score_bcd_1 = &1E
+score_bcd_2 = &1F
+score_bcd_3 = &20
+
+; BBC MOS VDU commands: https://tobylobster.github.io/mos/mos/S-s5.html
+CARRIAGE_RETURN$ = CHR$(&0D) ; print_inline uses OSASCI, which adds a line feed
+CLEAR_TEXT_WINDOW$ = CHR$(&0C)
+MODE_CHANGE$ = CHR$(&16)
+DEFINE_TEXT_WINDOW$ = CHR$(&1C)
+POSITION_TEXT_CURSOR$ = CHR$(&1F)
+
+; Parameters to the preceding VDU commands, not VDU commands themselves.
+MODE_TELETEXT$ = CHR$(&07)
+MENU_PROMPT_POSITION$ = CHR$(&13) + CHR$(&18) ; column 19, row 24
+MENU_INPUT_POSITION$ = CHR$(&26) + CHR$(&18)  ; column 38, row 24
+SCORE_WINDOW_BOUNDS$ = CHR$(&01) + CHR$(&15) + CHR$(&26) + CHR$(&03) ; left, bottom, right, top
 
 ; INLINE_TEXT "text" calls print_inline, compressing each run of spaces
 ; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
@@ -158,7 +180,7 @@ ORG &0A00
     BNE L0A46                    ; &0A67
     JMP select_control_key       ; &0A69
 .redefine_controls
-    INLINE_TEXT CHR$(&16) + CHR$(&07) ; &0A6C
+    INLINE_TEXT MODE_CHANGE$ + MODE_TELETEXT$ ; &0A6C
     LDA #&E5                     ; &0A72
     LDX #&01                     ; &0A74
     JSR OSBYTE                   ; &0A76  &E5: read/write Escape key interpretation
@@ -176,21 +198,21 @@ ORG &0A00
 .L0A8F
     TXA                          ; &0A8F
     PHA                          ; &0A90
-    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CHR$(&0D) ; &0A91
+    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CARRIAGE_RETURN$ ; &0A91
     PLA                          ; &0AA6
     TAX                          ; &0AA7
     DEX                          ; &0AA8
     BNE L0A8F                    ; &0AA9
-    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&0D) + CHR$(&81) + "  Press key for" + CHR$(&0D) + CHR$(&0D) + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
+    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&81) + "  Press key for" + CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
     JSR select_control_key       ; &0ACA
     STX key_up                   ; &0ACD
-    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&83) + "    Down  :" + CHR$(&88) ; &0ACF
+    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&83) + "    Down  :" + CHR$(&88) ; &0ACF
     JSR select_control_key       ; &0ADE
     STX key_down                 ; &0AE1
-    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&83) + "    Left  :" + CHR$(&88) ; &0AE3
+    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&83) + "    Left  :" + CHR$(&88) ; &0AE3
     JSR select_control_key       ; &0AF2
     STX key_left                 ; &0AF5
-    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&83) + "    Right :" + CHR$(&88) ; &0AF7
+    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CHR$(&83) + "    Right :" + CHR$(&88) ; &0AF7
     JSR select_control_key       ; &0B07
     STX key_right                ; &0B0A
     LDA #&0F                     ; &0B0C
@@ -287,11 +309,11 @@ ORG &0A00
     LDX #&00                     ; &0BBF
     JSR OSBYTE                   ; &0BC1  &0F: flush all buffers
     JSR display_high_scores      ; &0BC4
-    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CHR$(&0D) + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
+    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CARRIAGE_RETURN$ + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
 .L0C08
 {
     inline_text_literal_spaces = TRUE
-    INLINE_TEXT CHR$(&1F) + CHR$(&13) + CHR$(&18) + "L" + CHR$(&89) + "to load" + CHR$(&1F) + "&" + CHR$(&18) ; &0C08
+    INLINE_TEXT POSITION_TEXT_CURSOR$ + MENU_PROMPT_POSITION$ + "L" + CHR$(&89) + "to load" + POSITION_TEXT_CURSOR$ + MENU_INPUT_POSITION$ ; &0C08
 }
     LDA #&00                     ; &0C1B
     STA &1C                      ; &0C1D
@@ -299,7 +321,7 @@ ORG &0A00
     BCC L0C3C                    ; &0C22
 {
     inline_text_literal_spaces = TRUE
-    INLINE_TEXT CHR$(&1F) + CHR$(&13) + CHR$(&18) + "S" + CHR$(&89) + "to save" + CHR$(&1F) + "&" + CHR$(&18) ; &0C24
+    INLINE_TEXT POSITION_TEXT_CURSOR$ + MENU_PROMPT_POSITION$ + "S" + CHR$(&89) + "to save" + POSITION_TEXT_CURSOR$ + MENU_INPUT_POSITION$ ; &0C24
 }
     JSR poll_menu_input          ; &0C37
     BCS L0C08                    ; &0C3A
@@ -370,7 +392,7 @@ ORG &0A00
     RTS                          ; &0CA5
 .transfer_high_scores
     PHA                          ; &0CA6
-    INLINE_TEXT CHR$(&1C) + CHR$(&01) + CHR$(&15) + "&" + CHR$(&03) + CHR$(&0C) ; &0CA7
+    INLINE_TEXT DEFINE_TEXT_WINDOW$ + SCORE_WINDOW_BOUNDS$ + CLEAR_TEXT_WINDOW$ ; &0CA7
     LDX #&12                     ; &0CB1
 .L0CB3
     LDA L0CC9,X                  ; &0CB3
@@ -439,7 +461,7 @@ ORG &0A00
     LDX #&03                     ; &0DDE
     LDY #&00                     ; &0DE0
 .L0DE2
-    LDA &001D,Y                  ; &0DE2
+    LDA score_bcd_0,Y            ; &0DE2
     SBC (&12),Y                  ; &0DE5
     INY                          ; &0DE7
     DEX                          ; &0DE8
@@ -464,7 +486,7 @@ ORG &0A00
     BPL L0E07                    ; &0E0A
     LDY #&03                     ; &0E0C
 .L0E0E
-    LDA &001D,Y                  ; &0E0E
+    LDA score_bcd_0,Y            ; &0E0E
     STA (&12),Y                  ; &0E11
     DEY                          ; &0E13
     BPL L0E0E                    ; &0E14
@@ -575,18 +597,18 @@ ORG &0A00
     INX                          ; &0EBC
     RTS                          ; &0EBD
 .display_high_scores
-    INLINE_TEXT CHR$(&16) + CHR$(&07) ; &0EBE
+    INLINE_TEXT MODE_CHANGE$ + MODE_TELETEXT$ ; &0EBE
     JSR play_default_tone        ; &0EC4
     LDX #&02                     ; &0EC7
 .L0EC9
     TXA                          ; &0EC9
     PHA                          ; &0ECA
-    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CHR$(&0D) ; &0ECB
+    INLINE_TEXT CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CARRIAGE_RETURN$ ; &0ECB
     PLA                          ; &0EE3
     TAX                          ; &0EE4
     DEX                          ; &0EE5
     BNE L0EC9                    ; &0EE6
-    INLINE_TEXT CHR$(&0D) + CHR$(&0D) + CHR$(&0D) ; &0EE8
+    INLINE_TEXT CARRIAGE_RETURN$ + CARRIAGE_RETURN$ + CARRIAGE_RETURN$ ; &0EE8
     LDX #&00                     ; &0EEF
 .L0EF1
     JSR print_high_score_value   ; &0EF1
@@ -653,11 +675,12 @@ ORG &0A00
     RTS                          ; &0F51
 
 ; OSWORD sound/envelope parameter blocks.
+.envelope_0f52
     EQUB &01,&01,&00,&00,&00,&00,&00,&00,&64,&FE,&FE,&FE ; &0F52  ........d...
     EQUB &7E,&1E                                         ; &0F5E  ~.
 .define_envelope
-    LDX #&52                     ; &0F60
-    LDY #&0F                     ; &0F62
+    LDX #<envelope_0f52          ; &0F60
+    LDY #>envelope_0f52          ; &0F62
     LDA #&08                     ; &0F64
     JMP OSWORD                   ; &0F66  &08: define a sound envelope
 
@@ -668,12 +691,12 @@ ORG &0A00
     LDX #&07                     ; &0F71
 .L0F73
     LDA L0F69,X                  ; &0F73
-    STA &0500,X                  ; &0F76
+    STA sound_parameter_buffer,X ; &0F76
     DEX                          ; &0F79
     BPL L0F73                    ; &0F7A
-    STY &0504                    ; &0F7C
-    LDX #&00                     ; &0F7F
-    LDY #&05                     ; &0F81
+    STY sound_parameter_buffer+4  ; &0F7C
+    LDX #<sound_parameter_buffer ; &0F7F
+    LDY #>sound_parameter_buffer ; &0F81
     LDA #&07                     ; &0F83
     JMP OSWORD                   ; &0F85  &07: queue a sound
 .play_default_tone
@@ -698,10 +721,10 @@ ORG &0A00
     STA &70                      ; &1005
     LDY #&00                     ; &1007
     STY &5B                      ; &1009
-    STY &1D                      ; &100B
-    STY &1E                      ; &100D
-    STY &1F                      ; &100F
-    STY &20                      ; &1011
+    STY score_bcd_0              ; &100B
+    STY score_bcd_1              ; &100D
+    STY score_bcd_2              ; &100F
+    STY score_bcd_3              ; &1011
     DEY                          ; &1013
     STY &5A                      ; &1014
     STY &5C                      ; &1016
@@ -753,14 +776,14 @@ ORG &0A00
     SED                          ; &1067  Add the remaining BCD countdown to the score
     CLC                          ; &1068
     LDA &6D                      ; &1069
-    ADC &1D                      ; &106B
-    STA &1D                      ; &106D
+    ADC score_bcd_0              ; &106B
+    STA score_bcd_0              ; &106D
     LDA &6E                      ; &106F
-    ADC &1E                      ; &1071
-    STA &1E                      ; &1073
+    ADC score_bcd_1              ; &1071
+    STA score_bcd_1              ; &1073
     LDA &6F                      ; &1075
-    ADC &1F                      ; &1077
-    STA &1F                      ; &1079
+    ADC score_bcd_2              ; &1077
+    STA score_bcd_2              ; &1079
     CLD                          ; &107B
     INC &7A                      ; &107C  &7F marks the end of a stage set
     BPL L101F                    ; &107E
@@ -2151,25 +2174,25 @@ ORG &0A00
     RTS                          ; &28C9
 .add_score_and_display
     SED                          ; &28CA
-    ADC &1D                      ; &28CB
-    STA &1D                      ; &28CD
+    ADC score_bcd_0              ; &28CB
+    STA score_bcd_0              ; &28CD
     LDX #&00                     ; &28CF
 .L28D1
     INX                          ; &28D1
     LDA #&00                     ; &28D2
-    ADC &1D,X                    ; &28D4
-    STA &1D,X                    ; &28D6
+    ADC score_bcd_0,X            ; &28D4
+    STA score_bcd_0,X            ; &28D6
     BCS L28D1                    ; &28D8
     CLD                          ; &28DA
     LDA #<&4310                  ; &28DB
     STA &02                      ; &28DD
     LDA #>&4310                  ; &28DF
     STA &03                      ; &28E1
-    LDA &1F                      ; &28E3
+    LDA score_bcd_2              ; &28E3
     JSR draw_bcd_byte            ; &28E5
-    LDA &1E                      ; &28E8
+    LDA score_bcd_1              ; &28E8
     JSR draw_bcd_byte            ; &28EA
-    LDA &1D                      ; &28ED
+    LDA score_bcd_0              ; &28ED
 .draw_bcd_byte
     PHA                          ; &28EF
     JSR draw_bcd_digit           ; &28F0
@@ -3148,18 +3171,19 @@ ORG &0A00
     LDX #&07                     ; &313E
 .L3140
     LDA L3155,X                  ; &3140
-    STA &05D0,X                  ; &3143
+    STA speech_parameter_buffer,X ; &3143
     DEX                          ; &3146
     BPL L3140                    ; &3147
     LDY &05                      ; &3149
-    STY &05D2                    ; &314B
-    LDX #&D0                     ; &314E
-    LDY #&05                     ; &3150
+    STY speech_parameter_buffer+2 ; &314B
+    LDX #<speech_parameter_buffer ; &314E
+    LDY #>speech_parameter_buffer ; &3150
     JMP play_sound_if_enabled    ; &3152
 
 ; OSWORD parameter data.
 .L3155
     EQUB &FF,&FF,&00,&00,&00,&00,&00,&00                 ; &3155  ........
+; X and Y contain the caller's sound parameter block address.
 .play_sound_if_enabled
     LDA &5A                      ; &315D
     BEQ L3166                    ; &315F
@@ -3294,42 +3318,49 @@ ORG &0A00
     LDX #&00                     ; &3379
     LDY #&00                     ; &337B
     JSR OSBYTE                   ; &337D  &0F: flush all buffers
-    LDX #&8E                     ; &3380
-    LDY #&33                     ; &3382
+    LDX #<sound_block_338e       ; &3380
+    LDY #>sound_block_338e       ; &3382
     JSR play_sound_if_enabled    ; &3384
-    LDX #&96                     ; &3387
-    LDY #&33                     ; &3389
+    LDX #<sound_block_3396       ; &3387
+    LDY #>sound_block_3396       ; &3389
     JMP play_sound_if_enabled    ; &338B
 
 ; OSWORD sound parameter blocks.
-    EQUB &01,&00,&FD,&FF,&00,&00,&FF,&00,&02,&00,&FD,&FF ; &338E  ............
-    EQUB &01,&00,&FF,&00                                 ; &339A  ....
+.sound_block_338e
+    EQUB &01,&00,&FD,&FF,&00,&00,&FF,&00                 ; &338E
+.sound_block_3396
+    EQUB &02,&00,&FD,&FF,&01,&00,&FF,&00                 ; &3396
 .L339E
-    LDX #&A5                     ; &339E
-    LDY #&33                     ; &33A0
+    LDX #<sound_block_33a5       ; &339E
+    LDY #>sound_block_33a5       ; &33A0
     JMP play_sound_if_enabled    ; &33A2
 
 ; OSWORD sound parameter block.
+.sound_block_33a5
     EQUB &00,&00,&F1,&FF,&05,&00,&01,&00                 ; &33A5  ........
 .L33AD
-    LDX #&B4                     ; &33AD
-    LDY #&33                     ; &33AF
+    LDX #<sound_block_33b4       ; &33AD
+    LDY #>sound_block_33b4       ; &33AF
     JMP play_sound_if_enabled    ; &33B1
 
 ; OSWORD sound and envelope parameter blocks.
-    EQUB &00,&00,&F1,&FF,&06,&00,&01,&00,&01,&01,&00,&00 ; &33B4  ............
-    EQUB &00,&00,&00,&00,&7E,&F9,&3C,&FC,&C8,&64         ; &33C0  ....~.<..d
+.sound_block_33b4
+    EQUB &00,&00,&F1,&FF,&06,&00,&01,&00                 ; &33B4
+.envelope_33bc
+    EQUB &01,&01,&00,&00,&00,&00,&00,&00,&7E,&F9,&3C,&FC ; &33BC
+    EQUB &C8,&64                                         ; &33C8
 .L33CA
-    LDX #&BC                     ; &33CA
-    LDY #&33                     ; &33CC
+    LDX #<envelope_33bc          ; &33CA
+    LDY #>envelope_33bc          ; &33CC
     LDA #&08                     ; &33CE
     JMP OSWORD                   ; &33D0  &08: define a sound envelope
 .L33D3
-    LDX #&DA                     ; &33D3
-    LDY #&33                     ; &33D5
+    LDX #<sound_block_33da       ; &33D3
+    LDY #>sound_block_33da       ; &33D5
     JMP play_sound_if_enabled    ; &33D7
 
 ; Sound parameter block and unclassified game data.
+.sound_block_33da
     EQUB &03,&00,&01,&00,&C8,&00,&01,&00                 ; &33DA
 .L33E2
     EQUB &00,&00,&00,&00                                 ; &33E2
