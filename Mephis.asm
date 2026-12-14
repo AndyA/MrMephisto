@@ -183,14 +183,14 @@ mos_error_pointer = &FD
 CR$ = CHR$(&0D) ; print_inline uses OSASCI, which adds a line feed
 CLS$ = CHR$(&0C)
 MODE$ = CHR$(&16)
-DEFINE_TEXT_WINDOW$ = CHR$(&1C)
+TX_WINDOW$ = CHR$(&1C)
 TAB$ = CHR$(&1F)
 
 ; Parameters to the preceding VDU commands, not VDU commands themselves.
 TELETEXT$ = CHR$(&07)
-MENU_PROMPT_POSITION$ = CHR$(&13) + CHR$(&18) ; column 19, row 24
-MENU_INPUT_POSITION$ = CHR$(&26) + CHR$(&18)  ; column 38, row 24
-SCORE_WINDOW_BOUNDS$ = CHR$(&01) + CHR$(&15) + CHR$(&26) + CHR$(&03) ; left, bottom, right, top
+PROMPT_POS$ = CHR$(&13) + CHR$(&18) ; column 19, row 24
+INPUT_POS$ = CHR$(&26) + CHR$(&18)  ; column 38, row 24
+BOUNDS$ = CHR$(&01) + CHR$(&15) + CHR$(&26) + CHR$(&03) ; left, bottom, right, top
 
 ; PR "text" calls print_inline, compressing each run of spaces
 ; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
@@ -466,7 +466,7 @@ ORG &0A00
 .smm1
 {
     inline_text_literal_spaces = TRUE
-    PR TAB$ + MENU_PROMPT_POSITION$ + "L" + CHR$(&89) + "to load" + TAB$ + MENU_INPUT_POSITION$ ; &0C08
+    PR TAB$ + PROMPT_POS$ + "L" + CHR$(&89) + "to load" + TAB$ + INPUT_POS$ ; &0C08
 }
     LDA #&00                     ; &0C1B
     STA control_selection        ; &0C1D
@@ -474,7 +474,7 @@ ORG &0A00
     BCC smm2                     ; &0C22
 {
     inline_text_literal_spaces = TRUE
-    PR TAB$ + MENU_PROMPT_POSITION$ + "S" + CHR$(&89) + "to save" + TAB$ + MENU_INPUT_POSITION$ ; &0C24
+    PR TAB$ + PROMPT_POS$ + "S" + CHR$(&89) + "to save" + TAB$ + INPUT_POS$ ; &0C24
 }
     JSR poll_menu_input          ; &0C37
     BCS smm1                     ; &0C3A
@@ -545,7 +545,7 @@ ORG &0A00
     RTS                          ; &0CA5
 .transfer_high_scores
     PHA                          ; &0CA6
-    PR DEFINE_TEXT_WINDOW$ + SCORE_WINDOW_BOUNDS$ + CLS$ ; &0CA7
+    PR TX_WINDOW$ + BOUNDS$ + CLS$ ; &0CA7
     LDX #&12                     ; &0CB1
 .ths1
     LDA score_file_control_block,X ; &0CB3
