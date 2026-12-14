@@ -50,6 +50,8 @@ references when renaming a routine.
 
 ## Important conventions
 
+- Put a space after commas in assembly syntax, including operands and data
+  lists. Preserve punctuation inside string literals.
 - The game uses shared zero-page scratch storage: several addresses have
   different names or meanings at different times. Check callers before
   assigning a more specific name.
