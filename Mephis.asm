@@ -43,6 +43,10 @@ USERV = &0200
 BRKV = &0202
 IRQ1V = &0204
 
+crtc_register_select = &FE00
+crtc_register_data = &FE01
+video_ula_palette = &FE21
+
 ; User VIA registers.
 user_via_port_b = &FE60
 user_via_port_a = &FE61
@@ -1296,8 +1300,8 @@ ORG &0A00
     LDX #&0D                     ; &20E4
 .L20E6
     LDA L210E,X                  ; &20E6
-    STX &FE00                    ; &20E9
-    STA &FE01                    ; &20EC
+    STX crtc_register_select     ; &20E9
+    STA crtc_register_data       ; &20EC
     DEX                          ; &20EF
     BPL L20E6                    ; &20F0
     LDA #&9A                     ; &20F2
@@ -1867,7 +1871,7 @@ ORG &0A00
     LDX #&0F                     ; &2692
 .L2694
     LDA L1725,X                  ; &2694
-    STA &FE21                    ; &2697
+    STA video_ula_palette        ; &2697
     DEX                          ; &269A
     BPL L2694                    ; &269B
     RTS                          ; &269D
@@ -1966,7 +1970,7 @@ ORG &0A00
     TXA                          ; &2730
     JSR L20DF                    ; &2731
     ORA #&07                     ; &2734
-    STA &FE21                    ; &2736
+    STA video_ula_palette        ; &2736
     DEX                          ; &2739
     BPL L2730                    ; &273A
     JSR L20E4                    ; &273C
@@ -3575,7 +3579,7 @@ ORG &0A00
     LDX #&0F                     ; &370A
 .L370C
     LDA L1495,X                  ; &370C
-    STA &FE21                    ; &370F
+    STA video_ula_palette        ; &370F
     DEX                          ; &3712
     BPL L370C                    ; &3713
 .L3715
