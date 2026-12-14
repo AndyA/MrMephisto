@@ -558,7 +558,7 @@ ORG &0A00
 
 ; Filename "SCORE<CR>"
 .score_filename
-    EQUB &53,&43,&4F,&52,&45,&0D                         ; &0CC3  SCORE.
+    EQUB "SCORE", &0D                         ; &0CC3  SCORE.
 ; OSFILE control block used to transfer the score file.
 .score_file_control_block
     EQUB <score_filename,>score_filename,&00,&04,&00,&00,&00,&00,&00,&00,&00,&04 ; &0CC9  ............
