@@ -387,7 +387,7 @@ ORG &0A00
     JMP (&FFFC)                  ; &0B2D
 
 ; BRK error block: error number and zero-terminated Escape message.
-.escape_error_block
+.err_escape
     BRK                          ; &0B30
     EQUB &11                     ; &0B31 error number
     EQUB &45,&73,&63,&61,&70,&65,&00                     ; &0B32  Escape.
@@ -406,7 +406,7 @@ ORG &0A00
     BNE deawfk1                  ; &0B50
 .deawfk2
     JSR OSRDCH                   ; &0B52
-    BCS escape_error_block       ; &0B55
+    BCS err_escape               ; &0B55
     JSR OSNEWL                   ; &0B57
     JMP initialise_game_defaults ; &0B5A
 .initialise_machine
