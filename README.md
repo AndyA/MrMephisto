@@ -41,6 +41,10 @@ image in the output. For the main image, a runtime address maps to file offset
 `address - &0A00`; a loader address maps to `&3300 + (address - &4D00)`.
 Do not disassemble the relocated game at its original load address.
 
+## Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for runtime flow and subsystem diagrams.
+
 [Mephis.asm](Mephis.asm) starts with a map of the principal embedded-data
 regions. `Lxxxx` labels generally retain an address where the meaning is
 uncertain or identify data; not every `EQUB` region is proven non-executable.
