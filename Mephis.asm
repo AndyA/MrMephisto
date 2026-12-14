@@ -271,6 +271,9 @@ ORG &0A00
 ; Initial key codes and settings.
 .initial_control_key_settings
     EQUB &B7, &97, &9E, &BD, &AE, &EF, &8F, &AB                 ; &0A09  ........
+; Entry: X is a key code.
+; Exit: carry is set if it is down and not a configured control key;
+;         registers are restored.
 .test_available_key
     CPX #&FE                     ; &0A11
     BCS tak1                     ; &0A13
@@ -306,6 +309,8 @@ ORG &0A00
 .tak2
     CLC                          ; &0A40
     RTS                          ; &0A41
+; Entry: no arguments.
+; Exit: waits for a key and returns its code in X.
 .select_control_key
     LDX #&FF                     ; &0A42
     LDY #&00                     ; &0A44
@@ -332,6 +337,9 @@ ORG &0A00
     CPX #&85                     ; &0A65
     BNE sck1                     ; &0A67
     JMP select_control_key       ; &0A69
+; Entry: no arguments.
+; Exit: prompts for and stores all control keys, then restores the
+;         control-key display.
 .redefine_controls
     PR MODE$ + TELETEXT$ ; &0A6C
     LDA #&E5                     ; &0A72
@@ -505,6 +513,9 @@ ORG &0A00
     JMP show_main_menu           ; &0C6B
 .smm6
     JMP start_game               ; &0C6E
+; Entry: no arguments.
+; Exit: carry set means timeout; otherwise A identifies keyboard or
+;         joystick input.
 .poll_menu_input
     LDX #&14                     ; &0C71
 .pmi1
@@ -542,6 +553,9 @@ ORG &0A00
     CLC                          ; &0CA2
     LDA #&02                     ; &0CA3
     RTS                          ; &0CA5
+; Entry: A is the OSFILE operation.
+; Exit: passes the high-score file block to OSFILE; status follows
+;         OSFILE.
 .transfer_high_scores
     PHA                          ; &0CA6
     PR TX_WINDOW$ + BOUNDS$ + CLS$ ; &0CA7
@@ -582,6 +596,8 @@ ORG &0A00
     EQUB &6F, &70, &F9, &A0, &A0, &A0, &A0, &A0, &A0, &45, &73, &63 ; &0D77  op.......Esc
     EQUB &61, &70, &E5, &66, &B1, &66, &B2, &66, &B3, &66, &B5, &66 ; &0D83  ap.f.f.f.f.f
     EQUB &B6, &66, &B8, &66, &B9, &DC, &52, &69, &67, &68, &F4     ; &0D8F  .f.f..Righ.
+; Entry: no arguments.
+; Exit: copies the default high-score records into the live table.
 .initialise_high_scores
     LDX #&00                     ; &0D9A
 .ihs1
@@ -602,6 +618,8 @@ ORG &0A00
     EQUB &00, &10, &00, &00, &45, &75, &72, &6F, &2D, &42, &79, &74 ; &0DAE  ....Euro-Byt
     EQUB &65, &20, &53, &6F, &66, &74, &77, &61, &72, &65, &00, &00 ; &0DBA  e Software..
     EQUB &00, &00, &00, &00, &00, &00, &00, &00                 ; &0DC6  ........
+; Entry: current score is set.
+; Exit: inserts qualifying scores and obtains a name when required.
 .insert_high_score
     LDA #&0F                     ; &0DCE
     LDX #&00                     ; &0DD0
@@ -710,6 +728,8 @@ ORG &0A00
     JMP ins1                     ; &0E84
 .ins12
     RTS                          ; &0E87
+; Entry: A is a packed BCD byte.
+; Exit: prints its two digits, suppressing leading zeroes as configured.
 .print_bcd_byte
     PHA                          ; &0E88
     LSR A                        ; &0E89
@@ -718,6 +738,8 @@ ORG &0A00
     LSR A                        ; &0E8C
     JSR pbb1                     ; &0E8D
     PLA                          ; &0E90
+; Entry: A contains a digit nibble.
+; Exit: prints the digit or configured leading character via OSWRCH.
 .pbb1
     AND #&0F                     ; &0E91
     BNE pbb2                     ; &0E93
@@ -731,6 +753,8 @@ ORG &0A00
     ORA #&30                     ; &0E9F
 .pbb3
     JMP OSWRCH                   ; &0EA1
+; Entry: X is a high-score record offset.
+; Exit: prints its four score bytes and leaves X at the name field.
 .print_high_score_value
     LDA #&20                     ; &0EA4
     STA score_leading_char       ; &0EA6
@@ -750,6 +774,8 @@ ORG &0A00
     INX                          ; &0EBB
     INX                          ; &0EBC
     RTS                          ; &0EBD
+; Entry: no arguments.
+; Exit: prints the high-score table and its names.
 .display_high_scores
     PR MODE$ + TELETEXT$ ; &0EBE
     JSR play_default_tone        ; &0EC4
@@ -796,6 +822,9 @@ ORG &0A00
 ; Teletext colour lookup table.
 .teletext_colour_codes
     EQUB &81, &83, &85, &86                                 ; &0F21  ....
+; Entry: inline text follows the JSR return address; zero terminates it
+;         and high bytes encode spaces.
+; Exit: prints text and returns after the terminator.
 .print_inline
     PLA                          ; &0F25
     STA inline_text_ptr          ; &0F26
@@ -832,6 +861,8 @@ ORG &0A00
 .envelope_0f52
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &64, &FE, &FE, &FE ; &0F52  ........d...
     EQUB &7E, &1E                                         ; &0F5E  ~.
+; Entry: no arguments.
+; Exit: submits the game envelope definition to OSWORD.
 .define_envelope
     LDX #<envelope_0f52          ; &0F60
     LDY #>envelope_0f52          ; &0F62
@@ -853,6 +884,8 @@ ORG &0A00
     LDY #>sound_parameter_buffer ; &0F81
     LDA #&07                     ; &0F83
     JMP OSWORD                   ; &0F85  &07: queue a sound
+; Entry: no arguments.
+; Exit: submits the default tone block to OSWORD.
 .play_default_tone
     LDY #&64                     ; &0F88
     JMP play_tone                ; &0F8A
@@ -965,6 +998,8 @@ ORG &0A00
 .gl5
     JSR restore_system_irq       ; &10A4
     JMP record_high_score_and_show_menu ; &10A7
+; Entry: no arguments.
+; Exit: saves and replaces the IRQ vector with the game handler.
 .install_game_irq
     PHP                          ; &10AA
     SEI                          ; &10AB
@@ -984,6 +1019,8 @@ ORG &0A00
     STA frame_timer_reload_count ; &10CC
     PLP                          ; &10CE
     RTS                          ; &10CF
+; Entry: no arguments.
+; Exit: restores the saved system IRQ vector.
 .restore_system_irq
     PHP                          ; &10D0
     SEI                          ; &10D1
@@ -2568,6 +2605,9 @@ ORG &0A00
     EQUB &20, &4E, &69, &67, &65, &6C, &20, &57, &61, &6C, &6B, &65
     EQUB &72, &2C, &20, &66, &6F, &72, &20, &45, &75, &72, &6F, &62
     EQUB &79, &74, &65, &20, &31, &39, &38, &34
+; Entry: work_x and work_y contain screen coordinates.
+; Exit: screen_ptr addresses the pixel byte and screen_x_low_bit records
+;         its horizontal position.
 .calculate_screen_address
     LDA #&00                     ; &209D
     STA scratch_a                ; &209F
@@ -2604,10 +2644,16 @@ ORG &0A00
     ADC #>screen_base            ; &20D8
     STA screen_ptr+1             ; &20DA
     RTS                          ; &20DC
+; Entry: A is the value to scale.
+; Exit: A is shifted left six bits; carry is the last bit shifted out.
 .shift_a_left_six
     ASL A                        ; &20DD
+; Entry: A is the value to scale.
+; Exit: A is shifted left five bits; carry is the last bit shifted out.
 .shift_a_left_five
     ASL A                        ; &20DE
+; Entry: A is the value to scale.
+; Exit: A is shifted left four bits; carry is the last bit shifted out.
 .shift_a_left_four
     ASL A                        ; &20DF
     ASL A                        ; &20E0
@@ -2615,6 +2661,8 @@ ORG &0A00
     ASL A                        ; &20E2
     RTS                          ; &20E3
 ; Configure the display and clear screen memory from &4280 to &7FFF.
+; Entry: no arguments.
+; Exit: configures the display and clears the playfield memory.
 .configure_display_and_clear_playfield
     LDX #&0D                     ; &20E4
 .cdcp1
@@ -2644,6 +2692,8 @@ ORG &0A00
 .L210E
     EQUB &7F, &50, &62, &28, &26, &00, &18, &1F, &00, &07, &67, &08 ; &210E  .Pb(&.....g.
     EQUB &08, &50                                         ; &211A  .P
+; Entry: frame_count selects the compressed frame.
+; Exit: expands its staircase data into the working buffers.
 .unpack_staircase_step_frames
     LDA #>&0500                  ; &211C
     STA scratch_ptr+1            ; &211E
@@ -2671,6 +2721,9 @@ ORG &0A00
     CPY #&40                     ; &2142
     BCC ussf1                    ; &2144
     RTS                          ; &2146
+; Entry: A is packed scanline data; X and Y identify source and
+;         destination positions.
+; Exit: writes four expanded scanlines and advances Y.
 .unpack_four_staircase_step_scanlines
     STA scratch_a                ; &2147
     TXA                          ; &2149
@@ -2689,12 +2742,16 @@ ORG &0A00
     PLA                          ; &215C
     TAX                          ; &215D
     RTS                          ; &215E
+; Entry: work_x/work_y identify the step and screen_ptr is prepared.
+; Exit: draws the right end using the right-end buffer.
 .draw_staircase_step_right_end
     LDA #<&0540                  ; &215F
     STA scratch_ptr              ; &2161
     LDA #>&0540                  ; &2163
     STA scratch_ptr+1            ; &2165
     BNE draw_staircase_step_end  ; &2167
+; Entry: work_x/work_y identify the step and screen_ptr is prepared.
+; Exit: draws the left end using the left-end buffer.
 .draw_staircase_step_left_end
     LDA #<&0500                  ; &2169
     STA scratch_ptr              ; &216B
@@ -2722,6 +2779,9 @@ ORG &0A00
     DEX                          ; &2190
     BNE dsse1                    ; &2191
     RTS                          ; &2193
+; Entry: A is the high-nibble pattern, X is the column count, and
+;         screen_ptr is the destination.
+; Exit: fills the columns and consumes X.
 .fill_screen_high_bits_across_columns
     STA scratch_a                ; &2194
     LDY #&00                     ; &2196
@@ -2740,6 +2800,8 @@ ORG &0A00
     DEX                          ; &21AB
     BNE fshbac1                  ; &21AC
     RTS                          ; &21AE
+; Entry: staircase step geometry and frame state are set.
+; Exit: draws the active step and updates its animation state.
 .draw_animated_staircase_step
     JSR calculate_screen_address ; &21AF
     LDA screen_ptr               ; &21B2
@@ -2785,6 +2847,8 @@ ORG &0A00
     BCC dass3                    ; &2206
 .dass2
     RTS                          ; &2208
+; Entry: A is the row phase and staircase-step state is set.
+; Exit: positions screen_ptr for that animation row.
 .set_animated_staircase_step_screen_row
     CLC                          ; &2209
     ADC frame_count              ; &220A
@@ -2818,6 +2882,9 @@ ORG &0A00
     CPX #&0F                     ; &2236
     BCC dass4                    ; &2238
     RTS                          ; &223A
+; Entry: stage state is initialized.
+; Exit: advances the stage animation/timers and updates its objects and
+;         staircase steps.
 .update_stage
     INC stage_animation_phase    ; &223B
     LDA stage_animation_phase    ; &223D
@@ -2904,6 +2971,8 @@ ORG &0A00
 .us10
     JMP update_countdown         ; &22D6
 ; After advancing 16 scanlines, move to the next column at the original Y.
+; Entry: screen_ptr follows a 16-scanline run.
+; Exit: moves it to the next screen column at the corresponding row.
 .next_screen_column_after_16_scanlines
     SEC                          ; &22D9
     LDA screen_ptr               ; &22DA
@@ -2914,6 +2983,8 @@ ORG &0A00
     STA screen_ptr+1             ; &22E4
     RTS                          ; &22E6
 ; As above, after advancing eight scanlines.
+; Entry: screen_ptr follows an 8-scanline run.
+; Exit: moves it to the next screen column at the corresponding row.
 .next_screen_column_after_8_scanlines
     SEC                          ; &22E7
     LDA screen_ptr               ; &22E8
@@ -2963,6 +3034,8 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &01, &3A, &0E, &00, &00, &00 ; &2499  .......:....
     EQUB &00, &00, &00, &04, &00, &4C, &00, &00, &00, &00, &00, &00 ; &24A5  .....L......
     EQUB &10, &38, &80, &04, &02, &01                         ; &24B1  .8....
+; Entry: stage-1 object state is initialized.
+; Exit: advances and redraws the object for the current frame.
 .update_stage1_object
     LDA #&3A                     ; &24B7
     STA work_y                   ; &24B9
@@ -3007,6 +3080,9 @@ ORG &0A00
     STA stage1_object_x          ; &2503
 .us1o4
     RTS                          ; &2505
+; Entry: A is the vertical drawing offset and work_x/work_y identify the
+;         object.
+; Exit: draws the scripted object at that position.
 .draw_scripted_object_with_offset
     PHA                          ; &2506
     JSR calculate_screen_address ; &2507
@@ -3041,6 +3117,9 @@ ORG &0A00
     EQUB &00, &0A, &01, &02, &00, &03, &00, &00                     ; |..3..11...11....|
     END_SPRITE sprite_address, 8, 16
 }
+; Entry: work_x/work_y and stage-2 effect state identify the effect
+;         position/frame.
+; Exit: draws the effect sprite.
 .draw_stage2_effect
     LDA #<L16A5                  ; &2596
     STA scratch_ptr              ; &2598
@@ -3051,10 +3130,19 @@ ORG &0A00
 .draw_offset_16x16_sprite
     STA scratch_b                ; &25A0
     JSR dos16s1                  ; &25A2
+; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
+;         sprite.
+; Exit: composites its scanlines and advances the drawing pointers.
 .dos16s1
     JSR dos16s2                  ; &25A5
+; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
+;         sprite.
+; Exit: composites its scanlines and advances the drawing pointers.
 .dos16s2
     JSR dos16s3                  ; &25A8
+; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
+;         sprite.
+; Exit: composites its scanlines and advances the drawing pointers.
 .dos16s3
     LDX #&00                     ; &25AB
     LDY #&00                     ; &25AD
@@ -3088,6 +3176,8 @@ ORG &0A00
     JSR next_screen_column_after_16_scanlines ; &25DB
 .dos16s8
     RTS                          ; &25DE
+; Entry: stage-2 effect position and animation state are set.
+; Exit: advances the effect frame/direction and draws it.
 .update_stage2_effect
     JSR calculate_screen_address ; &25DF
     JSR draw_stage2_effect       ; &25E2
@@ -3105,6 +3195,8 @@ ORG &0A00
     LDA #&01                     ; &25F7
     STA stage2_effect_direction  ; &25F9
     RTS                          ; &25FB
+; Entry: work_x/work_y identify the screen position.
+; Exit: clears the low nibble for 16 scanlines and restores X.
 .clear_low_nibble_16_scanlines
     TXA                          ; &25FC
     PHA                          ; &25FD
@@ -3122,6 +3214,9 @@ ORG &0A00
     TAX                          ; &2612
     RTS                          ; &2613
 ; Clear eight byte-columns on each of two scanlines, preserving X.
+; Entry: work_x/work_y identify the screen position.
+; Exit: clears the low nibble across the two-line, eight-column region
+;         and restores X.
 .clear_low_nibble_two_scanlines
     TXA                          ; &2614
     PHA                          ; &2615
@@ -3129,9 +3224,13 @@ ORG &0A00
     PLA                          ; &2619
     TAX                          ; &261A
     RTS                          ; &261B
+; Entry: work_x/work_y identify the screen position.
+; Exit: clears the low nibble across the two-line, eight-column region.
 .clear_low_nibble_two_scanlines_at_position
     JSR calculate_screen_address ; &261C
     JSR cln2sap1                 ; &261F
+; Entry: screen_ptr addresses the region to clear.
+; Exit: clears its low nibbles over two scanlines and eight columns.
 .cln2sap1
     LDX #&08                     ; &2622
     LDY #&00                     ; &2624
@@ -3154,6 +3253,8 @@ ORG &0A00
     STA screen_ptr               ; &263F
     BCS advance_screen_scanline  ; &2641
     DEC screen_ptr+1             ; &2643
+; Entry: screen_ptr addresses a screen byte.
+; Exit: advances it to the next interleaved scanline at the same column.
 .advance_screen_scanline
     INC screen_ptr               ; &2645
     BNE ass1                     ; &2647
@@ -3176,8 +3277,16 @@ ORG &0A00
     STA player_background_pixels ; &2661
     JSR calculate_screen_address ; &2663
     JSR dpsacb1                  ; &2666
+; Entry: screen_ptr and scratch_ptr describe the player sprite and
+;         destination.
+; Exit: draws sprite pixels and accumulates the covered background
+;         pixels.
 .dpsacb1
     JSR dpsacb2                  ; &2669
+; Entry: screen_ptr and scratch_ptr describe the player sprite and
+;         destination.
+; Exit: draws sprite pixels and accumulates the covered background
+;         pixels.
 .dpsacb2
     LDX #&10                     ; &266C
     LDY #&00                     ; &266E
@@ -3201,6 +3310,8 @@ ORG &0A00
     AND player_background_pixels ; &268D
     STA player_background_pixels ; &268F
     RTS                          ; &2691
+; Entry: no arguments.
+; Exit: writes the game palette to the video hardware.
 .set_game_palette
     LDX #&0F                     ; &2692
 .sgp1
@@ -3209,6 +3320,9 @@ ORG &0A00
     DEX                          ; &269A
     BPL sgp1                     ; &269B
     RTS                          ; &269D
+; Entry: A selects the step style; work_x/work_y and width describe its
+;         position.
+; Exit: draws the step background.
 .draw_staircase_step_background
     PHA                          ; &269E
     PHA                          ; &269F
@@ -3255,6 +3369,8 @@ ORG &0A00
     BEQ dssbg5                   ; &26DE
     RTS                          ; &26E0
 ; Return the byte at scratch_ptr in A and advance the pointer.
+; Entry: scratch_ptr addresses the next byte.
+; Exit: returns that byte in A and advances scratch_ptr.
 .read_next_scratch_byte
     LDY #&00                     ; &26E1
     LDA (scratch_ptr), Y          ; &26E3
@@ -3263,6 +3379,8 @@ ORG &0A00
     INC scratch_ptr+1            ; &26E9
 .rnsb1
     RTS                          ; &26EB
+; Entry: Y is the step row and scratch_ptr addresses its data.
+; Exit: consumes the record and draws or records the step.
 .process_staircase_step
     STY work_y                   ; &26EC
     JSR read_next_scratch_byte   ; &26EE
@@ -3299,6 +3417,9 @@ ORG &0A00
     INC staircase_step_count     ; &272B
 .pss3
     RTS                          ; &272D
+; Entry: no arguments.
+; Exit: sets the game palette/display and initializes staircase drawing
+;         state.
 .prepare_stage_display
     LDX #&0F                     ; &272E
 .psd1
@@ -3317,6 +3438,8 @@ ORG &0A00
     BPL psd2                     ; &2747
     STA staircase_step_count     ; &2749
     RTS                          ; &274B
+; Entry: scratch_ptr and the initial staircase row are set.
+; Exit: processes three step records and advances scratch_ptr.
 .process_three_staircase_steps
     LDX #&03                     ; &274C
 .ptss1
@@ -3329,6 +3452,9 @@ ORG &0A00
     DEX                          ; &2757
     BNE ptss1                    ; &2758
     RTS                          ; &275A
+; Entry: A is the screen row, X is the repeat count, and scratch_ptr
+;         addresses the tile.
+; Exit: draws the repeated tiles and advances screen_ptr.
 .repeat_32_byte_tile_on_screen_row
     STA work_y                   ; &275B
     LDA #&04                     ; &275D
@@ -3347,15 +3473,22 @@ ORG &0A00
     DEX                          ; &2774
     BNE r32btosr1                ; &2775
     RTS                          ; &2777
+; Entry: scratch_ptr and screen_ptr address source and destination.
+; Exit: copies 16 bytes; the pointers are unchanged.
 .copy_16_bytes_to_screen
     LDY #&0F                     ; &2778
 ; Copy Y+1 bytes (Y < &80) without advancing scratch_ptr or screen_ptr.
+; Entry: scratch_ptr, screen_ptr, and Y (count minus one) define the
+;         copy.
+; Exit: copies Y+1 bytes; Y ends at &FF.
 .copy_bytes_to_screen
     LDA (scratch_ptr), Y          ; &277A
     STA (screen_ptr), Y           ; &277C
     DEY                          ; &277E
     BPL copy_bytes_to_screen     ; &277F
     RTS                          ; &2781
+; Entry: stage background data is selected.
+; Exit: draws the standard tiled stage background.
 .draw_standard_stage_background
     LDX #&05                     ; &2782
     LDY #&40                     ; &2784
@@ -3404,6 +3537,9 @@ ORG &0A00
     DEY                          ; &27D3
     BPL dssb2                    ; &27D4
     RTS                          ; &27D6
+; Entry: current_stage and stage_set_index identify the level.
+; Exit: initializes stage/player state and draws its initial score
+;         display.
 .initialise_stage
     LDA #&0F                     ; &27D7
     LDX #&00                     ; &27D9
@@ -3508,6 +3644,9 @@ ORG &0A00
     JSR set_game_palette         ; &288F
     LDA #&00                     ; &2892
     JMP add_score_and_display    ; &2894
+; Entry: scratch_ptr addresses the next feature byte.
+; Exit: consumes it and draws the feature unless it is the
+;         absent-feature marker.
 .draw_stage_background_feature_if_present
     JSR read_next_scratch_byte   ; &2897
     CMP #&FF                     ; &289A
@@ -3515,6 +3654,9 @@ ORG &0A00
     JMP draw_stage_background_feature ; &289E
 .dsbfip1
     RTS                          ; &28A1
+; Entry: A is the BCD increment and X is the repetition count.
+; Exit: applies the increment and refreshes the displayed score each
+;         time.
 .add_score_repeated
     STA scratch_a                ; &28A2
     STX scratch_b                ; &28A4
@@ -3529,6 +3671,8 @@ ORG &0A00
 ; one-based, so the low/high-byte lookups use this table's base -2/-1.
 .stage_object_data_pointers
     EQUB &F5, &22, &8B, &23, &21, &24, &F5, &22                 ; &28B0  .".#!$."
+; Entry: no arguments.
+; Exit: copies the status-panel bitmaps to their screen locations.
 .draw_status_panel_bitmaps
     LDY #&7F                     ; &28B8
 .dspb1
@@ -3539,6 +3683,8 @@ ORG &0A00
     DEY                          ; &28C6
     BPL dspb1                    ; &28C7
     RTS                          ; &28C9
+; Entry: A is a packed BCD score increment.
+; Exit: updates the score and redraws it; decimal mode is cleared.
 .add_score_and_display
     SED                          ; &28CA
     ADC score_bcd_0              ; &28CB
@@ -3560,6 +3706,8 @@ ORG &0A00
     LDA score_bcd_1              ; &28E8
     JSR draw_bcd_byte            ; &28EA
     LDA score_bcd_0              ; &28ED
+; Entry: A is a packed BCD byte and screen_ptr is the display location.
+; Exit: draws both digits and advances screen_ptr.
 .draw_bcd_byte
     PHA                          ; &28EF
     JSR draw_bcd_digit           ; &28F0
@@ -3568,6 +3716,9 @@ ORG &0A00
     ASL A                        ; &28F5
     ASL A                        ; &28F6
     ASL A                        ; &28F7
+; Entry: A contains the digit in its high nibble and screen_ptr is the
+;         destination.
+; Exit: draws the glyph and advances screen_ptr.
 .draw_bcd_digit
     AND #&F0                     ; &28F8
     TAX                          ; &28FA
@@ -3641,6 +3792,8 @@ ORG &0A00
     DEX                          ; &296E
     BNE dsbf2                    ; &296F
     RTS                          ; &2971
+; Entry: no arguments.
+; Exit: samples keyboard/joystick controls and updates control_state.
 .read_controls
     LDA #&00                     ; &2972
     STA control_state            ; &2974
@@ -3696,6 +3849,9 @@ ORG &0A00
     CMP #&CD                     ; &29C5
     ROL control_state            ; &29C7
     RTS                          ; &29C9
+; Entry: no arguments.
+; Exit: processes the current controls; quit may transfer to the main
+;         menu instead of returning.
 .handle_controls
     JSR read_controls            ; &29CA
     LDA #&81                     ; &29CD
@@ -3744,6 +3900,8 @@ ORG &0A00
     JMP return_to_main_menu      ; &2A1B
 .hc5
     RTS                          ; &2A1E
+; Entry: A selects the sprite and player_x/player_y give its position.
+; Exit: selects and draws the sprite, collecting background pixels.
 .draw_player_sprite
     JSR shift_a_left_four        ; &2A1F
     LDX #&00                     ; &2A22
@@ -3767,6 +3925,9 @@ ORG &0A00
     STA work_y                   ; &2A43
     JMP draw_player_sprite_and_collect_background ; &2A45
 ; X/Y specify the position; carry clear means Y contains a matching type.
+; Entry: X/Y give the test position.
+; Exit: carry clear and Y is the matching step type; carry set means no
+;         match.
 .find_staircase_step_at_position
     TXA                          ; &2A48
     CLC                          ; &2A49
@@ -3827,6 +3988,8 @@ ORG &0A00
     CPX #&09                     ; &2AA3
     BCC fssap2                   ; &2AA5
     RTS                          ; &2AA7
+; Entry: player position, controls, and animation state are current.
+; Exit: updates player movement/state and redraws the player.
 .update_player
     LDA player_x                 ; &2AA8
     STA previous_player_x        ; &2AAA
@@ -3942,6 +4105,9 @@ ORG &0A00
     TAY                          ; &2B76
     LDA player_animation_sequences-4, Y ; &2B77
     JMP draw_player_sprite       ; &2B7A
+; Entry: player position and animation state are current.
+; Exit: stops/resets animation when required; A is &FF on the reset
+;         path.
 .stop_player_animation_if_needed
     LDA player_y                 ; &2B7D
     CMP #&28                     ; &2B7F
@@ -3965,6 +4131,9 @@ ORG &0A00
 ; Lookup table.
 .L2B9C
     EQUB &00, &00, &01, &02, &01, &01, &02, &02                 ; &2B9C  ........
+; Entry: player position is set.
+; Exit: increments player_y when the environment requires the
+;         adjustment.
 .adjust_player_y_for_environment
     JSR get_player_environment   ; &2BA4
     CMP #&02                     ; &2BA7
@@ -3972,6 +4141,8 @@ ORG &0A00
     INC player_y                 ; &2BAB
 .apyfe1
     RTS                          ; &2BAD
+; Entry: player_x/player_y identify the player.
+; Exit: returns the environment code in A.
 .get_player_environment
     LDA #&FD                     ; &2BAE
     JSR get_player_environment_at_y_offset ; &2BB0
@@ -3981,6 +4152,9 @@ ORG &0A00
     JSR get_player_environment_at_y_offset ; &2BB9
 .gpe1
     RTS                          ; &2BBC
+; Entry: A identifies the movement action.
+; Exit: queues its sound for supported actions; otherwise returns
+;         without sound.
 .play_player_movement_sound
     CMP #&01                     ; &2BBD
     BNE ppms1                    ; &2BBF
@@ -3991,6 +4165,9 @@ ORG &0A00
     JMP L33AD                    ; &2BC8
 .ppms2
     RTS                          ; &2BCB
+; Entry: A is a vertical offset from player_y.
+; Exit: returns the environment code in A, using 1 when no step is
+;         present.
 .get_player_environment_at_y_offset
     LDX player_x                 ; &2BCC
     CLC                          ; &2BCE
@@ -4006,6 +4183,9 @@ ORG &0A00
 ; Lookup table.
 .L2BDD
     EQUB &00, &02, &03, &03, &03, &02                         ; &2BDD  ......
+; Entry: current/previous player positions and sprite data are set.
+; Exit: updates player_collision_mask and restores covered background
+;         pixels.
 .check_sprite_collision
     LDA previous_player_x        ; &2BE3
     STA work_x                   ; &2BE5
@@ -4019,8 +4199,14 @@ ORG &0A00
     LDA player_sprite_data+1     ; &2BF6
     STA scratch_ptr+1            ; &2BF8
     JSR csc1                     ; &2BFA
+; Entry: collision screen/source pointers and player_collision_mask are
+;         initialized.
+; Exit: scans/composites the sprite and records collisions.
 .csc1
     JSR csc2                     ; &2BFD
+; Entry: collision screen/source pointers and player_collision_mask are
+;         initialized.
+; Exit: scans/composites the sprite and records collisions.
 .csc2
     LDX #&10                     ; &2C00
     LDY #&00                     ; &2C02
@@ -4077,6 +4263,8 @@ ORG &0A00
     EQUB &FF, &02, &03, &01, &01, &02, &02, &01, &02, &02, &03, &00 ; &2CAF  ............
     EQUB &03, &00, &00, &FF, &FF, &FE, &03, &01, &06, &FE, &02, &01 ; &2CBB  ............
     EQUB &07, &FE, &03, &00, &08, &00, &00, &FF, &FF             ; &2CC7  .........
+; Entry: A is the starting screen row.
+; Exit: draws the stage-4 background from its bitmap data.
 .draw_stage4_background
     STA work_y                   ; &2CD0
     LDA #&00                     ; &2CD2
@@ -4103,6 +4291,9 @@ ORG &0A00
     JSR calculate_screen_address ; &2D06
     JMP draw_stage4_16x24_background_b ; &2D09
     EQUB &D0, &3A                                         ; &2D0C  .:
+; Entry: scratch_ptr/screen_ptr address source/destination and Y is the
+;         last byte index.
+; Exit: copies Y+1 bytes and advances scratch_ptr.
 .copy_graphics_row_to_screen
     TYA                          ; &2D0E
     PHA                          ; &2D0F
@@ -4119,6 +4310,8 @@ ORG &0A00
     INC scratch_ptr+1            ; &2D1F
 .cgrts2
     RTS                          ; &2D21
+; Entry: screen_ptr addresses a screen row.
+; Exit: advances it by one character row (eight scanlines).
 .advance_screen_character_row
     LDA screen_ptr               ; &2D22
     CLC                          ; &2D24
@@ -4128,6 +4321,8 @@ ORG &0A00
     ADC #>screen_row_bytes       ; &2D2B
     STA screen_ptr+1             ; &2D2D
     RTS                          ; &2D2F
+; Entry: no arguments.
+; Exit: selects and draws the 24x24 stage-4 background graphic.
 .draw_stage4_24x24_background
     LDA #<L1F05                  ; &2D30
     STA scratch_ptr              ; &2D32
@@ -4135,6 +4330,8 @@ ORG &0A00
     STA scratch_ptr+1            ; &2D36
     LDY #&5F                     ; &2D38
     BNE draw_stage4_bitmap_rows  ; &2D3A
+; Entry: no arguments.
+; Exit: selects and draws stage-4 background graphic A.
 .draw_stage4_16x24_background_a
     LDA #<L1D85                  ; &2D3C
     STA scratch_ptr              ; &2D3E
@@ -4142,6 +4339,8 @@ ORG &0A00
     STA scratch_ptr+1            ; &2D42
     LDY #&3F                     ; &2D44
     BNE draw_stage4_bitmap_rows  ; &2D46
+; Entry: no arguments.
+; Exit: selects and draws stage-4 background graphic B.
 .draw_stage4_16x24_background_b
     LDA #<L1E45                  ; &2D48
     STA scratch_ptr              ; &2D4A
@@ -4161,6 +4360,8 @@ ORG &0A00
     DEX                          ; &2D5F
     BNE ds4br1                   ; &2D60
     BEQ advance_stage4_bitmap_position ; &2D62
+; Entry: screen_ptr and work_x identify the tile row/position.
+; Exit: repeats the background tile over the configured rows.
 .draw_stage4_repeated_background_tile
     LDX #&03                     ; &2D64
     LDA #&3F                     ; &2D66
@@ -4361,6 +4562,8 @@ ORG &0A00
     END_SPRITE sprite_address, 4, 8
 }
 ; Draw the tile selected by A as four columns of eight scanlines.
+; Entry: A selects the tile and screen_ptr is its destination.
+; Exit: draws the tile graphic.
 .draw_stage_graphic_tile
     LDX #&00                     ; &2F10
     STX scratch_b                ; &2F12
@@ -4377,8 +4580,14 @@ ORG &0A00
     ADC scratch_b                ; &2F22
     STA scratch_ptr+1            ; &2F24
     JSR dsgt1                    ; &2F26
+; Entry: screen_ptr and scratch_ptr identify the tile
+;         destination/source.
+; Exit: draws the tile rows and advances the source pointer.
 .dsgt1
     JSR dsgt2                    ; &2F29
+; Entry: screen_ptr and scratch_ptr identify the tile
+;         destination/source.
+; Exit: draws the tile rows and advances the source pointer.
 .dsgt2
     LDY #&00                     ; &2F2C
 .dsgt3
@@ -4399,6 +4608,8 @@ ORG &0A00
     INC scratch_ptr+1            ; &2F4A
 .dsgt4
     RTS                          ; &2F4C
+; Entry: screen_ptr is after eight tile columns.
+; Exit: moves it to the next tile row.
 .advance_tile_row_after_8_columns
     LDA screen_ptr               ; &2F4D
     CLC                          ; &2F4F
@@ -4408,6 +4619,8 @@ ORG &0A00
     ADC #>(screen_row_bytes - &40) ; &2F56
     STA screen_ptr+1             ; &2F58
     RTS                          ; &2F5A
+; Entry: X/Y are the object position.
+; Exit: draws the scripted object using left-facing graphics.
 .draw_scripted_object_facing_left
     STX work_x                   ; &2F5B
     STY work_y                   ; &2F5D
@@ -4448,6 +4661,8 @@ ORG &0A00
     EQUB &06, &06, &0B, &0B                                 ; &2FAB  ....
 .L2FAF
     EQUB &08, &0A, &08, &0A                                 ; &2FAF  ....
+; Entry: X is the object slot.
+; Exit: returns the next script bit in A bit 0 and preserves X.
 .read_script_bit
     PHA                          ; &2FB3
     TXA                          ; &2FB4
@@ -4472,6 +4687,8 @@ ORG &0A00
     PLA                          ; &2FD2
     ROL A                        ; &2FD3
     RTS                          ; &2FD4
+; Entry: X is the object slot and Y is the bit count.
+; Exit: returns the assembled bits in A.
 .read_script_bits
     LDA #&00                     ; &2FD5
 .rsbs1
@@ -4479,6 +4696,8 @@ ORG &0A00
     DEY                          ; &2FDA
     BNE rsbs1                    ; &2FDB
     RTS                          ; &2FDD
+; Entry: X is the object slot.
+; Exit: advances its script/state and applies its current action.
 .update_scripted_object
     LDA #&00                     ; &2FDE
     STA object_environment_flag  ; &2FE0
@@ -4530,6 +4749,9 @@ ORG &0A00
     DEC object_script_counter, X  ; &302D
 .usobj4
     RTS                          ; &302F
+; Entry: X is the object slot and dispatch_ptr addresses its action
+;         routine.
+; Exit: transfers to that action routine.
 .dispatch_script_action
     JMP (dispatch_ptr)           ; &3030
 .script_action_move_right
@@ -4670,6 +4892,8 @@ ORG &0A00
     EQUW script_action_move_left, script_action_stand, 0, 0 ; &3117
     EQUW script_action_drop_delayed, script_action_drop ; &311F
     EQUW script_action_disappear, script_action_synchronise ; &3123
+; Entry: scripted-object state is initialized.
+; Exit: updates all active scripted objects.
 .update_scripted_objects
     LDX #&05                     ; &3127
 .uso1
@@ -4678,6 +4902,9 @@ ORG &0A00
     BPL uso1                     ; &312D
     RTS                          ; &312F
 ; Speak the character in Y when sound and the speech processor are available.
+; Entry: Y is the character code.
+; Exit: sends it to the speech device when speech is available and
+;         enabled.
 .speak_character_if_enabled
     STY scratch_a                ; &3130
     LDA #&EB                     ; &3132
@@ -4702,6 +4929,8 @@ ORG &0A00
 .speech_parameter_template
     EQUB &FF, &FF, &00, &00, &00, &00, &00, &00                 ; &3155  ........
 ; X and Y contain the caller's sound parameter block address.
+; Entry: X/Y address an OSWORD sound block.
+; Exit: submits it when sound is enabled; otherwise returns unchanged.
 .play_sound_if_enabled
     LDA sound_enabled            ; &315D
     BEQ psie1                    ; &315F
@@ -4709,6 +4938,8 @@ ORG &0A00
     JMP OSWORD                   ; &3163  &07: queue a sound
 .psie1
     RTS                          ; &3166
+; Entry: current_stage and stage_set_index identify the scripts.
+; Exit: initializes the six object script pointers and states.
 .initialise_object_scripts
     LDY current_stage            ; &3167
     DEY                          ; &3169
@@ -4762,6 +4993,9 @@ ORG &0A00
     DEX                          ; &31B7
     BPL ios5                     ; &31B8
     RTS                          ; &31BA
+; Entry: X is the object slot.
+; Exit: resets its bit reader, initial position/action, and script
+;         timer.
 .reset_object_script
     TXA                          ; &31BB
     PHA                          ; &31BC
@@ -4831,6 +5065,8 @@ ORG &0A00
     EQUB &FB, &80, &08, &3C, &00, &F5, &11, &90, &54, &46, &01, &90 ; &335D  ...<....TF..
     EQUB &78, &22, &C0, &3A, &A1, &92, &0A, &82, &00, &61, &0F, &01 ; &3369  x".:.....a..
     EQUB &FB, &80                                         ; &3375  ..
+; Entry: no arguments.
+; Exit: queues the two stage-start sound effects.
 .L3377
     LDA #&0F                     ; &3377
     LDX #&00                     ; &3379
@@ -4872,6 +5108,8 @@ ORG &0A00
     LDY #>envelope_33bc          ; &33CC
     LDA #&08                     ; &33CE
     JMP OSWORD                   ; &33D0  &08: define a sound envelope
+; Entry: no arguments.
+; Exit: submits the item-collected sound block.
 .play_item_collected_sound
     LDX #<sound_block_33da       ; &33D3
     LDY #>sound_block_33da       ; &33D5
@@ -4947,6 +5185,8 @@ ORG &0A00
     EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00     ; |..12221111211111221221..|
     END_SPRITE sprite_address, 12, 16
 }
+; Entry: A selects the effect/frame and work_x/work_y its position.
+; Exit: sets the source and screen pointers for drawing.
 .prepare_stage4_effect_sprite
     LDY #&00                     ; &3622
     STY scratch_ptr+1            ; &3624
@@ -4963,6 +5203,9 @@ ORG &0A00
     ADC #>L33E2                  ; &3637
     STA scratch_ptr+1            ; &3639
     JMP calculate_screen_address ; &363B
+; Entry: A selects the effect/clear mode and X is its horizontal
+;         position.
+; Exit: draws or clears the effect at its stage position.
 .draw_or_clear_stage4_effect
     STX work_x                   ; &363E
     LDX #&3C                     ; &3640
@@ -4973,10 +5216,19 @@ ORG &0A00
     PLP                          ; &364A
     JSR docs4e1                  ; &364B
     JSR docs4e1                  ; &364E
+; Entry: screen_ptr, scratch_ptr, and carry describe the effect
+;         draw/clear operation.
+; Exit: composites the effect scanlines.
 .docs4e1
     JSR docs4e2                  ; &3651
+; Entry: screen_ptr, scratch_ptr, and carry describe the effect
+;         draw/clear operation.
+; Exit: composites the effect scanlines.
 .docs4e2
     JSR docs4e3                  ; &3654
+; Entry: screen_ptr, scratch_ptr, and carry describe the effect
+;         draw/clear operation.
+; Exit: composites the effect scanlines.
 .docs4e3
     LDX #&10                     ; &3657
     LDY #&00                     ; &3659
@@ -5006,6 +5258,8 @@ ORG &0A00
 .stage4_effect_x_positions
     EQUB &0A, &3C, &64, &78, &2A, &46, &5A, &6E, &50, &37, &14, &28 ; &367D  .<dx*FZnP7.(
     EQUB &FF                                             ; &3689  .
+; Entry: no arguments.
+; Exit: initializes the stage-4 effect position and timer.
 .initialise_stage4_effect
     LDA #&00                     ; &368A
     STA stage4_effect_x_index    ; &368C
@@ -5021,6 +5275,8 @@ ORG &0A00
     LDA stage4_effect_x_positions ; &369F
 .is4e2
     STA stage4_effect_x          ; &36A2
+; Entry: stage-4 effect state is initialized.
+; Exit: advances its timing/frame state and draws or clears the effect.
 .update_stage4_effect
     INC stage4_effect_ticks      ; &36A4
     LDA stage4_effect_ticks      ; &36A6
@@ -5046,6 +5302,9 @@ ORG &0A00
     BEQ select_next_stage4_effect_position ; &36CD
 .us4e3
     RTS                          ; &36CF
+; Entry: player death state is active.
+; Exit: animates the fall and restores the game display when the
+;         sequence ends.
 .animate_player_death
     LDA #&0F                     ; &36D0
     LDX #&00                     ; &36D2
@@ -5111,10 +5370,16 @@ ORG &0A00
 .draw_16x48_sprite
     JSR calculate_screen_address ; &3738
     JSR d16x48s1                 ; &373B
+; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
+; Exit: composites the sprite scanlines and advances its pointers.
 .d16x48s1
     JSR d16x48s2                 ; &373E
+; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
+; Exit: composites the sprite scanlines and advances its pointers.
 .d16x48s2
     JSR d16x48s3                 ; &3741
+; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
+; Exit: composites the sprite scanlines and advances its pointers.
 .d16x48s3
     LDX #&30                     ; &3744
     LDY #&00                     ; &3746
@@ -5138,6 +5403,8 @@ ORG &0A00
     SBC #>(6 * screen_row_bytes - &08) ; &3765
     STA screen_ptr+1             ; &3767
     RTS                          ; &3769
+; Entry: stage-4 object state is initialized.
+; Exit: advances and draws the object, resetting it when required.
 .update_stage4_object
     LDA stage4_object_x          ; &376A
     CMP #&4A                     ; &376C
@@ -5161,6 +5428,8 @@ ORG &0A00
     LDA #>stage4_object_sprite_b ; &378E
     STA scratch_ptr+1            ; &3790
     JMP draw_stage4_object       ; &3792
+; Entry: stage-4 object state and frame_count are current.
+; Exit: resets its position when the reset frame is due.
 .reset_stage4_object_if_due
     LDA #&C8                     ; &3795
     STA stage4_object_y          ; &3797
@@ -5180,13 +5449,21 @@ ORG &0A00
     LDA stage4_object_y          ; &37AE
     STA work_y                   ; &37B0
     JMP draw_16x48_sprite        ; &37B2
+; Entry: screen_ptr and scratch_ptr address destination/source data.
+; Exit: draws the 24x16 sprite.
 .draw_24x16_sprite
     JSR d24x16s1                 ; &37B5
     JSR d24x16s1                 ; &37B8
+; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
+; Exit: composites its scanlines and advances its pointers.
 .d24x16s1
     JSR d24x16s2                 ; &37BB
+; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
+; Exit: composites its scanlines and advances its pointers.
 .d24x16s2
     JSR d24x16s3                 ; &37BE
+; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
+; Exit: composites its scanlines and advances its pointers.
 .d24x16s3
     LDX #&10                     ; &37C1
     LDY #&00                     ; &37C3
@@ -5236,10 +5513,16 @@ ORG &0A00
     JSR calculate_screen_address ; &3810
     JSR ds3o2                    ; &3813
     JSR ds3o2                    ; &3816
+; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
+; Exit: composites the scanlines and advances its pointers.
 .ds3o2
     JSR ds3o3                    ; &3819
+; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
+; Exit: composites the scanlines and advances its pointers.
 .ds3o3
     JSR ds3o4                    ; &381C
+; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
+; Exit: composites the scanlines and advances its pointers.
 .ds3o4
     LDX #&08                     ; &381F
     LDY #&00                     ; &3821
@@ -5257,6 +5540,8 @@ ORG &0A00
     BNE ds3o5                    ; &3835
     JSR next_screen_column_after_8_scanlines ; &3837
     RTS                          ; &383A
+; Entry: stage-3 object state is initialized.
+; Exit: advances its animation/position and draws the object.
 .update_stage3_object
     LDA frame_count              ; &383B
     LSR A                        ; &383D
@@ -5290,6 +5575,8 @@ ORG &0A00
     INC stage3_object_phase      ; &3873
 .us3o2
     JMP draw_stage3_object       ; &3875
+; Entry: no arguments.
+; Exit: sets the initial stage-3 object position/phase and draws it.
 .initialise_stage3_object
     LDA #&01                     ; &3878
     STA stage3_object_phase      ; &387A
@@ -5365,6 +5652,8 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00     ; |.........3..3..3........|
     END_SPRITE sprite_address, 12, 8
 }
+; Entry: work_x/work_y identify the screen position.
+; Exit: clears the low nibble for 24 scanlines.
 .clear_low_nibble_24_scanlines
     JSR calculate_screen_address ; &3A67
     LDX #&18                     ; &3A6A
@@ -5377,6 +5666,8 @@ ORG &0A00
     DEX                          ; &3A77
     BNE cln24s1                  ; &3A78
     RTS                          ; &3A7A
+; Entry: A is the item sprite ID, X/Y are its coordinates.
+; Exit: draws the 32-byte item sprite.
 .draw_stage_item_sprite
     STX work_x                   ; &3A7B
     STY work_y                   ; &3A7D
@@ -5396,6 +5687,8 @@ ORG &0A00
     CPY #&20                     ; &3A99
     BCC dsis1                    ; &3A9B
     RTS                          ; &3A9D
+; Entry: current_stage selects the item records.
+; Exit: draws the stage items with visible positions.
 .draw_stage_items
     LDX current_stage            ; &3A9E
     DEX                          ; &3AA0
@@ -5405,6 +5698,8 @@ ORG &0A00
     ASL A                        ; &3AA4
     TAX                          ; &3AA5
     JSR dsi1                     ; &3AA6
+; Entry: X is an item-record offset.
+; Exit: draws that item when present and advances X to the next record.
 .dsi1
     TXA                          ; &3AA9
     PHA                          ; &3AAA
@@ -5434,6 +5729,8 @@ ORG &0A00
     EQUB &01, &00, &00, &00, &00, &08, &30, &00, &02, &6E, &30, &02 ; &3AC5  ......0..n0.
     EQUB &05, &08, &68, &04, &02, &90, &68, &04, &05, &90, &38, &03 ; &3AD1  ..h...h...8.
     EQUB &00, &00, &00, &00, &00                             ; &3ADD  .....
+; Entry: X/Y are the pixel coordinates.
+; Exit: plots the indicator pixel and restores X/Y.
 .plot_indicator_pixel
     STX work_x                   ; &3AE2
     TXA                          ; &3AE4
@@ -5462,6 +5759,8 @@ ORG &0A00
     PLA                          ; &3B0A
     TAX                          ; &3B0B
     RTS                          ; &3B0C
+; Entry: X is the initial horizontal position and A the horizontal step.
+; Exit: draws the rising columns.
 .draw_rising_pixel_columns
     STA plot_row_x_step          ; &3B0D
     LDA #&0C                     ; &3B0F
@@ -5487,6 +5786,8 @@ ORG &0A00
     DEC scratch_ptr              ; &3B2E
     BNE drpc1                    ; &3B30
     RTS                          ; &3B32
+; Entry: no arguments.
+; Exit: clears the indicator area and draws the stage-4 item marker.
 .draw_stage4_item_indicator
     LDA #<&5000                  ; &3B33
     STA screen_ptr               ; &3B35
@@ -5510,6 +5811,8 @@ ORG &0A00
     LDX #&5B                     ; &3B55
     LDA #&FF                     ; &3B57
     JMP draw_rising_pixel_columns ; &3B59
+; Entry: lives_remaining and current_stage are set.
+; Exit: draws the available life icons.
 .draw_lives_remaining
     LDA #<&4A00                  ; &3B5C
     STA screen_ptr               ; &3B5E
@@ -5557,6 +5860,8 @@ ORG &0A00
     STA user_via_timer1_counter_high ; &3BA8
 .fti2
     JMP (saved_irq1v)            ; &3BAB
+; Entry: timer period and reload count are set.
+; Exit: arms the VIA timer and clears frame_timer_done.
 .start_frame_timer
     LDA frame_timer_period_low   ; &3BAE
     STA user_via_timer1_counter_low ; &3BB0
@@ -5569,6 +5874,8 @@ ORG &0A00
     LDA #&00                     ; &3BC1
     STA frame_timer_done         ; &3BC3
     RTS                          ; &3BC5
+; Entry: player position/collision state are current.
+; Exit: updates player_dead and stage_exit_target.
 .check_player_status
     LDY #&00                     ; &3BC6
     STY player_dead              ; &3BC8
@@ -5601,6 +5908,8 @@ ORG &0A00
     STA player_dead              ; &3BFB
 .cps3
     RTS                          ; &3BFD
+; Entry: player position and current_stage are set.
+; Exit: processes nearby items; carry is clear when none is found.
 .process_nearby_objects
     LDX current_stage            ; &3BFE
     DEX                          ; &3C00
@@ -5636,6 +5945,8 @@ ORG &0A00
     BNE pno1                     ; &3C2D
     CLC                          ; &3C2F
     RTS                          ; &3C30
+; Entry: X is the item-record offset.
+; Exit: clears that item sprite from the screen.
 .clear_stage_item_sprite
     LDA stage_item_x_positions, X ; &3C31
     STA work_x                   ; &3C34
@@ -5708,6 +6019,9 @@ ORG &0A00
 .pno9
     SEC                          ; &3CA9
     RTS                          ; &3CAA
+; Entry: player position and stage-exit data are current.
+; Exit: A is 1 for no exit, 2 for an available target, or 3 for a
+;       matching exit whose objective is incomplete.
 .check_stage_exit
     LDA player_y                 ; &3CAB
     CMP #&3C                     ; &3CAD
