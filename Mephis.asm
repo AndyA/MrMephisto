@@ -110,6 +110,16 @@ score_bcd_3 = &20
 
 score_leading_char = &21
 control_state = &22
+
+; Active control_state bits; directions come from the keyboard or joystick.
+control_up = &01
+control_down = &02
+control_left = &04
+control_right = &08
+control_sound_on = &10
+control_sound_off = &20
+control_quit = &40
+
 player_x = &23
 player_y = &24
 stage_animation_phase = &25
@@ -749,7 +759,7 @@ ORG &0A00
     BNE dhs2                     ; &0F1E
     RTS                          ; &0F20
 
-; Lookup table.
+; Teletext colour lookup table.
 .L0F21
     EQUB &81,&83,&85,&86                                 ; &0F21  ....
 .print_inline
@@ -2453,12 +2463,16 @@ ORG &0A00
     JSR OSBYTE                   ; &29D3  &81: test a particular key
     CPX #&FF                     ; &29D6
     BNE hc2                      ; &29D8
+
+; Pause loop
+
 .hc1
     JSR read_controls            ; &29DA
     LDA control_state            ; &29DD
     BEQ hc1                      ; &29DF
+
 .hc2
-    LDA #&10                     ; &29E1
+    LDA #control_sound_on        ; &29E1
     BIT control_state            ; &29E3
     BEQ hc3                      ; &29E5
     LDA #&D2                     ; &29E7
@@ -2467,7 +2481,7 @@ ORG &0A00
     JSR OSBYTE                   ; &29ED  &D2: enable sound
     JMP L3377                    ; &29F0
 .hc3
-    LDA #&20                     ; &29F3
+    LDA #control_sound_off       ; &29F3
     BIT control_state            ; &29F5
     BEQ hc4                      ; &29F7
     LDA #&D2                     ; &29F9
@@ -2478,7 +2492,7 @@ ORG &0A00
     LDX #&00                     ; &2A04
     JSR OSBYTE                   ; &2A06  &0F: flush all buffers
 .hc4
-    LDA #&40                     ; &2A09
+    LDA #control_quit            ; &2A09
     BIT control_state            ; &2A0B
     BEQ hc5                      ; &2A0D
     JSR restore_system_irq       ; &2A0F
@@ -2795,9 +2809,12 @@ ORG &0A00
     STA player_collision_mask    ; &2C2D
     RTS                          ; &2C2F
 
-; Lookup tables and game data.
+; Movement masks, ordered from single directions to diagonals.
 .L2C30
-    EQUB &08,&04,&01,&02,&09,&05,&0A,&06                 ; &2C30  ........
+    EQUB control_right, control_left, control_up, control_down ; &2C30
+    EQUB control_right + control_up, control_left + control_up ; &2C34
+    EQUB control_right + control_down, control_left + control_down ; &2C36
+; Lookup tables and game data.
 .L2C38
     EQUB &00,&14,&28,&3C,&50,&60,&70                     ; &2C38  ..(<P`p
 .L2C3F
