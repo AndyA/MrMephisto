@@ -325,7 +325,7 @@ ORG &0A00
     RTS                          ; &0A5D
 .sck4
     INY                          ; &0A5E
-    LDA L0CDA,Y                  ; &0A5F
+    LDA control_key_name_table-1,Y ; &0A5F
     BPL sck4                     ; &0A62
     DEX                          ; &0A64
     CPX #&85                     ; &0A65
@@ -563,9 +563,8 @@ ORG &0A00
 .score_file_control_block
     EQUB <score_filename,>score_filename,&00,&04,&00,&00,&00,&00,&00,&00,&00,&04 ; &0CC9  ............
     EQUB &00,&00,&00,&05,&00                             ; &0CD5  .....
-.L0CDA
     EQUB &00                                             ; &0CDA  .
-; Names shown while redefining the controls.
+; The key-name scan increments Y before indexing this table.
 .control_key_name_table
     EQUB &53,&68,&69,&66,&F4,&43,&74,&72,&EC,&A0,&A0,&A0 ; &0CDB  Shif.Ctr....
     EQUB &A0,&A0,&A0,&A0,&A0,&A0,&A0,&A0,&A0,&A0,&A0,&D1 ; &0CE7  ............
@@ -3433,9 +3432,9 @@ ORG &0A00
     LDA current_stage            ; &2809
     ASL A                        ; &280B
     TAY                          ; &280C
-    LDA &28AE,Y                  ; &280D
+    LDA stage_object_data_pointers-2,Y ; &280D
     STA scratch_ptr              ; &2810
-    LDA &28AF,Y                  ; &2812
+    LDA stage_object_data_pointers-1,Y ; &2812
     STA scratch_ptr+1            ; &2815
     JSR prepare_stage_display    ; &2817
     LDA #&C0                     ; &281A
@@ -3526,7 +3525,9 @@ ORG &0A00
     BNE asr1                     ; &28AD
     RTS                          ; &28AF
 
-; Pointers into game object/level data.
+; Stage-indexed pointers into game object/level data. The stage number is
+; one-based, so the low/high-byte lookups use this table's base -2/-1.
+.stage_object_data_pointers
     EQUB &F5,&22,&8B,&23,&21,&24,&F5,&22                 ; &28B0  .".#!$."
 .draw_status_panel_bitmaps
     LDY #&7F                     ; &28B8
@@ -3775,9 +3776,9 @@ ORG &0A00
     LDA current_stage            ; &2A50
     ASL A                        ; &2A52
     TAY                          ; &2A53
-    LDA &28AE,Y                  ; &2A54
+    LDA stage_object_data_pointers-2,Y ; &2A54
     STA scratch_ptr              ; &2A57
-    LDA &28AF,Y                  ; &2A59
+    LDA stage_object_data_pointers-1,Y ; &2A59
     STA scratch_ptr+1            ; &2A5C
     SEC                          ; &2A5E
     LDA #&B8                     ; &2A5F
@@ -3908,7 +3909,7 @@ ORG &0A00
     BEQ up1                      ; &2B35
     LDA player_animation_sequences,Y ; &2B37
     BPL up12                     ; &2B3A
-    LDA L2C42,Y                  ; &2B3C
+    LDA player_animation_sequences-1,Y ; &2B3C
     STA player_animation_offset  ; &2B3F
     CMP #&FF                     ; &2B41
     BNE up11                     ; &2B43
@@ -3917,11 +3918,11 @@ ORG &0A00
     TAY                          ; &2B48
     JMP up10                     ; &2B49
 .up12
-    LDA L2C40,Y                  ; &2B4C
+    LDA player_animation_sequences-3,Y ; &2B4C
     CLC                          ; &2B4F
     ADC player_x                 ; &2B50
     STA player_x                 ; &2B52
-    LDA L2C41,Y                  ; &2B54
+    LDA player_animation_sequences-2,Y ; &2B54
     LDX player_environment_type  ; &2B57
     CPX #&02                     ; &2B59
     BNE up13                     ; &2B5B
@@ -3930,7 +3931,7 @@ ORG &0A00
     CLC                          ; &2B5E
     ADC player_y                 ; &2B5F
     STA player_y                 ; &2B61
-    LDA L2C42,Y                  ; &2B63
+    LDA player_animation_sequences-1,Y ; &2B63
     JSR play_player_movement_sound ; &2B66
     JSR adjust_player_y_for_environment ; &2B69
     JSR check_sprite_collision   ; &2B6C
@@ -3939,7 +3940,7 @@ ORG &0A00
     ADC #&04                     ; &2B72
     STA player_animation_offset  ; &2B74
     TAY                          ; &2B76
-    LDA L2C3F,Y                  ; &2B77
+    LDA player_animation_sequences-4,Y ; &2B77
     JMP draw_player_sprite       ; &2B7A
 .stop_player_animation_if_needed
     LDA player_y                 ; &2B7D
@@ -4057,13 +4058,11 @@ ORG &0A00
 ; Lookup tables and game data.
 .player_animation_offsets
     EQUB &00,&14,&28,&3C,&50,&60,&70                     ; &2C38  ..(<P`p
-.L2C3F
+; These four staggered bases precede the action sequence: sprite selection
+; uses -4 with Y advanced by four; X, Y, and sound use -3, -2, and -1.
     EQUB &80                                             ; &2C3F  .
-.L2C40
     EQUB &02                                             ; &2C40  .
-.L2C41
     EQUB &00                                             ; &2C41  .
-.L2C42
     EQUB &01                                             ; &2C42  .
 .player_animation_sequences
     EQUB &09,&02,&00,&00,&0A,&02,&00,&02,&09,&02,&00,&00 ; &2C43  ............
@@ -5211,16 +5210,16 @@ ORG &0A00
     LSR A                        ; &37E0
     AND #&03                     ; &37E1
     TAX                          ; &37E3
-    LDA L3883,X                  ; &37E4
+    LDA stage3_object_animation_offsets,X ; &37E4
     PHA                          ; &37E7
     LDA stage3_object_x          ; &37E8
     STA work_x                   ; &37EA
     LDA #&34                     ; &37EC
     STA work_y                   ; &37EE
     JSR calculate_screen_address ; &37F0
-    LDA #<L3887                  ; &37F3
+    LDA #<stage3_object_sprite_bitmap ; &37F3
     STA scratch_ptr              ; &37F5
-    LDA #>L3887                  ; &37F7
+    LDA #>stage3_object_sprite_bitmap ; &37F7
     STA scratch_ptr+1            ; &37F9
     JSR draw_24x16_sprite        ; &37FB
     PLA                          ; &37FE
@@ -5298,10 +5297,10 @@ ORG &0A00
     STA stage3_object_x          ; &387E
     JMP draw_stage3_object       ; &3880
 
-; Game data, including graphics; exact format not fully classified.
-.L3883
+; Stage 3 sprite pointer offsets selected by the four-frame animation phase.
+.stage3_object_animation_offsets
     EQUB &00,&60,&C0,&60                                 ; &3883
-.L3887
+.stage3_object_sprite_bitmap
 ; Stage 3 object: 24x16 pixels, &3887.
 {
     sprite_address = P%
