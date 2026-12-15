@@ -26,8 +26,8 @@ flowchart TD
     StageInit --> PlayInit["Initialize player state and scripted objects"]
     PlayInit --> Loop["game_loop"]
 
-    Loop --> Timer["start_frame_timer"]
-    Timer --> StageUpdate["update_stage<br/>staircase animation, countdown, stage effects"]
+    Loop --> Bonus["start_frame_timer"]
+    Bonus --> StageUpdate["update_stage<br/>staircase animation, bonus, stage effects"]
     StageUpdate --> Scripts["update_scripted_objects"]
     Scripts --> Controls["handle_controls<br/>input, pause, sound, quit"]
     Controls --> Player["update_player<br/>movement, environment, animation, collision"]
@@ -43,16 +43,16 @@ flowchart TD
     HighScore --> Menu
 
     Dead -->|No| Wait["Wait for frame_timer_done"]
-    Wait --> Outcome{"Countdown or stage exit?"}
+    Wait --> Outcome{"Bonus or stage exit?"}
     Outcome -->|Neither| Loop
-    Outcome -->|Countdown expired| Death
+    Outcome -->|Bonus expired| Death
     Outcome -->|Stage complete| Advance["Award remaining time and advance stage"]
     Advance --> SetBoundary{"End of stage set?"}
     SetBoundary -->|No| StageInit
     SetBoundary -->|Yes| NextSet["Award life, increase difficulty,<br/>start next stage set"]
     NextSet --> StageInit
 
-    Timer -. "VIA Timer 1 interrupt" .-> IRQ["frame_timer_irq<br/>reload timer or set frame_timer_done"]
+    Bonus -. "VIA Timer 1 interrupt" .-> IRQ["frame_timer_irq<br/>reload timer or set frame_timer_done"]
     IRQ -. "chain to saved handler" .-> SystemIRQ["Saved system IRQ handler"]
 ```
 

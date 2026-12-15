@@ -183,9 +183,9 @@
 ; The loader temporarily reuses &70-&73 as source and destination pointers.
     loader_dest_ptr = &70
     loader_src_ptr = &72
-    countdown_bcd_0 = &6D ;   820 BNUS=FNZP(3)
-    countdown_bcd_1 = &6E
-    countdown_bcd_2 = &6F
+    bonus_bcd_0 = &6D ;   820 BNUS=FNZP(3)
+    bonus_bcd_1 = &6E
+    bonus_bcd_2 = &6F
     lives_remaining = &70         ;   830 MEN =FNZP(1)
     frame_timer_done = &71        ;   840 time=FNZP(1):REM Timeout
     frame_timer_period_low = &72  ;   850 TLO =FNZP(1)
@@ -1079,7 +1079,7 @@ NEXT
 ; check for collisions or a level exit.
 .game_loop
     JSR start_frame_timer       ; Start the timer for this iteration
-    JSR update_level            ; Update level and countdown
+    JSR update_level            ; Update level and bonus
     JSR update_scripted_objects ; Update scripted objects
     JSR handle_controls         ; Read controls and handle game options
     JSR update_player           ; Update the player
@@ -1088,32 +1088,32 @@ NEXT
     LDA player_dead
     BEQ gl20
 
-; A collision or an exhausted countdown costs a life; restart or end.
+; A collision or an exhausted bonus costs a life; restart or end.
 .gl10
     JSR animate_player_death
     DEC lives_remaining
     BNE restart_level
     JMP gl50
-; Wait for the timer IRQ unless the countdown has reached zero.
+; Wait for the timer IRQ unless the bonus has reached zero.
 .gl20
-    LDA countdown_bcd_0
-    ORA countdown_bcd_1
-    ORA countdown_bcd_2
+    LDA bonus_bcd_0
+    ORA bonus_bcd_1
+    ORA bonus_bcd_2
     BEQ gl10
     LDA frame_timer_done
     BEQ gl20
     LDA level_exit_target ; Negative means no level exit
     BMI game_loop
     STA current_level
-    SED ; Add the remaining BCD countdown to the score
+    SED ; Add the remaining BCD bonus to the score
     CLC
-    LDA countdown_bcd_0
+    LDA bonus_bcd_0
     ADC score_bcd_0
     STA score_bcd_0
-    LDA countdown_bcd_1
+    LDA bonus_bcd_1
     ADC score_bcd_1
     STA score_bcd_1
-    LDA countdown_bcd_2
+    LDA bonus_bcd_2
     ADC score_bcd_2
     STA score_bcd_2
     CLD
@@ -3132,7 +3132,7 @@ NEXT
     DEX
     BPL us80
 .us100
-    JMP update_countdown
+    JMP update_bonus
 
 ; After advancing 16 scanlines, move to the next column at the original Y.
 ; Entry: screen_ptr follows a 16-scanline run.
@@ -3732,8 +3732,8 @@ NEXT
 .initialise_level
     LDA #&0F
     LDX #&00
-    STX countdown_bcd_0
-    STX countdown_bcd_2
+    STX bonus_bcd_0
+    STX bonus_bcd_2
     LDY #&00
     JSR OSBYTE ; &0F: flush all buffers
     JSR queue_level_start_sound_effects
@@ -3741,7 +3741,7 @@ NEXT
     CLC
     ADC level_set_index
     JSR shift_a_left_four
-    STA countdown_bcd_1
+    STA bonus_bcd_1
     LDA #&FF
     STA player_animation_offset
     LDA #&04
@@ -3877,6 +3877,7 @@ NEXT
     DEY
     BPL dspb10
     RTS
+
 ; Entry: A is a packed BCD score increment.
 ; Exit: updates the score and redraws it; decimal mode is cleared.
 .add_score_and_display
@@ -3900,6 +3901,7 @@ NEXT
     LDA score_bcd_1
     JSR draw_bcd_byte
     LDA score_bcd_0
+
 ; Entry: A is a packed BCD byte and screen_ptr is the display location.
 ; Exit: draws both digits and advances screen_ptr.
 .draw_bcd_byte
@@ -3910,6 +3912,7 @@ NEXT
     ASL A
     ASL A
     ASL A
+
 ; Entry: A contains the digit in its high nibble and screen_ptr is the
 ;         destination.
 ; Exit: draws the glyph and advances screen_ptr.
@@ -3932,30 +3935,32 @@ NEXT
     INC screen_ptr + 1
 .dbd20
     RTS
-.update_countdown
+
+.update_bonus
     PHP
     SED
-    LDA countdown_bcd_0
+    LDA bonus_bcd_0
     SEC
     SBC #&01
-    STA countdown_bcd_0
-    LDA countdown_bcd_1
+    STA bonus_bcd_0
+    LDA bonus_bcd_1
     SBC #&00
-    STA countdown_bcd_1
-    LDA countdown_bcd_2
+    STA bonus_bcd_1
+    LDA bonus_bcd_2
     SBC #&00
-    STA countdown_bcd_2
+    STA bonus_bcd_2
     PLP
     LDA #<(screen_base + screen_row_bytes + 448)
     STA screen_ptr
     LDA #>(screen_base + screen_row_bytes + 448)
     STA screen_ptr + 1
-    LDA countdown_bcd_2
+    LDA bonus_bcd_2
     JSR draw_bcd_byte
-    LDA countdown_bcd_1
+    LDA bonus_bcd_1
     JSR draw_bcd_byte
-    LDA countdown_bcd_0
+    LDA bonus_bcd_0
     JMP draw_bcd_byte
+
 .draw_level_background_feature
     STA work_x
     LDA #&28
@@ -3986,6 +3991,7 @@ NEXT
     DEX
     BNE dsbf20
     RTS
+
 ; Entry: no arguments.
 ; Exit: samples keyboard/joystick controls and updates control_state.
 .read_controls
@@ -4043,6 +4049,7 @@ NEXT
     CMP #&CD
     ROL control_state
     RTS
+
 ; Entry: no arguments.
 ; Exit: processes the current controls; quit may transfer to the main
 ;         menu instead of returning.
@@ -4094,6 +4101,7 @@ NEXT
     JMP return_to_main_menu
 .hc50
     RTS
+
 ; Entry: A selects the sprite and player_x/player_y give its position.
 ; Exit: selects and draws the sprite, collecting background pixels.
 .draw_player_sprite
@@ -4118,7 +4126,7 @@ NEXT
     LDA player_y
     STA work_y
     JMP draw_player_sprite_and_collect_background
-; X/Y specify the position; carry clear means Y contains a matching type.
+
 ; Entry: X/Y give the test position.
 ; Exit: carry clear and Y is the matching step type; carry set means no
 ;         match.
@@ -4182,6 +4190,7 @@ NEXT
     CPX #&09
     BCC fssap20
     RTS
+
 ; Entry: player position, controls, and animation state are current.
 ; Exit: updates player movement/state and redraws the player.
 .update_player
@@ -4377,6 +4386,7 @@ NEXT
 ; Lookup table.
 .staircase_environment_lookup
     EQUB &00, &02, &03, &03, &03, &02 ; &2BDD  ......
+
 ; Entry: current/previous player positions and sprite data are set.
 ; Exit: updates player_collision_mask and restores covered background
 ;         pixels.
@@ -5992,6 +6002,7 @@ NEXT
     PLA
     TAX
     RTS
+
 ; Entry: X is the initial horizontal position and A the horizontal step.
 ; Exit: draws the rising columns.
 .draw_rising_pixel_columns
@@ -6019,6 +6030,7 @@ NEXT
     DEC scratch_ptr
     BNE drpc10
     RTS
+
 ; Entry: no arguments.
 ; Exit: clears the indicator area and draws the level-4 item marker.
 .draw_level4_item_indicator
