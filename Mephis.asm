@@ -2983,11 +2983,14 @@ ORG &0A00
     LDA #&06
     JSR set_animated_staircase_step_screen_row
     LDX staircase_step_width
+
+; Clear old edge
     LDA #&00
     JSR draw_step_edge
     LDA #&0F
     JSR set_animated_staircase_step_screen_row
     LDX staircase_step_width
+; Draw new edge
     LDA #&C0
     JSR draw_step_edge
     LDX staircase_step_index
@@ -3019,6 +3022,7 @@ ORG &0A00
     JSR advance_screen_character_row
 .sasssr1
     RTS
+    
 .dass3
     LDX #&07
 .dass4
