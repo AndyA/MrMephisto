@@ -88,11 +88,11 @@ references when renaming a routine.
 - `screen_row_bytes` is `&0280`, the distance between screen character rows.
   The source labels the MOS vectors and the I/O registers used by the game.
   OSWORD parameter-block pointers are passed as low byte in X, high byte in Y.
-- `INLINE_TEXT` emits a call to `print_inline`, encoded text, and a zero
+- `PR` emits a call to `print_inline`, encoded text, and a zero
   terminator. Space runs are normally compressed; `inline_text_literal_spaces`
   preserves literal spaces when required for a byte-identical result. NUL and
   bytes `&A0-&FF` are not valid literal inputs.
-- `HIGH_BIT_STRING` emits a non-empty 7-bit string with bit 7 set on its last
+- `HBS` emits a non-empty 7-bit string with bit 7 set on its last
   byte. The control-key name table uses one such string per key code.
 
 ## Graphics

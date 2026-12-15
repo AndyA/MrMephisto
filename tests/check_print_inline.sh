@@ -22,12 +22,12 @@ beebasm=$1
 for case_number in 1 2 3 4 5; do
     if "$beebasm" -i tests/print_inline.asm -o out/inline-test-game \
         -D "test_invalid=$case_number" >out/inline-test-error 2>&1; then
-        echo "INLINE_TEXT accepted invalid test case $case_number" >&2
+        echo "PR accepted invalid test case $case_number" >&2
         exit 1
     fi
-    if ! grep -F 'INLINE_TEXT cannot encode NUL or characters &A0-&FF' out/inline-test-error >/dev/null; then
+    if ! grep -F 'PR cannot encode NUL or characters &A0-&FF' out/inline-test-error >/dev/null; then
         cat out/inline-test-error >&2
         exit 1
     fi
 done
-echo "INLINE_TEXT tests passed"
+echo "PR tests passed"
