@@ -154,19 +154,19 @@ stage4_object_y = &67
 stage3_object_x = &68
 stage3_object_phase = &69
 plot_pixel_value = &6A
-plot_pixel_mask = &6B
-plot_row_x_step = &6C
+plot_pixel_mask = &6B         ;   800 mask=FNZP(1)
+plot_row_x_step = &6C         ;   810 dir =FNZP(1)
 
 ; The loader temporarily reuses &70-&73 as source and destination pointers.
 loader_dest_ptr = &70
 loader_src_ptr = &72
-countdown_bcd_0 = &6D
+countdown_bcd_0 = &6D         ;   820 BNUS=FNZP(3)
 countdown_bcd_1 = &6E
 countdown_bcd_2 = &6F
-lives_remaining = &70
-frame_timer_done = &71
-frame_timer_period_low = &72
-frame_timer_period_high = &73
+lives_remaining = &70         ;   830 MEN =FNZP(1)
+frame_timer_done = &71        ;   840 time=FNZP(1):REM Timeout
+frame_timer_period_low = &72  ;   850 TLO =FNZP(1)
+frame_timer_period_high = &73 ;   860 TMD =FNZP   
 frame_timer_reload_count = &74
 frame_timer_reloads_left = &75
 player_background_pixels = &76
