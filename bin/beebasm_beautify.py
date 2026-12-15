@@ -9,10 +9,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-
 _TOKEN_RE = re.compile(
     r'"(?:[^"]|"")*"|\'(?:[^\']|\'\')*\'|&[0-9A-Fa-f]+|%[01]+|'
-    r'[A-Za-z_][A-Za-z0-9_$]*|\d+|<<|>>|<=|>=|<>|==|!=|[+\-*/=<>(),:#]|\S'
+    r"[A-Za-z_][A-Za-z0-9_$]*|\d+|<<|>>|<=|>=|<>|==|!=|[+\-*/=<>(),:#]|\S"
 )
 _LABEL_RE = re.compile(r"^\s*\.?([A-Za-z_][A-Za-z0-9_]*)\s*:?\s*$")
 _NUMBERED_LABEL_RE = re.compile(r"^([a-z][A-Za-z_]*?)(\d+)$")
@@ -20,18 +19,115 @@ _EQUB_RE = re.compile(r"^(\s*(?:\.?[A-Za-z_]\w*\s+)?EQUB\b)(.*)$", re.IGNORECASE
 _NUMBER_RE = re.compile(r"(?:&([0-9A-Fa-f]+)|%([01]+)|(\d+))\Z")
 
 _INSTRUCTIONS_AND_DIRECTIVES = {
-    "ADC", "AND", "ASL", "BCC", "BCS", "BEQ", "BIT", "BMI", "BNE", "BPL",
-    "BRK", "BVC", "BVS", "CLC", "CLD", "CLI", "CLV", "CMP", "CPX", "CPY",
-    "DEC", "DEX", "DEY", "EOR", "INC", "INX", "INY", "JMP", "JSR", "LDA",
-    "LDX", "LDY", "LSR", "NOP", "ORA", "PHA", "PHP", "PLA", "PLP", "ROL",
-    "ROR", "RTI", "RTS", "SBC", "SEC", "SED", "SEI", "STA", "STX", "STY",
-    "TAX", "TAY", "TSX", "TXA", "TXS", "TYA", "ANC", "ALR", "ARR", "AXS",
-    "DCP", "ISC", "LAS", "LAX", "RLA", "RRA", "SAX", "SHX", "SHY", "SLO",
-    "SRE", "TAS", "ORG", "CLEAR", "SAVE", "PUTFILE", "COPYBLOCK", "EQUB",
-    "EQUW", "EQUD", "EQUS", "EQUP", "EQUF", "INCLUDE", "INCBIN", "LOAD",
-    "SKIP", "ALIGN", "ASSERT", "GUARD", "MACRO", "ENDMACRO", "IF", "IFDEF",
-    "IFNDEF", "ELIF", "ELSE", "ENDIF", "FOR", "NEXT", "WHILE", "ENDWHILE",
-    "REPEAT", "UNTIL", "ERROR", "PRINT", "OPT", "CPU", "LIBRARY",
+    "ADC",
+    "AND",
+    "ASL",
+    "BCC",
+    "BCS",
+    "BEQ",
+    "BIT",
+    "BMI",
+    "BNE",
+    "BPL",
+    "BRK",
+    "BVC",
+    "BVS",
+    "CLC",
+    "CLD",
+    "CLI",
+    "CLV",
+    "CMP",
+    "CPX",
+    "CPY",
+    "DEC",
+    "DEX",
+    "DEY",
+    "EOR",
+    "INC",
+    "INX",
+    "INY",
+    "JMP",
+    "JSR",
+    "LDA",
+    "LDX",
+    "LDY",
+    "LSR",
+    "NOP",
+    "ORA",
+    "PHA",
+    "PHP",
+    "PLA",
+    "PLP",
+    "ROL",
+    "ROR",
+    "RTI",
+    "RTS",
+    "SBC",
+    "SEC",
+    "SED",
+    "SEI",
+    "STA",
+    "STX",
+    "STY",
+    "TAX",
+    "TAY",
+    "TSX",
+    "TXA",
+    "TXS",
+    "TYA",
+    "ANC",
+    "ALR",
+    "ARR",
+    "AXS",
+    "DCP",
+    "ISC",
+    "LAS",
+    "LAX",
+    "RLA",
+    "RRA",
+    "SAX",
+    "SHX",
+    "SHY",
+    "SLO",
+    "SRE",
+    "TAS",
+    "ORG",
+    "CLEAR",
+    "SAVE",
+    "PUTFILE",
+    "COPYBLOCK",
+    "EQUB",
+    "EQUW",
+    "EQUD",
+    "EQUS",
+    "EQUP",
+    "EQUF",
+    "INCLUDE",
+    "INCBIN",
+    "LOAD",
+    "SKIP",
+    "ALIGN",
+    "ASSERT",
+    "GUARD",
+    "MACRO",
+    "ENDMACRO",
+    "IF",
+    "IFDEF",
+    "IFNDEF",
+    "ELIF",
+    "ELSE",
+    "ENDIF",
+    "FOR",
+    "NEXT",
+    "WHILE",
+    "ENDWHILE",
+    "REPEAT",
+    "UNTIL",
+    "ERROR",
+    "PRINT",
+    "OPT",
+    "CPU",
+    "LIBRARY",
 }
 
 _BINARY_OPERATORS = {
@@ -137,9 +233,12 @@ def _format_code(code: str) -> str:
 
         if token.group() == ",":
             output = output.rstrip()
-        elif previous_token and previous_token.group() == ",":
-            output = output.rstrip() + " "
-        elif index in binary or (previous_index is not None and previous_index in binary):
+        elif (
+            previous_token
+            and previous_token.group() == ","
+            or index in binary
+            or (previous_index is not None and previous_index in binary)
+        ):
             output = output.rstrip() + " "
         else:
             output += gap
@@ -227,7 +326,10 @@ def _label_declaration(code: str) -> str | None:
     if not match:
         return None
     label = match.group(1)
-    if not code.strip().startswith(".") and label.upper() in _INSTRUCTIONS_AND_DIRECTIVES:
+    if (
+        not code.strip().startswith(".")
+        and label.upper() in _INSTRUCTIONS_AND_DIRECTIVES
+    ):
         return None
     return label
 
@@ -254,14 +356,16 @@ def _replace_symbols(code: str, replacements: dict[str, str]) -> str:
             output.append(code[start:index])
             continue
 
-        dot = char == "." and index + 1 < len(code) and (
-            code[index + 1].isalpha() or code[index + 1] == "_"
+        dot = (
+            char == "."
+            and index + 1 < len(code)
+            and (code[index + 1].isalpha() or code[index + 1] == "_")
         )
         token_start = index + 1 if dot else index
         token_match = re.match(r"[A-Za-z_][A-Za-z0-9_]*", code[token_start:])
         if token_match:
             name = token_match.group()
-            if (index == 0 or not (code[index - 1].isalnum() or code[index - 1] == "_")):
+            if index == 0 or not (code[index - 1].isalnum() or code[index - 1] == "_"):
                 output.append("." if dot else "")
                 output.append(replacements.get(name, name))
                 index = token_start + len(name)
@@ -289,10 +393,9 @@ def renumber_local_symbols(lines: list[str]) -> list[str]:
     for prefix, names in declarations.items():
         if len(names) != len(set(names)):
             continue
-        replacements.update({
-            name: f"{prefix}{(index + 1) * 10}"
-            for index, name in enumerate(names)
-        })
+        replacements.update(
+            {name: f"{prefix}{(index + 1) * 10}" for index, name in enumerate(names)}
+        )
 
     result: list[str] = []
     for line in lines:
@@ -356,9 +459,7 @@ def beautify(source: str) -> str:
             depth = max(0, depth - 1)
 
         label = _label_declaration(code)
-        if code in {"{", "}"}:
-            indent = 4 * depth
-        elif label:
+        if code in {"{", "}"} or label:
             indent = 4 * depth
         elif middle_directive:
             indent = 4 * max(1, depth - 1)
@@ -403,10 +504,16 @@ def beautify(source: str) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("files", nargs="+", help="BeebAsm source file(s), or - for stdin")
+    parser.add_argument(
+        "files", nargs="+", help="BeebAsm source file(s), or - for stdin"
+    )
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("-w", "--write", action="store_true", help="rewrite input file(s)")
-    mode.add_argument("--check", action="store_true", help="fail if any file needs formatting")
+    mode.add_argument(
+        "-w", "--write", action="store_true", help="rewrite input file(s)"
+    )
+    mode.add_argument(
+        "--check", action="store_true", help="fail if any file needs formatting"
+    )
     args = parser.parse_args(argv)
 
     if "-" in args.files and (len(args.files) != 1 or args.write or args.check):
