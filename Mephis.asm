@@ -2929,13 +2929,13 @@ ORG &0A00
     BNE dsse1
     RTS
 
-; Entry: A is the high-nibble pattern, X is the column count, and
-;         screen_ptr is the destination.
-; Exit: fills the columns and consumes X.
-.fill_screen_high_bits_across_columns
+; Entry: A is the two-bit pixel pattern, X is the column count, and
+;         screen_ptr points to the step edge.
+; Exit: draws the step edge across the columns and consumes X.
+.draw_step_edge
     STA scratch_a
     LDY #&00
-.fshbac1
+.dse1
     LDA (screen_ptr), Y
     AND #&3F
     ORA scratch_a
@@ -2944,11 +2944,11 @@ ORG &0A00
     LDA screen_ptr
     ADC #&08
     STA screen_ptr
-    BCC fshbac2
+    BCC dse2
     INC screen_ptr + 1
-.fshbac2
+.dse2
     DEX
-    BNE fshbac1
+    BNE dse1
     RTS
 
 ; Entry: staircase step geometry and frame state are set.
@@ -2984,12 +2984,12 @@ ORG &0A00
     JSR set_animated_staircase_step_screen_row
     LDX staircase_step_width
     LDA #&00
-    JSR fill_screen_high_bits_across_columns
+    JSR draw_step_edge
     LDA #&0F
     JSR set_animated_staircase_step_screen_row
     LDX staircase_step_width
     LDA #&C0
-    JSR fill_screen_high_bits_across_columns
+    JSR draw_step_edge
     LDX staircase_step_index
     LDA staircase_step_states, X
     CMP #&01
@@ -3027,7 +3027,7 @@ ORG &0A00
     JSR set_animated_staircase_step_screen_row
     LDX staircase_step_width
     LDA #&C0
-    JSR fill_screen_high_bits_across_columns
+    JSR draw_step_edge
     PLA
     TAX
     INX
@@ -5322,6 +5322,7 @@ ORG &0A00
     LDY #>envelope_33bc
     LDA #&08
     JMP OSWORD ; &08: define a sound envelope
+
 ; Entry: no arguments.
 ; Exit: submits the item-collected sound block.
 .play_item_collected_sound
@@ -5399,6 +5400,7 @@ ORG &0A00
     EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00     ; |..12221111211111221221..|
     END_SPRITE sprite_address, 12, 16
 }
+
 ; Entry: A selects the effect/frame and work_x/work_y its position.
 ; Exit: sets the source and screen pointers for drawing.
 .prepare_level4_effect_sprite
@@ -5417,6 +5419,7 @@ ORG &0A00
     ADC #>level4_effect_0_bitmap
     STA scratch_ptr + 1
     JMP calculate_screen_address
+
 ; Entry: A selects the effect/clear mode and X is its horizontal
 ;         position.
 ; Exit: draws or clears the effect at its level position.
@@ -5472,6 +5475,7 @@ ORG &0A00
 .level4_effect_x_positions
     EQUB &0A, &3C, &64, &78, &2A, &46, &5A, &6E, &50, &37, &14, &28 ; &367D  .<dx*FZnP7.(
     EQUB &FF                                             ; &3689  .
+
 ; Entry: no arguments.
 ; Exit: initializes the level-4 effect position and timer.
 .initialise_level4_effect
@@ -5489,6 +5493,7 @@ ORG &0A00
     LDA level4_effect_x_positions
 .is4e2
     STA level4_effect_x
+
 ; Entry: level-4 effect state is initialized.
 ; Exit: advances its timing/frame state and draws or clears the effect.
 .update_level4_effect
@@ -5516,6 +5521,7 @@ ORG &0A00
     BEQ select_next_level4_effect_position
 .us4e3
     RTS
+
 ; Entry: player death state is active.
 ; Exit: animates the fall and restores the game display when the
 ;         sequence ends.
