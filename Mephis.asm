@@ -544,7 +544,7 @@ ENDMACRO
     TXA
     CMP #&20
     BEQ smm60
-    AND #&DF
+    AND #&DF ; ignore case
     CMP #&53
     BEQ smm40
     CMP #&4C
