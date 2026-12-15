@@ -804,7 +804,7 @@ NEXT
     STA high_score_ptr + 1
     PLA
     STA high_score_ptr
-    LDA #&1F
+    LDA #&1F           ; Position cursor at entry for editing
     JSR OSWRCH
     LDA #&09
     JSR OSWRCH
