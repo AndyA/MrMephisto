@@ -804,7 +804,7 @@ NEXT
     STA high_score_ptr + 1
     PLA
     STA high_score_ptr
-    LDA #&1F           ; Position cursor at entry for editing
+    LDA #&1F ; Position cursor at entry for editing
     JSR OSWRCH
     LDA #&09
     JSR OSWRCH
@@ -6078,6 +6078,7 @@ NEXT
     DEX
     BNE dlr10
     RTS
+
 .frame_timer_irq
     LDA user_via_interrupt_flags
     AND #&40
@@ -6092,7 +6093,8 @@ NEXT
     STA user_via_timer1_counter_low
     STA user_via_timer1_counter_high
 .fti20
-    JMP (saved_irq1v)
+    JMP (saved_irq1v) ; Chain MOS interrupt handler
+
 ; Entry: timer period and reload count are set.
 ; Exit: arms the VIA timer and clears frame_timer_done.
 .start_frame_timer
@@ -6169,7 +6171,7 @@ NEXT
     CMP #&0A
     BCS pno20
     LDA level_item_interaction_data, X
-    JMP pno30
+    JMP collect_level_item
 .pno20
     INX
     INX
@@ -6197,7 +6199,10 @@ NEXT
     BPL csis10
     RTS
 
-.pno30
+; Entry: X is the nearby item-record offset; A is its objective bitmask.
+; Exit: clears the item, marks and scores newly collected objectives, and
+;       plays the collection sound when applicable; carry is set.
+.collect_level_item
     PHA
     JSR clear_level_item_sprite
     LDX #&00
@@ -6205,9 +6210,9 @@ NEXT
     PLA
     LDX current_level
     CPX #&04
-    BNE pno40
+    BNE cli10
     LDA level_object_state_flags
-    BMI pno80
+    BMI cli50
     JSR draw_level4_item_indicator
     LDA #&FF
     STA level_object_state_flags
@@ -6217,15 +6222,15 @@ NEXT
     JSR add_score_repeated
     SEC
     RTS
-.pno40
+.cli10
     LDY #&FF
-.pno50
+.cli20
     LSR A
     INY
-    BCC pno70
+    BCC cli40
     PHA
     LDA level_object_state_flags, Y
-    BMI pno60
+    BMI cli30
     ORA #&80
     STA level_object_state_flags, Y
     LDA level_object_x_positions, Y
@@ -6243,16 +6248,16 @@ NEXT
     TAY
     LDA #&FF
     STA item_collected
-.pno60
+.cli30
     PLA
-.pno70
+.cli40
     TAX
-    BNE pno50
-.pno80
+    BNE cli20
+.cli50
     LDA item_collected
-    BEQ pno90
+    BEQ cli60
     JSR play_item_collected_sound
-.pno90
+.cli60
     SEC
     RTS
 
