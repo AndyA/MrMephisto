@@ -591,12 +591,12 @@ ORG &0A00
 
 ; Filename "SCORE<CR>"
 .score_filename
-    EQUB "SCORE", &0D                         ; &0CC3  SCORE.
+    EQUB "SCORE", &0D
 
 ; OSFILE control block used to transfer the score file.
 .score_file_control_block
     EQUW score_filename
-    EQUD &0400, &0000, &0400, &0500
+    EQUD high_scores, &0000, high_scores, high_scores + &0100
 
 ; The key-name scan increments Y before indexing this table.
 .control_key_name_table
@@ -709,7 +709,7 @@ ORG &0A00
     LDY #&00                     ; &0D9C
 .ihs2
     LDA initial_high_score_entry, Y ; &0D9E
-    STA &0400, X                  ; &0DA1
+    STA high_scores, X             ; &0DA1
     INX                          ; &0DA4
     INY                          ; &0DA5
     CPY #&20                     ; &0DA6
@@ -718,11 +718,11 @@ ORG &0A00
     BNE ihs1                     ; &0DAB
     RTS                          ; &0DAD
 
-; Initial high-score entry, copied to &0400.
+; Initial high-score entry, copied to high_scores.
 .initial_high_score_entry
-    EQUB &00, &10, &00, &00, &45, &75, &72, &6F, &2D, &42, &79, &74 ; &0DAE  ....Euro-Byt
-    EQUB &65, &20, &53, &6F, &66, &74, &77, &61, &72, &65, &00, &00 ; &0DBA  e Software..
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                 ; &0DC6  ........
+    EQUD &1000
+    EQUS "Euro-Byte Software"
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00      
 ; Entry: current score is set.
 ; Exit: inserts qualifying scores and obtains a name when required.
 .insert_high_score
@@ -748,13 +748,13 @@ ORG &0A00
 .ins3
     LDX #&E0                     ; &0DF0
 .ins4
-    LDA &0400, X                  ; &0DF2
-    STA &0420, X                  ; &0DF5
+    LDA high_scores, X             ; &0DF2
+    STA high_scores + &20, X        ; &0DF5
     DEX                          ; &0DF8
     CPX high_score_ptr           ; &0DF9
     BNE ins4                     ; &0DFB
-    LDA &0400, X                  ; &0DFD
-    STA &0420, X                  ; &0E00
+    LDA high_scores, X             ; &0DFD
+    STA high_scores + &20, X        ; &0E00
     LDY #&1F                     ; &0E03
     LDA #&00                     ; &0E05
 .ins5
@@ -868,7 +868,7 @@ ORG &0A00
     ORA #&03                     ; &0EAB
     TAX                          ; &0EAD
 .phsv1
-    LDA &0400, X                  ; &0EAE
+    LDA high_scores, X             ; &0EAE
     JSR print_bcd_byte           ; &0EB1
     DEX                          ; &0EB4
     DEY                          ; &0EB5
@@ -911,7 +911,7 @@ ORG &0A00
     JSR OSWRCH                   ; &0F05
     LDY #&1C                     ; &0F08
 .dhs3
-    LDA &0400, X                  ; &0F0A
+    LDA high_scores, X             ; &0F0A
     JSR OSWRCH                   ; &0F0D
     INX                          ; &0F10
     DEY                          ; &0F11
