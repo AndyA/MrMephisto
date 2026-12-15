@@ -1060,6 +1060,7 @@ NEXT
     STY sound_enabled
     STY player_animation_offset
     JSR queue_level_start_sound_effects
+
 ; Start again at level 1 after completing a set of levels.
 .restart_game
     LDA #&01
@@ -1105,7 +1106,7 @@ NEXT
     LDA level_exit_target ; Negative means no level exit
     BMI game_loop
     STA current_level
-    SED ; Add the remaining BCD bonus to the score
+    SED ; Add the remaining bonus to the score
     CLC
     LDA bonus_bcd_0
     ADC score_bcd_0
@@ -3357,6 +3358,7 @@ NEXT
     JSR next_screen_column_after_16_scanlines
 .dos16s8
     RTS
+
 ; Entry: level-2 effect position and animation state are set.
 ; Exit: advances the effect frame/direction and draws it.
 .update_level2_effect
@@ -6056,6 +6058,7 @@ NEXT
     LDX #&5B
     LDA #&FF
     JMP draw_rising_pixel_columns
+
 ; Entry: lives_remaining and current_level are set.
 ; Exit: draws the available life icons.
 .draw_lives_remaining
@@ -6121,6 +6124,7 @@ NEXT
     LDA #&00
     STA frame_timer_done
     RTS
+
 ; Entry: player position/collision state are current.
 ; Exit: updates player_dead and level_exit_target.
 .check_player_status
@@ -6333,7 +6337,7 @@ NEXT
 
 ; Loader executes at its original load-time address, not at &3D00.
     ORG &4D00
-    ASSERT < game_entry = <load_address
+    ASSERT <game_entry = <load_address
 .loader_entry
     LDA #&8C
     LDX #&00
