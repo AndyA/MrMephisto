@@ -1,47 +1,49 @@
-# An opinionated Beautifier for BeebAsm source files
+# BeebAsm source beautifier
 
-Supports all BeebAsm syntax.
+[`bin/beebasm_beautify.py`](bin/beebasm_beautify.py) is a dependency-free
+Python formatter for BeebAsm source. It applies the conventions below while
+leaving quoted strings and comments out of code-token formatting. It does not
+invoke BeebAsm or validate that the input assembles.
 
-## Comments
+## Usage
 
-Trailing comments on consecutive lines share the same alignment.
-
-## Spacing / Indent
-
-Indent is 4 spaces. Spaces around all binary operators.
-
-## Symbols
-
-In the case of a subroutine like this
-
-```
-; Entry: no arguments.
-; Exit: sets the game palette/display and initializes staircase drawing
-;         state.
-.prepare_level_display
-    LDX #&0F
-.psd1
-    TXA
-    JSR shift_a_left_four
-    ORA #&07
-    STA video_ula_palette
-    DEX
-    BPL psd1
-    JSR configure_display_and_clear_playfield
-    LDX #&4F
-    LDA #&00
-.psd2
-    STA staircase_step_x_positions, X
-    DEX
-    BPL psd2
-    STA staircase_step_count
-    RTS
+```sh
+python3 bin/beebasm_beautify.py source.asm
+python3 bin/beebasm_beautify.py --write source.asm
+python3 bin/beebasm_beautify.py --check source.asm
 ```
 
-renumbers .psd1 and .psd2 to .psd10, .psd20. All numbered symbols will have steps of 10 to make it easy to insert new symbols.
+By default, formatted output for a changed file is written to stdout.
+`--write` modifies the input file in place. `--check` does not write and exits
+with status 1 if formatting changes are needed. Multiple files can be given
+with `--write` or `--check`. A single `-` reads source from stdin and writes
+formatted output to stdout.
 
-In addition if out-of-order numbering is found it is corrected.
+## Formatting
 
-## EQUS / EQUB
+- Uses four-space indentation for statements and nested blocks. Labels and
+  block delimiters align with their enclosing level.
+- Adds spaces around recognized binary arithmetic, comparison, shift, and
+  bitwise operators. Unary operators stay attached to their operands.
+- Places one space after commas.
+- Consecutive lines with trailing comments align their comment markers to the
+  longest code line in that run. Comment markers inside quoted strings are
+  not treated as comments. Both `;` and `\` comment markers are recognized.
+- Indents brace blocks and BeebAsm compile-time blocks such as `MACRO`, `IF`,
+  `FOR`, `WHILE`, and `REPEAT`.
 
-Any runs of printable characters in the range &20 to &7e are converted to the corresponding string literal.
+## Numbered labels
+
+Lowercase-prefixed labels ending in decimal digits are renumbered in source
+order for each prefix across the file, using increments of ten. For example,
+`.psd1` and `.psd2` become `.psd10` and `.psd20`. References to renamed labels
+are updated outside strings and comments. Out-of-order suffixes are reordered
+to match declaration order. The extra gaps make it easier to insert labels.
+
+## Printable byte runs
+
+In `EQUB` lists, consecutive literal byte operands whose values are in
+`&20-&7E` are replaced by the equivalent string literal. Decimal, `&`-hex, and
+`%`-binary byte literals are recognized. Runs containing a double quote use
+BeebAsm's doubled-quote form. Non-literal expressions and bytes outside this
+range are left as operands; existing `EQUS` strings are not rewritten.
