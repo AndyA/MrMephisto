@@ -187,10 +187,10 @@ TX_WINDOW$ = CHR$(&1C)
 TAB$ = CHR$(&1F)
 
 ; Parameters to the preceding VDU commands, not VDU commands themselves.
-TELETEXT$ = CHR$(&07)
-PROMPT_POS$ = CHR$(&13) + CHR$(&18) ; column 19, row 24
-INPUT_POS$ = CHR$(&26) + CHR$(&18)  ; column 38, row 24
-BOUNDS$ = CHR$(&01) + CHR$(&15) + CHR$(&26) + CHR$(&03) ; left, bottom, right, top
+TELETEXT$ = CHR$(7)
+PROMPT_POS$ = CHR$(19) + CHR$(24) ; column 19, row 24
+INPUT_POS$ = CHR$(38) + CHR$(24)  ; column 38, row 24
+BOUNDS$ = CHR$(1) + CHR$(21) + CHR$(38) + CHR$(3) ; left, bottom, right, top
 
 ; PR "text" calls print_inline, compressing each run of spaces
 ; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
