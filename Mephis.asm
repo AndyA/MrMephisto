@@ -378,6 +378,7 @@ ENDMACRO
     CPX #&85
     BNE sck10
     JMP select_control_key
+
 ; Entry: no arguments.
 ; Exit: prompts for and stores all control keys, then restores the
 ;         control-key display.
@@ -424,6 +425,7 @@ ENDMACRO
     LDX #&00
     JSR OSBYTE ; &E5: read/write Escape key interpretation
     RTS
+
 .break_interceptor
     LDA #&F7
     LDX #&00
@@ -439,6 +441,7 @@ ENDMACRO
 .err_escape
     BRK
     EQUB &11, "Escape", 0
+
 .display_error_and_wait_for_key
     LDA #&7E
     JSR OSBYTE ; &7E: acknowledge Escape
@@ -457,6 +460,7 @@ ENDMACRO
     BCS err_escape
     JSR OSNEWL
     JMP initialise_game_defaults
+
 .initialise_machine
     CLD
     LDA #&C8
@@ -1057,11 +1061,11 @@ NEXT
     STY player_animation_offset
     JSR queue_level_start_sound_effects
 ; Start again at level 1 after completing a set of levels.
-.sg10
+.restart_game
     LDA #&01
     STA current_level
 ; Initialise the current level and its scripted objects.
-.sg20
+.restart_level
     JSR initialise_level
     JSR handle_controls
     JSR update_player
@@ -1070,6 +1074,7 @@ NEXT
     STY level_animation_phase
     DEY
     STY player_animation_offset
+
 ; Main game loop: arm the frame timer, update the world and player, then
 ; check for collisions or a level exit.
 .game_loop
@@ -1087,7 +1092,7 @@ NEXT
 .gl10
     JSR animate_player_death
     DEC lives_remaining
-    BNE sg20
+    BNE restart_level
     JMP gl50
 ; Wait for the timer IRQ unless the countdown has reached zero.
 .gl20
@@ -1113,7 +1118,7 @@ NEXT
     STA score_bcd_2
     CLD
     INC level_exit_target ; &7F marks the end of a level set
-    BPL sg20
+    BPL restart_level
     LDA #&FA ; Award a life, subject to the limit
     CMP lives_remaining
     LDA #&00
@@ -1133,7 +1138,7 @@ NEXT
     LDA #&00
     STA level_set_index
 .gl40
-    JMP sg10
+    JMP restart_game
 ; Restore the original IRQ handler, then process the score and return to menu.
 .gl50
     JSR restore_system_irq
