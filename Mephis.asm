@@ -2739,11 +2739,8 @@ ORG &0A00
     END_SCREEN_BITMAP sprite_address, 8, 8
 }
 ; Embedded copyright text, &2065.
-    EQUB &28, &43, &29, &20, &41, &6E, &64, &72, &65, &77, &20, &41
-    EQUB &72, &6D, &73, &74, &72, &6F, &6E, &67, &20, &61, &6E, &64
-    EQUB &20, &4E, &69, &67, &65, &6C, &20, &57, &61, &6C, &6B, &65
-    EQUB &72, &2C, &20, &66, &6F, &72, &20, &45, &75, &72, &6F, &62
-    EQUB &79, &74, &65, &20, &31, &39, &38, &34
+    EQUS "(C) Andrew Armstrong and Nigel Walker, for Eurobyte 1984"
+
 ; Entry: work_x and work_y contain screen coordinates.
 ; Exit: screen_ptr addresses the pixel byte and screen_x_low_bit records
 ;         its horizontal position.
@@ -2783,6 +2780,7 @@ ORG &0A00
     ADC #>screen_base
     STA screen_ptr+1
     RTS
+
 ; Entry: A is the value to scale.
 ; Exit: A is shifted left six bits; carry is the last bit shifted out.
 .shift_a_left_six
@@ -2799,6 +2797,7 @@ ORG &0A00
     ASL A
     ASL A
     RTS
+
 ; Configure the display and clear screen memory from screen_base +
 ; screen_row_bytes through screen_base + 16383.
 ; Entry: no arguments.
@@ -2832,6 +2831,7 @@ ORG &0A00
 .crtc_register_values
     EQUB &7F, &50, &62, &28, &26, &00, &18, &1F, &00, &07, &67, &08 ; &210E  .Pb(&.....g.
     EQUB &08, &50                                         ; &211A  .P
+
 ; Entry: frame_count selects the compressed frame.
 ; Exit: expands its staircase data into the working buffers.
 .unpack_staircase_step_frames
@@ -2861,6 +2861,7 @@ ORG &0A00
     CPY #&40
     BCC ussf1
     RTS
+
 ; Entry: A is packed scanline data; X and Y identify source and
 ;         destination positions.
 ; Exit: writes four expanded scanlines and advances Y.
@@ -2882,6 +2883,7 @@ ORG &0A00
     PLA
     TAX
     RTS
+
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
 ; Exit: draws the right end using the right-end buffer.
 .draw_staircase_step_right_end
@@ -2890,6 +2892,7 @@ ORG &0A00
     LDA #>staircase_step_right_buffer
     STA scratch_ptr+1
     BNE draw_staircase_step_end
+
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
 ; Exit: draws the left end using the left-end buffer.
 .draw_staircase_step_left_end
@@ -2919,6 +2922,7 @@ ORG &0A00
     DEX
     BNE dsse1
     RTS
+
 ; Entry: A is the high-nibble pattern, X is the column count, and
 ;         screen_ptr is the destination.
 ; Exit: fills the columns and consumes X.
@@ -2940,6 +2944,7 @@ ORG &0A00
     DEX
     BNE fshbac1
     RTS
+
 ; Entry: staircase step geometry and frame state are set.
 ; Exit: draws the active step and updates its animation state.
 .draw_animated_staircase_step
@@ -2987,6 +2992,7 @@ ORG &0A00
     BCC dass3
 .dass2
     RTS
+
 ; Entry: A is the row phase and staircase-step state is set.
 ; Exit: positions screen_ptr for that animation row.
 .set_animated_staircase_step_screen_row
@@ -3022,6 +3028,7 @@ ORG &0A00
     CPX #&0F
     BCC dass4
     RTS
+
 ; Entry: stage state is initialized.
 ; Exit: advances the stage animation/timers and updates its objects and
 ;         staircase steps.
@@ -3110,6 +3117,7 @@ ORG &0A00
     BPL us8
 .us10
     JMP update_countdown
+
 ; After advancing 16 scanlines, move to the next column at the original Y.
 ; Entry: screen_ptr follows a 16-scanline run.
 ; Exit: moves it to the next screen column at the corresponding row.
@@ -3157,6 +3165,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &01, &3A, &0E, &00, &00, &00 ; &236D  .......:....
     EQUB &00, &00, &00, &04, &00, &4C, &00, &00, &00, &00, &00, &00 ; &2379  .....L......
     EQUB &48, &FF, &FF, &02, &00, &00                             ; &2385  H.....
+
 ; Level 2 stairs stream, 150 bytes after the level-1/4 stream.
 .stairs_layout_level2
     EQUB &04, &01, &14, &04, &34, &32                             ; &238B  ....42
@@ -3172,6 +3181,7 @@ ORG &0A00
     EQUB &00, &00, &00, &05, &08, &0A, &05, &3C, &0A, &00, &00, &00 ; &23FD  .......<....
     EQUB &01, &0A, &08, &01, &3E, &08, &00, &00, &00, &04, &00, &15 ; &2409  ....>.......
     EQUB &04, &36, &31, &00, &00, &00, &10, &50, &80, &03, &01, &02 ; &2415  .61....P....
+
 ; Level 3 stairs stream, 150 bytes after the level-2 stream.
 .stairs_layout_level3
     EQUB &04, &00, &4C, &00, &00, &00, &00, &00, &00, &05, &00, &16 ; &2421  ..L.........
@@ -3187,6 +3197,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &01, &3A, &0E, &00, &00, &00 ; &2499  .......:....
     EQUB &00, &00, &00, &04, &00, &4C, &00, &00, &00, &00, &00, &00 ; &24A5  .....L......
     EQUB &10, &38, &80, &04, &02, &01                         ; &24B1  .8....
+
 ; Entry: stage-1 object state is initialized.
 ; Exit: advances and redraws the object for the current frame.
 .update_stage1_object
@@ -3233,6 +3244,7 @@ ORG &0A00
     STA stage1_object_x
 .us1o4
     RTS
+
 ; Entry: A is the vertical drawing offset and work_x/work_y identify the
 ;         object.
 ; Exit: draws the scripted object at that position.
@@ -3521,6 +3533,7 @@ ORG &0A00
     AND #&10
     BEQ dssbg5
     RTS
+
 ; Return the byte at scratch_ptr in A and advance the pointer.
 ; Entry: scratch_ptr addresses the next byte.
 ; Exit: returns that byte in A and advances scratch_ptr.
@@ -3532,6 +3545,7 @@ ORG &0A00
     INC scratch_ptr+1
 .rnsb1
     RTS
+
 ; Entry: Y is the step row and scratch_ptr addresses its data.
 ; Exit: consumes the record and draws or records the step.
 .process_staircase_step
@@ -3570,6 +3584,7 @@ ORG &0A00
     INC staircase_step_count
 .pss3
     RTS
+
 ; Entry: no arguments.
 ; Exit: sets the game palette/display and initializes staircase drawing
 ;         state.
@@ -3591,6 +3606,7 @@ ORG &0A00
     BPL psd2
     STA staircase_step_count
     RTS
+
 ; Entry: scratch_ptr and the initial staircase row are set.
 ; Exit: processes three step records and advances scratch_ptr.
 .process_three_staircase_steps
@@ -3605,6 +3621,7 @@ ORG &0A00
     DEX
     BNE ptss1
     RTS
+
 ; Entry: A is the screen row, X is the repeat count, and scratch_ptr
 ;         addresses the tile.
 ; Exit: draws the repeated tiles and advances screen_ptr.
@@ -3626,6 +3643,7 @@ ORG &0A00
     DEX
     BNE r32btosr1
     RTS
+
 ; Entry: scratch_ptr and screen_ptr address source and destination.
 ; Exit: copies 16 bytes; the pointers are unchanged.
 .copy_16_bytes_to_screen
@@ -3640,6 +3658,7 @@ ORG &0A00
     DEY
     BPL copy_bytes_to_screen
     RTS
+
 ; Entry: stage background data is selected.
 ; Exit: draws the standard tiled stage background.
 .draw_standard_stage_background
@@ -3690,6 +3709,7 @@ ORG &0A00
     DEY
     BPL dssb2
     RTS
+
 ; Entry: current_stage and stage_set_index identify the level.
 ; Exit: initializes stage/player state and draws its initial score
 ;         display.
@@ -3797,6 +3817,7 @@ ORG &0A00
     JSR set_game_palette
     LDA #&00
     JMP add_score_and_display
+
 ; Entry: scratch_ptr addresses the next feature byte.
 ; Exit: consumes it and draws the feature unless it is the
 ;         absent-feature marker.
