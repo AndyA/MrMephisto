@@ -71,9 +71,30 @@ high_scores = &0400
 high_score_entry_size = &20
 screen_base = &4000
 screen_row_bytes = &0280
-sound_parameter_buffer = &0500
-speech_parameter_buffer = &05D0
-saved_irq1v = &05F9
+
+; Page 5 is shared by temporary OS blocks, drawing buffers, and game state.
+; These areas overlap by design and are reused at different times.
+osfile_control_block_buffer = &0500 ; OSFILE control-block staging area
+sound_parameter_buffer = &0500 ; 8-byte OSWORD sound block
+staircase_step_left_buffer = &0500 ; 64-byte expanded left-end frame
+staircase_step_right_buffer = &0540 ; 64-byte expanded right-end frame
+
+; Twenty-entry parallel arrays, indexed by staircase_step_index.
+staircase_step_x_positions = &0580
+staircase_step_y_positions = &0594
+staircase_step_widths = &05A8
+staircase_step_states = &05BC
+
+speech_parameter_buffer = &05D0 ; 8-byte OSWORD speech block
+; &05D8-&05E3 is not used by the game.
+staircase_step_lookup_buffer = &05E4 ; Three 3-byte step descriptors
+object_script_address_table = &05ED ; Six 16-bit script addresses
+saved_irq1v = &05F9 ; Saved two-byte IRQ vector
+; Eight bytes are copied here; the final two extend beyond page &05.
+stage_layout_metadata_buffer = &05FB
+; First three metadata bytes are positions; next three are state flags.
+stage_object_x_positions = &05FB
+stage_object_state_flags = &05FE
 
 ; Shared workspace: coordinates, screen address, scratch bytes and pointer.
 work_x = &00
@@ -583,7 +604,7 @@ ORG &0A00
     LDX #&12
 .ths1
     LDA score_file_control_block, X
-    STA &0500, X
+    STA osfile_control_block_buffer, X
     DEX
     BPL ths1
     INX
@@ -2811,7 +2832,7 @@ ORG &0A00
 ; Entry: frame_count selects the compressed frame.
 ; Exit: expands its staircase data into the working buffers.
 .unpack_staircase_step_frames
-    LDA #>&0500
+    LDA #>staircase_step_left_buffer
     STA scratch_ptr+1
     LDY #&00
     LDA frame_count
@@ -2821,7 +2842,7 @@ ORG &0A00
     ASL A
     TAX
 .ussf1
-    LDA #<&0500
+    LDA #<staircase_step_left_buffer
     STA scratch_ptr
     TYA
     PHA
@@ -2829,7 +2850,7 @@ ORG &0A00
     JSR unpack_four_staircase_step_scanlines
     PLA
     TAY
-    LDA #<&0540
+    LDA #<staircase_step_right_buffer
     STA scratch_ptr
     LDA staircase_step_animation_frames_b, X
     JSR unpack_four_staircase_step_scanlines
@@ -2861,17 +2882,17 @@ ORG &0A00
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
 ; Exit: draws the right end using the right-end buffer.
 .draw_staircase_step_right_end
-    LDA #<&0540
+    LDA #<staircase_step_right_buffer
     STA scratch_ptr
-    LDA #>&0540
+    LDA #>staircase_step_right_buffer
     STA scratch_ptr+1
     BNE draw_staircase_step_end
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
 ; Exit: draws the left end using the left-end buffer.
 .draw_staircase_step_left_end
-    LDA #<&0500
+    LDA #<staircase_step_left_buffer
     STA scratch_ptr
-    LDA #>&0500
+    LDA #>staircase_step_left_buffer
     STA scratch_ptr+1
 .draw_staircase_step_end
     LDY #&1F
@@ -2956,10 +2977,10 @@ ORG &0A00
     LDA #&C0
     JSR fill_screen_high_bits_across_columns
     LDX staircase_step_index
-    LDA &05BC, X
+    LDA staircase_step_states, X
     CMP #&01
     BNE dass2
-    ASL &05BC, X
+    ASL staircase_step_states, X
     BCC dass3
 .dass2
     RTS
@@ -3051,13 +3072,13 @@ ORG &0A00
     LDX #&00
     STX staircase_step_index
 .us6
-    LDA &0580, X
+    LDA staircase_step_x_positions, X
     STA work_x
-    LDA &0594, X
+    LDA staircase_step_y_positions, X
     STA work_y
-    LDA &05A8, X
+    LDA staircase_step_widths, X
     STA staircase_step_width
-    LDA &05BC, X
+    LDA staircase_step_states, X
     BEQ us7
     BMI us7
     JSR draw_animated_staircase_step
@@ -3072,15 +3093,15 @@ ORG &0A00
     BNE us10
     LDX #&13
 .us8
-    LDA &05BC, X
+    LDA staircase_step_states, X
     BPL us9
     SEC
-    LDA &0594, X
+    LDA staircase_step_y_positions, X
     SBC player_y
     CMP #&10
     BCS us9
     LDA #&01
-    STA &05BC, X
+    STA staircase_step_states, X
 .us9
     DEX
     BPL us8
@@ -3113,11 +3134,12 @@ ORG &0A00
 
 ; Levels 1 and 4 share this stairs layout stream. It contains 16 rows of
 ; three staircase descriptors per row; each descriptor is type, X, width.
-; The six-byte metadata trailer is copied to &05FB-&0600; two further
-; bytes are copied to &0601-&0602, overlapping the next stream's first
-; record (or code after stage 3). For stages 1-3, its first three bytes
-; also supply background-feature IDs; the remaining fields feed exit/
-; item logic.
+; The six-byte trailer is copied to stage_object_x_positions and
+; stage_object_state_flags; two further bytes are copied to &0601-&0602,
+; overlapping the next stream's first record (or code after stage 3).
+; For stages 1-3, the source's first three bytes are also consumed as
+; background-feature IDs before the copy; the copied fields feed exit/item
+; logic.
 .stairs_layout_level1_and_4
     EQUB &04, &00, &4C, &00, &00, &00, &00, &00, &00, &05, &20, &28 ; &22F5  ..L....... (
     EQUB &00, &00, &00, &00, &00, &00, &01, &22, &26, &00, &00, &00 ; &2301  ......."&...
@@ -3528,11 +3550,11 @@ ORG &0A00
 .pss1
     LDX staircase_step_count
     LDA work_x
-    STA &0580, X
+    STA staircase_step_x_positions, X
     LDA work_y
-    STA &0594, X
+    STA staircase_step_y_positions, X
     LDA staircase_step_width
-    STA &05A8, X
+    STA staircase_step_widths, X
     LDY #&01
     LDA #&04
     CMP current_stage
@@ -3541,7 +3563,7 @@ ORG &0A00
     DEY
 .pss2
     TYA
-    STA &05BC, X
+    STA staircase_step_states, X
     INC staircase_step_count
 .pss3
     RTS
@@ -3561,7 +3583,7 @@ ORG &0A00
     LDX #&4F
     LDA #&00
 .psd2
-    STA &0580, X
+    STA staircase_step_x_positions, X
     DEX
     BPL psd2
     STA staircase_step_count
@@ -3741,7 +3763,7 @@ ORG &0A00
     LDY #&07
 .is4
     LDA (scratch_ptr), Y
-    STA &05FB, Y
+    STA stage_layout_metadata_buffer, Y
     DEY
     BPL is4
     LDA current_stage
@@ -4083,24 +4105,24 @@ ORG &0A00
     LDX #&00
 .fssap1
     LDA (scratch_ptr), Y
-    STA &05E4, X
+    STA staircase_step_lookup_buffer, X
     INY
     INX
     CPX #&09
     BCC fssap1
     LDX #&00
 .fssap2
-    LDA &05E4, X
+    LDA staircase_step_lookup_buffer, X
     TAY
     BEQ fssap4
-    LDA &05E5, X
+    LDA staircase_step_lookup_buffer+1, X
     CMP scratch_a
     BCS fssap4
     LDA #&04
     CLC
-    ADC &05E6, X
+    ADC staircase_step_lookup_buffer+2, X
     ASL A
-    ADC &05E5, X
+    ADC staircase_step_lookup_buffer+1, X
     CMP scratch_a
     BCC fssap4
     CPY #&01
@@ -5093,18 +5115,18 @@ ORG &0A00
     STA scratch_a
     CLC
     ADC #<object_script_data
-    STA &05ED, Y
+    STA object_script_address_table, Y
     INY
     LDA (scratch_ptr), Y
     ORA scratch_a
     BNE ios2
-    STA &05ED, Y
-    STA &05EC, Y
+    STA object_script_address_table, Y
+    STA object_script_address_table-1, Y
     BEQ ios3
 .ios2
     LDA (scratch_ptr), Y
     ADC #>object_script_data
-    STA &05ED, Y
+    STA object_script_address_table, Y
 .ios3
     INY
     CPY #&0C
@@ -5129,9 +5151,9 @@ ORG &0A00
     PHA
     ASL A
     TAX
-    LDA &05ED, X
+    LDA object_script_address_table, X
     STA object_script_pointer, X
-    LDA &05EE, X
+    LDA object_script_address_table+1, X
     STA object_script_pointer+1, X
     ORA object_script_pointer, X
     STA scratch_a
@@ -6039,6 +6061,7 @@ ORG &0A00
     STA player_dead
 .cps3
     RTS
+
 ; Entry: player position and current_stage are set.
 ; Exit: processes nearby items; carry is clear when none is found.
 .process_nearby_objects
@@ -6076,6 +6099,7 @@ ORG &0A00
     BNE pno1
     CLC
     RTS
+
 ; Entry: X is the item-record offset.
 ; Exit: clears that item sprite from the screen.
 .clear_stage_item_sprite
@@ -6092,6 +6116,7 @@ ORG &0A00
     DEY
     BPL csis1
     RTS
+
 .pno3
     PHA
     JSR clear_stage_item_sprite
@@ -6101,11 +6126,11 @@ ORG &0A00
     LDX current_stage
     CPX #&04
     BNE pno4
-    LDA &05FE
+    LDA stage_object_state_flags
     BMI pno8
     JSR draw_stage4_item_indicator
     LDA #&FF
-    STA &05FE
+    STA stage_object_state_flags
     JSR play_item_collected_sound
     LDX #&64
     LDA #&0A
@@ -6119,11 +6144,11 @@ ORG &0A00
     INY
     BCC pno7
     PHA
-    LDA &05FE, Y
+    LDA stage_object_state_flags, Y
     BMI pno6
     ORA #&80
-    STA &05FE, Y
-    LDA &05FB, Y
+    STA stage_object_state_flags, Y
+    LDA stage_object_x_positions, Y
     CLC
     ADC #&04
     TAX
@@ -6150,6 +6175,7 @@ ORG &0A00
 .pno9
     SEC
     RTS
+
 ; Entry: player position and stage-exit data are current.
 ; Exit: A is 1 for no exit, 2 for an available target, or 3 for a
 ;       matching exit whose objective is incomplete.
@@ -6166,23 +6192,23 @@ ORG &0A00
     CMP #&19
     BCS cse4
     LDY #&00
-    LDA &05FE
+    LDA stage_object_state_flags
     BMI cse5
     BPL cse4
 .cse1
     LDY #&02
 .cse2
-    LDA &05FB, Y
+    LDA stage_object_x_positions, Y
     CMP #&FF
     BEQ cse3
     LDA player_x
     SEC
-    SBC &05FB, Y
+    SBC stage_object_x_positions, Y
     CLC
     ADC #&02
     CMP #&0E
     BCS cse3
-    LDA &05FE, Y
+    LDA stage_object_state_flags, Y
     BMI cse5
     BPL cse6
 .cse3
@@ -6192,7 +6218,7 @@ ORG &0A00
     LDA #&01
     RTS
 .cse5
-    LDA &05FE, Y
+    LDA stage_object_state_flags, Y
     AND #&7F
     STA stage_exit_target
     INY
@@ -6204,7 +6230,7 @@ ORG &0A00
     RTS
 
 ; Padding at the end of the relocated image.
-    EQUB &00, &00, &00, &00, &00                             ; &3CFB  .....
+    EQUB &00, &00, &00, &00, &00
 
 ASSERT P% = &3D00
 
