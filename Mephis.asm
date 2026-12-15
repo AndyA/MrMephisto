@@ -67,6 +67,7 @@ user_via_port_a_no_handshake = &FE6F
 
 load_address = &1A00
 high_scores = &0400
+high_score_entry_size = &20
 screen_base = &4000
 screen_row_bytes = &0280
 sound_parameter_buffer = &0500
@@ -712,7 +713,7 @@ ORG &0A00
     STA high_scores, X             ; &0DA1
     INX                          ; &0DA4
     INY                          ; &0DA5
-    CPY #&20                     ; &0DA6
+    CPY #high_score_entry_size   ; &0DA6
     BCC ihs2                     ; &0DA8
     TXA                          ; &0DAA
     BNE ihs1                     ; &0DAB
@@ -749,13 +750,13 @@ ORG &0A00
     LDX #&E0                     ; &0DF0
 .ins4
     LDA high_scores, X             ; &0DF2
-    STA high_scores + &20, X        ; &0DF5
+    STA high_scores + high_score_entry_size, X ; &0DF5
     DEX                          ; &0DF8
     CPX high_score_ptr           ; &0DF9
     BNE ins4                     ; &0DFB
     LDA high_scores, X             ; &0DFD
-    STA high_scores + &20, X        ; &0E00
-    LDY #&1F                     ; &0E03
+    STA high_scores + high_score_entry_size, X ; &0E00
+    LDY #(high_score_entry_size - 1) ; &0E03
     LDA #&00                     ; &0E05
 .ins5
     STA (high_score_ptr), Y       ; &0E07
@@ -812,7 +813,7 @@ ORG &0A00
     STA (high_score_ptr), Y       ; &0E62
     BNE ins7                     ; &0E64
 .ins9
-    CPY #&20                     ; &0E66
+    CPY #high_score_entry_size   ; &0E66
     BCS ins7                     ; &0E68
     CMP #&20                     ; &0E6A
     BCC ins7                     ; &0E6C
@@ -827,7 +828,7 @@ ORG &0A00
 .ins11
     LDA high_score_ptr           ; &0E7B
     CLC                          ; &0E7D
-    ADC #&20                     ; &0E7E
+    ADC #high_score_entry_size   ; &0E7E
     STA high_score_ptr           ; &0E80
     BCS ins12                    ; &0E82
     JMP ins1                     ; &0E84
