@@ -3823,7 +3823,11 @@ ORG &0A00
 ; One-based level pointers into the stairs layouts; levels 1 and 4 share
 ; the first stream. Lookups use this table's base -2/-1.
 .stairs_layout_pointers
-    EQUB &F5, &22, &8B, &23, &21, &24, &F5, &22                 ; &28B0  .".#!$."
+    EQUW stairs_layout_level1_and_4
+    EQUW stairs_layout_level2
+    EQUW stairs_layout_level3
+    EQUW stairs_layout_level1_and_4
+
 ; Entry: no arguments.
 ; Exit: copies the status-panel bitmaps to their screen locations.
 .draw_status_panel_bitmaps
