@@ -15,7 +15,7 @@ Install [BeebAsm](https://github.com/stardot/beebasm) at
 make                            # build out/Mephis and verify SHA-256
 make test                       # verify the binary and run macro tests
 make BEEBASM=/path/to/beebasm test
-make ssd                        # build out/Disc013-MrMephistoSTT.ssd
+make ssd                        # build out/MrMephisto.ssd
 ```
 
 The checked-in `ref/beebasm` is a macOS ARM64 executable. On a compatible
