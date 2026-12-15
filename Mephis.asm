@@ -914,7 +914,7 @@ ORG &0A00
 .dhs1
     TXA
     PHA
-    PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CR$ ; &0ECB
+    PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CR$
     PLA
     TAX
     DEX
@@ -952,7 +952,8 @@ ORG &0A00
 
 ; Teletext colour lookup table.
 .teletext_colour_codes
-    EQUB &81, &83, &85, &86                                 ; &0F21  ....
+    EQUB &81, &83, &85, &86
+
 ; Entry: inline text follows the JSR return address; zero terminates it
 ;         and high bytes encode spaces.
 ; Exit: prints text and returns after the terminator.
@@ -992,6 +993,7 @@ ORG &0A00
 .envelope_0f52
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &64, &FE, &FE, &FE ; &0F52  ........d...
     EQUB &7E, &1E                                         ; &0F5E  ~.
+
 ; Entry: no arguments.
 ; Exit: submits the game envelope definition to OSWORD.
 .define_envelope
@@ -1023,7 +1025,8 @@ ORG &0A00
     LDY #&64
     JMP play_tone
 
-; Unclassified bytes, including text resembling tokenised BASIC.
+; A bit of the BASIC source that got included. Decoded at the top of this file to line
+; it up with the relevant zero page declarations.
     EQUB &20, &6D, &61, &73, &6B, &3D, &A4, &5A, &50, &28, &31, &29 ; &0F8D   mask=.ZP(1)
     EQUB &0D, &03, &2A, &10, &20, &64, &69, &72, &20, &3D, &A4, &5A ; &0F99  ..*. dir =.Z
     EQUB &50, &28, &31, &29, &0D, &03, &34, &10, &20, &42, &4E, &55 ; &0FA5  P(1)..4. BNU
@@ -1034,6 +1037,7 @@ ORG &0A00
     EQUB &75, &74, &0D, &03, &52, &10, &20, &54, &4C, &4F, &20, &3D ; &0FE1  ut..R. TLO =
     EQUB &A4, &5A, &50, &28, &31, &29, &0D, &03, &5C, &10, &20, &54 ; &0FED  .ZP(1)..\. T
     EQUB &4D, &44, &20, &3D, &A4, &5A, &50                     ; &0FF9  MD =.ZP
+
 ; Start a game: install the timer IRQ, initialise lives and score.
 .start_game
     JSR install_game_irq
@@ -4915,9 +4919,9 @@ ORG &0A00
     LDA object_script_action, X
     ASL A
     TAY
-    LDA script_action_address_low, Y
+    LDA script_action_address, Y
     STA dispatch_ptr
-    LDA script_action_address_high, Y
+    LDA script_action_address + 1, Y
     STA dispatch_ptr+1
     TXA
     PHA
@@ -4927,11 +4931,13 @@ ORG &0A00
     DEC object_script_counter, X
 .usobj4
     RTS
+
 ; Entry: X is the object slot and dispatch_ptr addresses its action
 ;         routine.
 ; Exit: transfers to that action routine.
 .dispatch_script_action
     JMP (dispatch_ptr)
+
 .script_action_move_right
     LDA object_x, X
     STA work_x
@@ -4951,6 +4957,7 @@ ORG &0A00
     LDY object_y, X
     TAX
     JMP draw_scripted_object_facing_right
+
 .script_action_move_left
     LDA object_x, X
     CLC
@@ -4972,6 +4979,7 @@ ORG &0A00
     LDY object_y, X
     TAX
     JMP draw_scripted_object_facing_left
+
 .script_action_stand
     LDA object_environment_flag
     BEQ sas1
@@ -4993,6 +5001,7 @@ ORG &0A00
     STA scratch_ptr+1
     LDA #&00
     JMP draw_offset_16x16_sprite
+
 .script_action_drop_delayed
     LDA object_script_counter, X
     CMP #&08
@@ -5002,6 +5011,7 @@ ORG &0A00
     BEQ script_action_drop
     INC object_script_counter, X
     RTS
+
 .script_action_drop
     LDA object_x, X
     STA work_x
@@ -5015,6 +5025,7 @@ ORG &0A00
     STA work_y
     LDA #&00
     JMP draw_scripted_object_with_offset
+
 .script_action_synchronise
     LDA object_script_counter, X
     CMP #&01
@@ -5037,6 +5048,7 @@ ORG &0A00
     STA object_script_counter, X
 .sasy3
     RTS
+
 .script_action_disappear
     LDA object_script_counter, X
     ASL A
@@ -5061,15 +5073,17 @@ ORG &0A00
     BNE script_action_synchronise
     JMP reset_object_script
 
-; Two interleaved byte views of the indirect script-action dispatch table.
-.dispatch_table
-.script_action_address_low
-    EQUB <script_action_move_right                     ; &3115
-.script_action_address_high
-    EQUB >script_action_move_right                     ; &3116
-    EQUW script_action_move_left, script_action_stand, 0, 0 ; &3117
-    EQUW script_action_drop_delayed, script_action_drop ; &311F
-    EQUW script_action_disappear, script_action_synchronise ; &3123
+.script_action_address
+    EQUW script_action_move_right                  
+    EQUW script_action_move_left
+    EQUW script_action_stand
+    EQUW 0
+    EQUW 0 
+    EQUW script_action_drop_delayed
+    EQUW script_action_drop
+    EQUW script_action_disappear
+    EQUW script_action_synchronise 
+
 ; Entry: scripted-object state is initialized.
 ; Exit: updates all active scripted objects.
 .update_scripted_objects
