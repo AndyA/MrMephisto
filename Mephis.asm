@@ -372,7 +372,7 @@ ORG &0A00
     RTS
 .sck4
     INY
-    LDA control_key_name_table-1, Y
+    LDA control_key_name_table - 1, Y
     BPL sck4
     DEX
     CPX #&85
@@ -466,7 +466,7 @@ ORG &0A00
     LDA &FFB7
     STA default_vector_ptr
     LDA &FFB8
-    STA default_vector_ptr+1
+    STA default_vector_ptr + 1
     LDY &FFB6
     DEY
     SEI
@@ -498,7 +498,7 @@ ORG &0A00
     LDA #<display_error_and_wait_for_key
     STA BRKV
     LDA #>display_error_and_wait_for_key
-    STA BRKV+1
+    STA BRKV + 1
     LDX #&07
 .igd1
     LDA initial_control_key_settings, X
@@ -755,7 +755,7 @@ ORG &0A00
     LDX #&00
     JSR OSBYTE ; &0F: flush all buffers
     LDY #>high_scores
-    STY high_score_ptr+1
+    STY high_score_ptr + 1
     LDY #<high_scores
     STY high_score_ptr
 .ins1
@@ -796,7 +796,7 @@ ORG &0A00
     PHA
     JSR display_high_scores
     LDA #>high_scores
-    STA high_score_ptr+1
+    STA high_score_ptr + 1
     PLA
     STA high_score_ptr
     LDA #&1F
@@ -963,12 +963,12 @@ ORG &0A00
     PLA
     STA inline_text_ptr
     PLA
-    STA inline_text_ptr+1
+    STA inline_text_ptr + 1
     LDY #&00
 .pi1
     INC inline_text_ptr
     BNE pi2
-    INC inline_text_ptr+1
+    INC inline_text_ptr + 1
 .pi2
     LDA (inline_text_ptr), Y
     BEQ pi5
@@ -985,7 +985,7 @@ ORG &0A00
     JSR OSASCI
     BNE pi1
 .pi5
-    LDA inline_text_ptr+1
+    LDA inline_text_ptr + 1
     PHA
     LDA inline_text_ptr
     PHA
@@ -1015,7 +1015,7 @@ ORG &0A00
     STA sound_parameter_buffer, X
     DEX
     BPL pt1
-    STY sound_parameter_buffer+4
+    STY sound_parameter_buffer + 4
     LDX #<sound_parameter_buffer
     LDY #>sound_parameter_buffer
     LDA #&07
@@ -1144,12 +1144,12 @@ ORG &0A00
     SEI
     LDA IRQ1V
     STA saved_irq1v
-    LDA IRQ1V+1
-    STA saved_irq1v+1
+    LDA IRQ1V + 1
+    STA saved_irq1v + 1
     LDA #<frame_timer_irq
     STA IRQ1V
     LDA #>frame_timer_irq
-    STA IRQ1V+1
+    STA IRQ1V + 1
     LDA #&90
     STA frame_timer_period_low
     LDA #&5F
@@ -1167,8 +1167,8 @@ ORG &0A00
     STA user_via_interrupt_enable
     LDA saved_irq1v
     STA IRQ1V
-    LDA saved_irq1v+1
-    STA IRQ1V+1
+    LDA saved_irq1v + 1
+    STA IRQ1V + 1
     PLP
     RTS
 
@@ -2754,15 +2754,15 @@ ORG &0A00
     LDA #&00
     STA scratch_a
     STA screen_x_low_bit
-    STA screen_ptr+1
+    STA screen_ptr + 1
     LSR work_x
     ROL screen_x_low_bit
     LDA work_x
     ASL A
     ASL A
-    ROL screen_ptr+1
+    ROL screen_ptr + 1
     ASL A
-    ROL screen_ptr+1
+    ROL screen_ptr + 1
     STA screen_ptr
     LDA work_y
     AND #&07
@@ -2773,18 +2773,18 @@ ORG &0A00
     LSR A
     LSR A
     STA scratch_b
-    ADC screen_ptr+1
-    STA screen_ptr+1
+    ADC screen_ptr + 1
+    STA screen_ptr + 1
     LSR scratch_b
     LSR scratch_b
     ROR scratch_a
     LDA screen_ptr
     ADC scratch_a
     STA screen_ptr
-    LDA screen_ptr+1
+    LDA screen_ptr + 1
     ADC scratch_b
     ADC #>screen_base
-    STA screen_ptr+1
+    STA screen_ptr + 1
     RTS
 
 ; Entry: A is the value to scale.
@@ -2822,14 +2822,14 @@ ORG &0A00
     LDY #<(screen_base + screen_row_bytes)
     STY screen_ptr
     LDA #>(screen_base + screen_row_bytes)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     LDY #&00
     TYA
 .cdcp2
     STA (screen_ptr), Y
     DEY
     BNE cdcp2
-    INC screen_ptr+1
+    INC screen_ptr + 1
     BPL cdcp2
     RTS
 
@@ -2842,7 +2842,7 @@ ORG &0A00
 ; Exit: expands its staircase data into the working buffers.
 .unpack_staircase_step_frames
     LDA #>staircase_step_left_buffer
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     LDY #&00
     LDA frame_count
     ASL A
@@ -2896,7 +2896,7 @@ ORG &0A00
     LDA #<staircase_step_right_buffer
     STA scratch_ptr
     LDA #>staircase_step_right_buffer
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     BNE draw_staircase_step_end
 
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
@@ -2905,7 +2905,7 @@ ORG &0A00
     LDA #<staircase_step_left_buffer
     STA scratch_ptr
     LDA #>staircase_step_left_buffer
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
 .draw_staircase_step_end
     LDY #&1F
     LDX #&02
@@ -2921,7 +2921,7 @@ ORG &0A00
     ADC scratch_ptr
     STA scratch_ptr
     BCC dsse2
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .dsse2
     JSR advance_screen_character_row
     LDY #&1F
@@ -2945,7 +2945,7 @@ ORG &0A00
     ADC #&08
     STA screen_ptr
     BCC fshbac2
-    INC screen_ptr+1
+    INC screen_ptr + 1
 .fshbac2
     DEX
     BNE fshbac1
@@ -2959,9 +2959,9 @@ ORG &0A00
     CLC
     ADC #&20
     STA staircase_step_draw_base
-    LDA screen_ptr+1
+    LDA screen_ptr + 1
     ADC #&00
-    STA staircase_step_draw_base+1
+    STA staircase_step_draw_base + 1
     JSR draw_staircase_step_left_end
     LDA staircase_step_width
     STA scratch_a
@@ -2976,9 +2976,9 @@ ORG &0A00
     LDA staircase_step_draw_base
     ADC scratch_a
     STA screen_ptr
-    LDA staircase_step_draw_base+1
+    LDA staircase_step_draw_base + 1
     ADC scratch_b
-    STA screen_ptr+1
+    STA screen_ptr + 1
     JSR draw_staircase_step_right_end
     LDA #&06
     JSR set_animated_staircase_step_screen_row
@@ -3010,9 +3010,9 @@ ORG &0A00
     CLC
     ADC staircase_step_draw_base
     STA screen_ptr
-    LDA staircase_step_draw_base+1
+    LDA staircase_step_draw_base + 1
     ADC #&00
-    STA screen_ptr+1
+    STA screen_ptr + 1
     PLA
     CMP #&08
     BCC sasssr1
@@ -3132,9 +3132,9 @@ ORG &0A00
     LDA screen_ptr
     SBC #<(2 * screen_row_bytes - &08)
     STA screen_ptr
-    LDA screen_ptr+1
+    LDA screen_ptr + 1
     SBC #>(2 * screen_row_bytes - &08)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     RTS
 ; As above, after advancing eight scanlines.
 ; Entry: screen_ptr follows an 8-scanline run.
@@ -3144,9 +3144,9 @@ ORG &0A00
     LDA screen_ptr
     SBC #<(screen_row_bytes - &08)
     STA screen_ptr
-    LDA screen_ptr+1
+    LDA screen_ptr + 1
     SBC #>(screen_row_bytes - &08)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     RTS
 
 ; Levels 1 and 4 share this stairs layout stream. It contains 16 rows of
@@ -3260,7 +3260,7 @@ ORG &0A00
     LDA #<scripted_object_sprite
     STA scratch_ptr
     LDA #>scripted_object_sprite
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     PLA
     JMP draw_offset_16x16_sprite
 
@@ -3295,7 +3295,7 @@ ORG &0A00
     LDA #<level2_effect_bitmap
     STA scratch_ptr
     LDA #>level2_effect_bitmap
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     LDA level2_effect_offset
 ; A specifies how many scanlines to blank at the top of each sprite column.
 .draw_offset_16x16_sprite
@@ -3323,7 +3323,7 @@ ORG &0A00
     LDA (scratch_ptr), Y
     INC scratch_ptr
     BNE dos16s6
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
     BNE dos16s6
 .dos16s5
     TYA
@@ -3342,7 +3342,7 @@ ORG &0A00
     ADC scratch_ptr
     STA scratch_ptr
     BCC dos16s7
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .dos16s7
     JSR next_screen_column_after_16_scanlines
 .dos16s8
@@ -3414,7 +3414,7 @@ ORG &0A00
     ADC #&08
     STA screen_ptr
     BCC cln2sap3
-    INC screen_ptr+1
+    INC screen_ptr + 1
 .cln2sap3
     DEX
     BNE cln2sap2
@@ -3423,13 +3423,13 @@ ORG &0A00
     SBC #&40
     STA screen_ptr
     BCS advance_screen_scanline
-    DEC screen_ptr+1
+    DEC screen_ptr + 1
 ; Entry: screen_ptr addresses a screen byte.
 ; Exit: advances it to the next interleaved scanline at the same column.
 .advance_screen_scanline
     INC screen_ptr
     BNE ass1
-    INC screen_ptr+1
+    INC screen_ptr + 1
 .ass1
     LDA #&07
     BIT screen_ptr
@@ -3438,9 +3438,9 @@ ORG &0A00
     LDA screen_ptr
     ADC #<(screen_row_bytes - &08)
     STA screen_ptr
-    LDA screen_ptr+1
+    LDA screen_ptr + 1
     ADC #>(screen_row_bytes - &08)
-    STA screen_ptr+1
+    STA screen_ptr + 1
 .ass2
     RTS
 .draw_player_sprite_and_collect_background
@@ -3471,7 +3471,7 @@ ORG &0A00
     STA player_background_pixels
     INC scratch_ptr
     BNE dpsacb4
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .dpsacb4
     JSR advance_screen_scanline
     DEX
@@ -3517,7 +3517,7 @@ ORG &0A00
     STA (screen_ptr), Y
     INY
     BNE dssbg4
-    INC screen_ptr+1
+    INC screen_ptr + 1
 .dssbg4
     DEX
     BNE dssbg3
@@ -3532,7 +3532,7 @@ ORG &0A00
     STA (screen_ptr), Y
     INY
     BNE dssbg6
-    INC screen_ptr+1
+    INC screen_ptr + 1
 .dssbg6
     INX
     TXA
@@ -3548,7 +3548,7 @@ ORG &0A00
     LDA (scratch_ptr), Y
     INC scratch_ptr
     BNE rnsb1
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .rnsb1
     RTS
 
@@ -3644,7 +3644,7 @@ ORG &0A00
     ADC #&20
     STA screen_ptr
     BCC r32btosr2
-    INC screen_ptr+1
+    INC screen_ptr + 1
 .r32btosr2
     DEX
     BNE r32btosr1
@@ -3674,7 +3674,7 @@ ORG &0A00
     LDA #<level_background_wide_tile_a
     STA scratch_ptr
     LDA #>level_background_wide_tile_a
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     TXA
     PHA
     TYA
@@ -3684,7 +3684,7 @@ ORG &0A00
     LDA #<level_background_narrow_tile
     STA scratch_ptr
     LDA #>level_background_narrow_tile
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     JSR copy_16_bytes_to_screen
     PLA
     SEC
@@ -3697,14 +3697,14 @@ ORG &0A00
     LDA #<level_background_wide_tile_b
     STA scratch_ptr
     LDA #>level_background_wide_tile_b
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     TYA
     LDX #&13
     JSR repeat_32_byte_tile_on_screen_row
     LDA #<level_background_narrow_tile
     STA scratch_ptr
     LDA #>level_background_narrow_tile
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     JSR copy_16_bytes_to_screen
     LDY #&0F
 .dssb2
@@ -3747,10 +3747,10 @@ ORG &0A00
     LDA current_level
     ASL A
     TAY
-    LDA stairs_layout_pointers-2, Y
+    LDA stairs_layout_pointers - 2, Y
     STA scratch_ptr
-    LDA stairs_layout_pointers-1, Y
-    STA scratch_ptr+1
+    LDA stairs_layout_pointers - 1, Y
+    STA scratch_ptr + 1
     JSR prepare_level_display
     LDA #&C0
     STA staircase_step_initial_y
@@ -3773,7 +3773,7 @@ ORG &0A00
     BNE is1
     LDA scratch_ptr
     PHA
-    LDA scratch_ptr+1
+    LDA scratch_ptr + 1
     PHA
     LDA current_level
     CMP #&04
@@ -3786,7 +3786,7 @@ ORG &0A00
 .is3
     JSR draw_status_panel_bitmaps
     PLA
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     PLA
     STA scratch_ptr
     LDY #&07
@@ -3884,7 +3884,7 @@ ORG &0A00
     LDA #<(screen_base + screen_row_bytes + 144)
     STA screen_ptr
     LDA #>(screen_base + screen_row_bytes + 144)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     LDA score_bcd_2
     JSR draw_bcd_byte
     LDA score_bcd_1
@@ -3919,7 +3919,7 @@ ORG &0A00
     ADC screen_ptr
     STA screen_ptr
     BCC dbd2
-    INC screen_ptr+1
+    INC screen_ptr + 1
 .dbd2
     RTS
 .update_countdown
@@ -3939,7 +3939,7 @@ ORG &0A00
     LDA #<(screen_base + screen_row_bytes + 448)
     STA screen_ptr
     LDA #>(screen_base + screen_row_bytes + 448)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     LDA countdown_bcd_2
     JSR draw_bcd_byte
     LDA countdown_bcd_1
@@ -4089,20 +4089,20 @@ ORG &0A00
 .draw_player_sprite
     JSR shift_a_left_four
     LDX #&00
-    STX scratch_ptr+1
+    STX scratch_ptr + 1
     ASL A
-    ROL scratch_ptr+1
+    ROL scratch_ptr + 1
     ASL A
-    ROL scratch_ptr+1
+    ROL scratch_ptr + 1
     STA scratch_ptr
     CLC
     ADC #<player_sprite_table
     STA scratch_ptr
     STA player_sprite_data
-    LDA scratch_ptr+1
+    LDA scratch_ptr + 1
     ADC #>player_sprite_table
-    STA scratch_ptr+1
-    STA player_sprite_data+1
+    STA scratch_ptr + 1
+    STA player_sprite_data + 1
     LDA player_x
     STA work_x
     LDA player_y
@@ -4121,10 +4121,10 @@ ORG &0A00
     LDA current_level
     ASL A
     TAY
-    LDA stairs_layout_pointers-2, Y
+    LDA stairs_layout_pointers - 2, Y
     STA scratch_ptr
-    LDA stairs_layout_pointers-1, Y
-    STA scratch_ptr+1
+    LDA stairs_layout_pointers - 1, Y
+    STA scratch_ptr + 1
     SEC
     LDA #&B8
     SBC scratch_b
@@ -4149,14 +4149,14 @@ ORG &0A00
     LDA staircase_step_lookup_buffer, X
     TAY
     BEQ fssap4
-    LDA staircase_step_lookup_buffer+1, X
+    LDA staircase_step_lookup_buffer + 1, X
     CMP scratch_a
     BCS fssap4
     LDA #&04
     CLC
-    ADC staircase_step_lookup_buffer+2, X
+    ADC staircase_step_lookup_buffer + 2, X
     ASL A
-    ADC staircase_step_lookup_buffer+1, X
+    ADC staircase_step_lookup_buffer + 1, X
     CMP scratch_a
     BCC fssap4
     CPY #&01
@@ -4256,7 +4256,7 @@ ORG &0A00
     BEQ up1
     LDA player_animation_sequences, Y
     BPL up12
-    LDA player_animation_sequences-1, Y
+    LDA player_animation_sequences - 1, Y
     STA player_animation_offset
     CMP #&FF
     BNE up11
@@ -4265,11 +4265,11 @@ ORG &0A00
     TAY
     JMP up10
 .up12
-    LDA player_animation_sequences-3, Y
+    LDA player_animation_sequences - 3, Y
     CLC
     ADC player_x
     STA player_x
-    LDA player_animation_sequences-2, Y
+    LDA player_animation_sequences - 2, Y
     LDX player_environment_type
     CPX #&02
     BNE up13
@@ -4278,7 +4278,7 @@ ORG &0A00
     CLC
     ADC player_y
     STA player_y
-    LDA player_animation_sequences-1, Y
+    LDA player_animation_sequences - 1, Y
     JSR play_player_movement_sound
     JSR adjust_player_y_for_environment
     JSR check_sprite_collision
@@ -4287,7 +4287,7 @@ ORG &0A00
     ADC #&04
     STA player_animation_offset
     TAY
-    LDA player_animation_sequences-4, Y
+    LDA player_animation_sequences - 4, Y
     JMP draw_player_sprite
 ; Entry: player position and animation state are current.
 ; Exit: stops/resets animation when required; A is &FF on the reset
@@ -4380,8 +4380,8 @@ ORG &0A00
     JSR calculate_screen_address
     LDA player_sprite_data
     STA scratch_ptr
-    LDA player_sprite_data+1
-    STA scratch_ptr+1
+    LDA player_sprite_data + 1
+    STA scratch_ptr + 1
     JSR csc1
 ; Entry: collision screen/source pointers and player_collision_mask are
 ;         initialized.
@@ -4409,7 +4409,7 @@ ORG &0A00
 .csc4
     INC scratch_ptr
     BNE csc5
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .csc5
     JSR advance_screen_scanline
     DEX
@@ -4494,7 +4494,7 @@ ORG &0A00
     ADC scratch_ptr
     STA scratch_ptr
     BCC cgrts2
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .cgrts2
     RTS
 
@@ -4505,9 +4505,9 @@ ORG &0A00
     CLC
     ADC #<screen_row_bytes
     STA screen_ptr
-    LDA screen_ptr+1
+    LDA screen_ptr + 1
     ADC #>screen_row_bytes
-    STA screen_ptr+1
+    STA screen_ptr + 1
     RTS
 
 ; Entry: no arguments.
@@ -4516,7 +4516,7 @@ ORG &0A00
     LDA #<level4_background_bitmap_c
     STA scratch_ptr
     LDA #>level4_background_bitmap_c
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     LDY #&5F
     BNE draw_level4_bitmap_rows
 
@@ -4526,7 +4526,7 @@ ORG &0A00
     LDA #<level4_background_bitmap_a
     STA scratch_ptr
     LDA #>level4_background_bitmap_a
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     LDY #&3F
     BNE draw_level4_bitmap_rows
 
@@ -4536,7 +4536,7 @@ ORG &0A00
     LDA #<level4_background_bitmap_b
     STA scratch_ptr
     LDA #>level4_background_bitmap_b
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     LDY #&3F
 .draw_level4_bitmap_rows
     TYA
@@ -4562,7 +4562,7 @@ ORG &0A00
     LDA #<level4_background_tile
     STA scratch_ptr
     LDA #>level4_background_tile
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     LDY #&3F
     JSR copy_graphics_row_to_screen
     JSR advance_screen_character_row
@@ -4771,7 +4771,7 @@ ORG &0A00
     STA scratch_ptr
     LDA #>level_graphic_tile_table
     ADC scratch_b
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     JSR dsgt1
 ; Entry: screen_ptr and scratch_ptr identify the tile
 ;         destination/source.
@@ -4798,7 +4798,7 @@ ORG &0A00
     ADC #&08
     STA scratch_ptr
     BCC dsgt4
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .dsgt4
     RTS
 
@@ -4809,9 +4809,9 @@ ORG &0A00
     CLC
     ADC #<(screen_row_bytes - &40)
     STA screen_ptr
-    LDA screen_ptr+1
+    LDA screen_ptr + 1
     ADC #>(screen_row_bytes - &40)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     RTS
 
 ; Entry: X/Y are the object position.
@@ -4874,7 +4874,7 @@ ORG &0A00
     STA object_script_bit_buffer, X
     INC object_script_pointer, X
     BNE rsb1
-    INC object_script_pointer+1, X
+    INC object_script_pointer + 1, X
 .rsb1
     LDA #&00
     ASL object_script_bit_buffer, X
@@ -4939,7 +4939,7 @@ ORG &0A00
     LDA script_action_address, Y
     STA dispatch_ptr
     LDA script_action_address + 1, Y
-    STA dispatch_ptr+1
+    STA dispatch_ptr + 1
     TXA
     PHA
     JSR dispatch_script_action
@@ -5015,7 +5015,7 @@ ORG &0A00
     LDA #<scripted_object_sprite
     STA scratch_ptr
     LDA #>scripted_object_sprite
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     LDA #&00
     JMP draw_offset_16x16_sprite
 
@@ -5130,7 +5130,7 @@ ORG &0A00
     DEX
     BPL scie1
     LDY scratch_a
-    STY speech_parameter_buffer+2
+    STY speech_parameter_buffer + 2
     LDX #<speech_parameter_buffer
     LDY #>speech_parameter_buffer
     JMP play_sound_if_enabled
@@ -5170,7 +5170,7 @@ ORG &0A00
     STA scratch_ptr
     LDA #>object_script_data
     ADC #&00
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     LDY #&00
 .ios1
     LDA (scratch_ptr), Y
@@ -5183,7 +5183,7 @@ ORG &0A00
     ORA scratch_a
     BNE ios2
     STA object_script_address_table, Y
-    STA object_script_address_table-1, Y
+    STA object_script_address_table - 1, Y
     BEQ ios3
 .ios2
     LDA (scratch_ptr), Y
@@ -5216,8 +5216,8 @@ ORG &0A00
     TAX
     LDA object_script_address_table, X
     STA object_script_pointer, X
-    LDA object_script_address_table+1, X
-    STA object_script_pointer+1, X
+    LDA object_script_address_table + 1, X
+    STA object_script_pointer + 1, X
     ORA object_script_pointer, X
     STA scratch_a
     LDA #&00
@@ -5403,19 +5403,19 @@ ORG &0A00
 ; Exit: sets the source and screen pointers for drawing.
 .prepare_level4_effect_sprite
     LDY #&00
-    STY scratch_ptr+1
+    STY scratch_ptr + 1
     ASL A
-    ROL scratch_ptr+1
+    ROL scratch_ptr + 1
     ASL A
-    ROL scratch_ptr+1
+    ROL scratch_ptr + 1
     STA scratch_ptr
     CLC
     LDA scratch_ptr
     ADC #<level4_effect_0_bitmap
     STA scratch_ptr
-    LDA scratch_ptr+1
+    LDA scratch_ptr + 1
     ADC #>level4_effect_0_bitmap
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     JMP calculate_screen_address
 ; Entry: A selects the effect/clear mode and X is its horizontal
 ;         position.
@@ -5453,7 +5453,7 @@ ORG &0A00
     ORA (scratch_ptr), Y
     INC scratch_ptr
     BNE docs4e5
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .docs4e5
     STA (screen_ptr), Y
     PHP
@@ -5530,7 +5530,7 @@ ORG &0A00
     STA previous_player_y
     JSR check_sprite_collision
     LDY #>screen_base
-    STY scratch_ptr+1
+    STY scratch_ptr + 1
     LDY #<screen_base
     STY scratch_ptr
 .apd1
@@ -5553,7 +5553,7 @@ ORG &0A00
     STA (scratch_ptr), Y
     INY
     BNE apd1
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
     BPL apd1
     LDX #&0F
 .apd4
@@ -5604,7 +5604,7 @@ ORG &0A00
     STA (screen_ptr), Y
     INC scratch_ptr
     BNE d16x48s5
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .d16x48s5
     JSR advance_screen_scanline
     DEX
@@ -5613,9 +5613,9 @@ ORG &0A00
     LDA screen_ptr
     SBC #<(6 * screen_row_bytes - &08)
     STA screen_ptr
-    LDA screen_ptr+1
+    LDA screen_ptr + 1
     SBC #>(6 * screen_row_bytes - &08)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     RTS
 ; Entry: level-4 object state is initialized.
 ; Exit: advances and draws the object, resetting it when required.
@@ -5630,7 +5630,7 @@ ORG &0A00
     LDA #<level4_object_sprite_a
     STA scratch_ptr
     LDA #>level4_object_sprite_a
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     JMP draw_level4_object
 .us4o1
     LDA level4_object_y
@@ -5640,7 +5640,7 @@ ORG &0A00
     LDA #<level4_object_sprite_b
     STA scratch_ptr
     LDA #>level4_object_sprite_b
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     JMP draw_level4_object
 ; Entry: level-4 object state and frame_count are current.
 ; Exit: resets its position when the reset frame is due.
@@ -5688,7 +5688,7 @@ ORG &0A00
     STA (screen_ptr), Y
     INC scratch_ptr
     BNE d24x16s5
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .d24x16s5
     JSR advance_screen_scanline
     DEX
@@ -5711,14 +5711,14 @@ ORG &0A00
     LDA #<level3_object_sprite_bitmap
     STA scratch_ptr
     LDA #>level3_object_sprite_bitmap
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
     JSR draw_24x16_sprite
     PLA
     CLC
     ADC scratch_ptr
     STA scratch_ptr
     BCC ds3o1
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .ds3o1
     LDA level3_object_x
     STA work_x
@@ -5747,7 +5747,7 @@ ORG &0A00
     STA (screen_ptr), Y
     INC scratch_ptr
     BNE ds3o6
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
 .ds3o6
     JSR advance_screen_scanline
     DEX
@@ -5983,19 +5983,19 @@ ORG &0A00
     LDA #&0C
     STA scratch_ptr
     LDA #&02
-    STA scratch_ptr+1
+    STA scratch_ptr + 1
 .drpc1
     LDA #&48
     SEC
-    SBC scratch_ptr+1
+    SBC scratch_ptr + 1
     TAY
 .drpc2
     JSR plot_indicator_pixel
     INY
     CPY #&48
     BCC drpc2
-    INC scratch_ptr+1
-    INC scratch_ptr+1
+    INC scratch_ptr + 1
+    INC scratch_ptr + 1
     TXA
     CLC
     ADC plot_row_x_step
@@ -6009,7 +6009,7 @@ ORG &0A00
     LDA #<(screen_base + 6 * screen_row_bytes + 256)
     STA screen_ptr
     LDA #>(screen_base + 6 * screen_row_bytes + 256)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     LDX #&03
 .ds4ii1
     LDY #&7F
@@ -6034,7 +6034,7 @@ ORG &0A00
     LDA #<(screen_base + 4 * screen_row_bytes)
     STA screen_ptr
     LDA #>(screen_base + 4 * screen_row_bytes)
-    STA screen_ptr+1
+    STA screen_ptr + 1
     LDX lives_remaining
     CPX #&05
     BCC dlr1
@@ -6057,7 +6057,7 @@ ORG &0A00
     ADC #&10
     STA screen_ptr
     BCC dlr4
-    INC screen_ptr+1
+    INC screen_ptr + 1
 .dlr4
     DEX
     BNE dlr1
@@ -6310,18 +6310,18 @@ ASSERT <game_entry = <load_address
     STA loader_dest_ptr
     STA loader_src_ptr
     LDA #>game_entry
-    STA loader_dest_ptr+1
+    STA loader_dest_ptr + 1
     LDA #>load_address
-    STA loader_src_ptr+1
+    STA loader_src_ptr + 1
     LDY #&00
 .le1
     LDA (loader_src_ptr), Y
     STA (loader_dest_ptr), Y
     INY
     BNE le1
-    INC loader_dest_ptr+1
-    INC loader_src_ptr+1
-    LDA loader_src_ptr+1
+    INC loader_dest_ptr + 1
+    INC loader_src_ptr + 1
+    LDA loader_src_ptr + 1
     CMP #&4D
     BNE le1
     LDA #&E1
