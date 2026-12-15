@@ -19,8 +19,8 @@ make BEEBASM=/path/to/beebasm test
 
 The checked-in `ref/beebasm` is a macOS ARM64 executable. On a compatible
 machine it can be used with `make BEEBASM="$PWD/ref/beebasm" test`. `out/` is
-generated and ignored by Git. The tests exercise inline text encoding and
-graphics transposition, including invalid input.
+generated and ignored by Git. The tests exercise inline text encoding,
+high-bit-terminated strings and graphics transposition, including invalid input.
 
 The reference file's SHA-256 is
 `434c3fa6ea0ef0bf025d0543f98505eade5482317b484da9edcf49ea322edbbf`.
@@ -72,6 +72,8 @@ references when renaming a routine.
   terminator. Space runs are normally compressed; `inline_text_literal_spaces`
   preserves literal spaces when required for a byte-identical result. NUL and
   bytes `&A0-&FF` are not valid literal inputs.
+- `HIGH_BIT_STRING` emits a non-empty 7-bit string with bit 7 set on its last
+  byte. The control-key name table uses one such string per key code.
 
 ## Graphics
 

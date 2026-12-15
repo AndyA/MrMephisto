@@ -229,6 +229,24 @@ MACRO PR text
     EQUB 0
 ENDMACRO
 
+; Terminate a non-empty 7-bit string by setting the last byte's high bit.
+MACRO HBS text
+    IF LEN(text) = 0
+        ERROR "HBS requires a non-empty string"
+    ENDIF
+    FOR pos, 1, LEN(text)
+        char = ASC(MID$(text, pos, 1))
+        IF char >= &80
+            ERROR "HBS requires 7-bit characters"
+        ENDIF
+        IF pos = LEN(text)
+            EQUB char OR &80
+        ELSE
+            EQUB char
+        ENDIF
+    NEXT
+ENDMACRO
+
 ; Graphics EQUBs are written as scanlines in a temporary workspace.
 ; Emit them in the column-major blocks required by their drawing routines.
 ; Row comments show each pixel's bits in hex; "." means zero. Displayed
@@ -553,6 +571,7 @@ ORG &0A00
     CLC                          ; &0CA2
     LDA #&02                     ; &0CA3
     RTS                          ; &0CA5
+
 ; Entry: A is the OSFILE operation.
 ; Exit: passes the high-score file block to OSFILE; status follows
 ;         OSFILE.
@@ -573,29 +592,115 @@ ORG &0A00
 ; Filename "SCORE<CR>"
 .score_filename
     EQUB "SCORE", &0D                         ; &0CC3  SCORE.
+
 ; OSFILE control block used to transfer the score file.
 .score_file_control_block
-    EQUB <score_filename, >score_filename, &00, &04, &00, &00, &00, &00, &00, &00, &00, &04 ; &0CC9  ............
-    EQUB &00, &00, &00, &05, &00                             ; &0CD5  .....
-    EQUB &00                                             ; &0CDA  .
+    EQUW score_filename
+    EQUD &0400, &0000, &0400, &0500
+
 ; The key-name scan increments Y before indexing this table.
 .control_key_name_table
-    EQUB &53, &68, &69, &66, &F4, &43, &74, &72, &EC, &A0, &A0, &A0 ; &0CDB  Shif.Ctr....
-    EQUB &A0, &A0, &A0, &A0, &A0, &A0, &A0, &A0, &A0, &A0, &A0, &D1 ; &0CE7  ............
-    EQUB &B3, &B4, &B5, &66, &B4, &B8, &66, &B7, &AD, &DE, &4C, &65 ; &0CF3  ...f..f...Le
-    EQUB &66, &F4, &A0, &A0, &A0, &A0, &A0, &A0, &66, &B0, &D7, &C5 ; &0CFF  f.......f...
-    EQUB &D4, &B7, &C9, &B9, &B0, &DF, &44, &6F, &77, &EE, &A0, &A0 ; &0D0B  ......Dow...
-    EQUB &A0, &A0, &A0, &A0, &B1, &B2, &C4, &D2, &B6, &D5, &CF, &D0 ; &0D17  ............
-    EQUB &DB, &55, &F0, &A0, &A0, &A0, &A0, &A0, &A0, &43, &61, &70 ; &0D23  .U.......Cap
-    EQUB &73, &20, &4C, &6F, &63, &EB, &C1, &D8, &C6, &D9, &CA, &CB ; &0D2F  s Loc.......
-    EQUB &C0, &BA, &52, &65, &74, &75, &72, &EE, &A0, &A0, &A0, &A0 ; &0D3B  ..Retur.....
-    EQUB &A0, &A0, &53, &68, &69, &66, &74, &20, &4C, &6F, &63, &EB ; &0D47  ..Shift Loc.
-    EQUB &D3, &C3, &C7, &C8, &CE, &CC, &BB, &DD, &44, &65, &6C, &65 ; &0D53  ........Dele
-    EQUB &74, &E5, &A0, &A0, &A0, &A0, &A0, &A0, &54, &61, &E2, &DA ; &0D5F  t.......Ta..
-    EQUB &53, &70, &61, &63, &E5, &D6, &C2, &CD, &AC, &AE, &AF, &43 ; &0D6B  Spac.......C
-    EQUB &6F, &70, &F9, &A0, &A0, &A0, &A0, &A0, &A0, &45, &73, &63 ; &0D77  op.......Esc
-    EQUB &61, &70, &E5, &66, &B1, &66, &B2, &66, &B3, &66, &B5, &66 ; &0D83  ap.f.f.f.f.f
-    EQUB &B6, &66, &B8, &66, &B9, &DC, &52, &69, &67, &68, &F4     ; &0D8F  .f.f..Righ.
+    ; Key codes &FF-&F0.
+    HBS "Shift"
+    HBS "Ctrl"
+    FOR unused_key, 1, 14
+        HBS " "
+    NEXT
+    ; Key codes &EF-&E0.
+    HBS "Q"
+    HBS "3"
+    HBS "4"
+    HBS "5"
+    HBS "f4"
+    HBS "8"
+    HBS "f7"
+    HBS "-"
+    HBS "^"
+    HBS "Left"
+    FOR unused_key, 1, 6
+        HBS " "
+    NEXT
+    ; Key codes &DF-&D0.
+    HBS "f0"
+    HBS "W"
+    HBS "E"
+    HBS "T"
+    HBS "7"
+    HBS "I"
+    HBS "9"
+    HBS "0"
+    HBS "_"
+    HBS "Down"
+    FOR unused_key, 1, 6
+        HBS " "
+    NEXT
+    ; Key codes &CF-&C0.
+    HBS "1"
+    HBS "2"
+    HBS "D"
+    HBS "R"
+    HBS "6"
+    HBS "U"
+    HBS "O"
+    HBS "P"
+    HBS "["
+    HBS "Up"
+    FOR unused_key, 1, 6
+        HBS " "
+    NEXT
+    ; Key codes &BF-&B0.
+    HBS "Caps Lock"
+    HBS "A"
+    HBS "X"
+    HBS "F"
+    HBS "Y"
+    HBS "J"
+    HBS "K"
+    HBS "@"
+    HBS ":"
+    HBS "Return"
+    FOR unused_key, 1, 6
+        HBS " "
+    NEXT
+    ; Key codes &AF-&A0.
+    HBS "Shift Lock"
+    HBS "S"
+    HBS "C"
+    HBS "G"
+    HBS "H"
+    HBS "N"
+    HBS "L"
+    HBS ";"
+    HBS "]"
+    HBS "Delete"
+    FOR unused_key, 1, 6
+        HBS " "
+    NEXT
+    ; Key codes &9F-&90.
+    HBS "Tab"
+    HBS "Z"
+    HBS "Space"
+    HBS "V"
+    HBS "B"
+    HBS "M"
+    HBS ","
+    HBS "."
+    HBS "/"
+    HBS "Copy"
+    FOR unused_key, 1, 6
+        HBS " "
+    NEXT
+    ; Key codes &8F-&86.
+    HBS "Escape"
+    HBS "f1"
+    HBS "f2"
+    HBS "f3"
+    HBS "f5"
+    HBS "f6"
+    HBS "f8"
+    HBS "f9"
+    HBS CHR$(&5C)
+    HBS "Right"
 ; Entry: no arguments.
 ; Exit: copies the default high-score records into the live table.
 .initialise_high_scores
@@ -5826,9 +5931,9 @@ ORG &0A00
 ; Entry: lives_remaining and current_stage are set.
 ; Exit: draws the available life icons.
 .draw_lives_remaining
-    LDA #<&4A00                  ; &3B5C
+    LDA #<(screen_base + 4 * screen_row_bytes)                  ; &3B5C
     STA screen_ptr               ; &3B5E
-    LDA #>&4A00                  ; &3B60
+    LDA #>(screen_base + 4 * screen_row_bytes)                  ; &3B60
     STA screen_ptr+1             ; &3B62
     LDX lives_remaining          ; &3B64
     CPX #&05                     ; &3B66
