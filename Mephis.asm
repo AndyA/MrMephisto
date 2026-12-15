@@ -8,9 +8,8 @@
 ; COPYBLOCK places it after the game image for a byte-identical SAVE.
 ; SAVE records load &1A00 and execution &4D00 when writing a DFS image.
 ;
-; Labels Lxxxx give runtime addresses; understood routines have descriptive
-; names. Branches/calls were traced from
-; the entry points, reset/interrupt vectors and &3115 dispatch table.
+; Labels identify understood routines and data descriptively. Branches/calls
+; were traced from the entry points, reset/interrupt vectors and &3115 table.
 ; JSR &0F25 consumes the following zero-terminated inline byte string.
 ; Untraced bytes are emitted as data, not asserted to be non-executable;
 ; some tables, graphics and their exact boundaries remain unidentified.
@@ -42,6 +41,8 @@ OSBYTE = &FFF4
 USERV = &0200
 BRKV = &0202
 IRQ1V = &0204
+
+; I/O addresses (Sheila)
 
 crtc_register_select = &FE00
 crtc_register_data = &FE01
@@ -834,6 +835,7 @@ ORG &0A00
     JMP ins1                     ; &0E84
 .ins12
     RTS                          ; &0E87
+
 ; Entry: A is a packed BCD byte.
 ; Exit: prints its two digits, suppressing leading zeroes as configured.
 .print_bcd_byte
@@ -859,6 +861,7 @@ ORG &0A00
     ORA #&30                     ; &0E9F
 .pbb3
     JMP OSWRCH                   ; &0EA1
+
 ; Entry: X is a high-score record offset.
 ; Exit: prints its four score bytes and leaves X at the name field.
 .print_high_score_value
@@ -880,6 +883,7 @@ ORG &0A00
     INX                          ; &0EBB
     INX                          ; &0EBC
     RTS                          ; &0EBD
+
 ; Entry: no arguments.
 ; Exit: prints the high-score table and its names.
 .display_high_scores
@@ -978,6 +982,7 @@ ORG &0A00
 ; OSWORD sound parameter block.
 .sound_parameter_template
     EQUB &01, &00, &01, &00, &00, &00, &06, &00                 ; &0F69  ........
+
 .play_tone
     LDX #&07                     ; &0F71
 .pt1
@@ -990,6 +995,7 @@ ORG &0A00
     LDY #>sound_parameter_buffer ; &0F81
     LDA #&07                     ; &0F83
     JMP OSWORD                   ; &0F85  &07: queue a sound
+
 ; Entry: no arguments.
 ; Exit: submits the default tone block to OSWORD.
 .play_default_tone
@@ -1021,7 +1027,7 @@ ORG &0A00
     DEY                          ; &1013
     STY sound_enabled            ; &1014
     STY player_animation_offset  ; &1016
-    JSR L3377                    ; &1018
+    JSR queue_stage_start_sound_effects ; &1018
 ; Start again at stage 1 after completing a set of stages.
 .sg1
     LDA #&01                     ; &101B
@@ -1338,12 +1344,12 @@ ORG &0A00
     EQUB &03, &03, &00, &00, &00, &00, &03, &03                     ; |1111........1111|
     END_SPRITE sprite_address, 8, 48
 }
-.L1495
+.player_death_palette
     EQUB &07, &16, &22, &33, &41, &51, &61, &71, &80, &90, &A0, &B0 ; &1495  .."3AQaq....
     EQUB &C5, &D5, &E5, &F5                                 ; &14A1  ....
 ; Packed staircase-step animation: 16 frames per table, 16 bytes per frame.
 ; unpack_four_staircase_step_scanlines expands each byte into four consecutive scanlines.
-.L14A5
+.staircase_step_animation_frames_a
 ; Frame 0: 8x16 pixels, &14A5.
 ; |....8...|
 ; |....8...|
@@ -1632,7 +1638,7 @@ ORG &0A00
 ; |.8888888|
 ; |.8......|
     EQUB &00, &00, &00, &00, &55, &55, &00, &0F, &00, &05, &05, &FC, &FF, &FC, &FF, &FC
-.L15A5
+.staircase_step_animation_frames_b
 ; Frame 0: 8x16 pixels, &15A5.
 ; |...8....|
 ; |...8....|
@@ -1921,7 +1927,7 @@ ORG &0A00
 ; |8888888.|
 ; |......8.|
     EQUB &00, &0F, &AA, &AA, &00, &00, &00, &00, &FF, &FC, &FF, &FC, &0A, &FC, &00, &0A
-.L16A5
+.stage2_effect_bitmap
 ; Stage 2 effect: 16x16 pixels, &16A5.
 {
     sprite_address = P%
@@ -1944,10 +1950,10 @@ ORG &0A00
     EQUB &00, &00, &0C, &0C, &0C, &08, &00, &00                     ; |....2222222.....|
     END_SPRITE sprite_address, 8, 16
 }
-.L1725
+.game_palette_values
     EQUB &07, &16, &22, &33, &41, &56, &62, &73, &80, &96, &A2, &B3 ; &1725  .."3AVbs....
     EQUB &C5, &D6, &E2, &F3                                 ; &1731  ....
-.L1735
+.staircase_step_background_tile
 ; Stage background tile: 4x8 pixels, &1735.
 {
     sprite_address = P%
@@ -1962,7 +1968,7 @@ ORG &0A00
     EQUB &30, &30                                             ; |4444|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.L1745
+.staircase_step_end_tile
 ; Stage background tile 0: 4x8 pixels, &1745.
 {
     sprite_address = P%
@@ -2005,7 +2011,7 @@ ORG &0A00
     EQUB &20, &00                                             ; |4...|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.L1775
+.stage_background_wide_tile_a
 ; Stage background tile: 8x8 pixels, &1775.
 {
     sprite_address = P%
@@ -2020,7 +2026,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00                                     ; |........|
     END_SCREEN_BITMAP sprite_address, 4, 8
 }
-.L1795
+.stage_background_wide_tile_b
 ; Stage background tile: 8x8 pixels, &1795.
 {
     sprite_address = P%
@@ -2035,7 +2041,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00                                     ; |........|
     END_SCREEN_BITMAP sprite_address, 4, 8
 }
-.L17B5
+.stage_background_narrow_tile
 ; Stage background tile: 4x8 pixels, &17B5.
 {
     sprite_address = P%
@@ -2050,7 +2056,7 @@ ORG &0A00
     EQUB &50, &A0                                             ; |.CC.|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.L17C5
+.stage_background_narrow_tile_a
 ; Stage background tile: 4x8 pixels, &17C5.
 {
     sprite_address = P%
@@ -2065,7 +2071,7 @@ ORG &0A00
     EQUB &00, &00                                             ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.L17D5
+.stage_background_narrow_tile_b
 ; Stage background tile: 4x8 pixels, &17D5.
 {
     sprite_address = P%
@@ -2080,7 +2086,7 @@ ORG &0A00
     EQUB &00, &00                                             ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.L17E5
+.status_panel_bitmap_a
 ; Status panel bitmap: 32x8 pixels, &17E5.
 {
     sprite_address = P%
@@ -2095,7 +2101,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00; |................................|
     END_SCREEN_BITMAP sprite_address, 16, 8
 }
-.L1865
+.status_panel_bitmap_b
 ; Status panel bitmap: 32x8 pixels, &1865.
 {
     sprite_address = P%
@@ -2110,7 +2116,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00; |................................|
     END_SCREEN_BITMAP sprite_address, 16, 8
 }
-.L18E5
+.score_digit_bitmap_table
 ; Score digit 0: 4x8 pixels, &18E5.
 {
     sprite_address = P%
@@ -2251,7 +2257,7 @@ ORG &0A00
     EQUB &00, &00                                             ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.L1985
+.stage_background_feature_bitmap
 ; Stage background bitmap: 16x8 pixels, &1985.
 {
     sprite_address = P%
@@ -2597,7 +2603,7 @@ ORG &0A00
     EQUB &03, &00, &01, &00                                     ; |11...1..|
     END_SPRITE sprite_address, 4, 16
 }
-.L1D85
+.stage4_background_bitmap_a
 ; Stage 4 background bitmap: 16x24 pixels, &1D85.
 {
     sprite_address = P%
@@ -2628,7 +2634,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
     END_SCREEN_BITMAP sprite_address, 8, 24
 }
-.L1E45
+.stage4_background_bitmap_b
 ; Stage 4 background bitmap: 16x24 pixels, &1E45.
 {
     sprite_address = P%
@@ -2659,7 +2665,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
     END_SCREEN_BITMAP sprite_address, 8, 24
 }
-.L1F05
+.stage4_background_bitmap_c
 ; Stage 4 background bitmap: 24x24 pixels, &1F05.
 {
     sprite_address = P%
@@ -2772,7 +2778,7 @@ ORG &0A00
 .configure_display_and_clear_playfield
     LDX #&0D                     ; &20E4
 .cdcp1
-    LDA L210E, X                  ; &20E6
+    LDA crtc_register_values, X   ; &20E6
     STX crtc_register_select     ; &20E9
     STA crtc_register_data       ; &20EC
     DEX                          ; &20EF
@@ -2795,7 +2801,7 @@ ORG &0A00
     RTS                          ; &210D
 
 ; Fourteen CRTC register values.
-.L210E
+.crtc_register_values
     EQUB &7F, &50, &62, &28, &26, &00, &18, &1F, &00, &07, &67, &08 ; &210E  .Pb(&.....g.
     EQUB &08, &50                                         ; &211A  .P
 ; Entry: frame_count selects the compressed frame.
@@ -2815,13 +2821,13 @@ ORG &0A00
     STA scratch_ptr              ; &212B
     TYA                          ; &212D
     PHA                          ; &212E
-    LDA L14A5, X                  ; &212F
+    LDA staircase_step_animation_frames_a, X ; &212F
     JSR unpack_four_staircase_step_scanlines ; &2132
     PLA                          ; &2135
     TAY                          ; &2136
     LDA #<&0540                  ; &2137
     STA scratch_ptr              ; &2139
-    LDA L15A5, X                  ; &213B
+    LDA staircase_step_animation_frames_b, X ; &213B
     JSR unpack_four_staircase_step_scanlines ; &213E
     INX                          ; &2141
     CPY #&40                     ; &2142
@@ -3239,9 +3245,9 @@ ORG &0A00
 ;         position/frame.
 ; Exit: draws the effect sprite.
 .draw_stage2_effect
-    LDA #<L16A5                  ; &2596
+    LDA #<stage2_effect_bitmap   ; &2596
     STA scratch_ptr              ; &2598
-    LDA #>L16A5                  ; &259A
+    LDA #>stage2_effect_bitmap   ; &259A
     STA scratch_ptr+1            ; &259C
     LDA stage2_effect_offset     ; &259E
 ; A specifies how many scanlines to blank at the top of each sprite column.
@@ -3433,7 +3439,7 @@ ORG &0A00
 .set_game_palette
     LDX #&0F                     ; &2692
 .sgp1
-    LDA L1725, X                  ; &2694
+    LDA game_palette_values, X   ; &2694
     STA video_ula_palette        ; &2697
     DEX                          ; &269A
     BPL sgp1                     ; &269B
@@ -3452,7 +3458,7 @@ ORG &0A00
     BNE dssbg1                   ; &26AA
     LDY #&20                     ; &26AC
 .dssbg1
-    LDA L1735, Y                  ; &26AE
+    LDA staircase_step_background_tile, Y ; &26AE
     STA (screen_ptr), Y           ; &26B1
     INY                          ; &26B3
     DEX                          ; &26B4
@@ -3475,7 +3481,7 @@ ORG &0A00
     BNE dssbg5                   ; &26CC
     LDX #&20                     ; &26CE
 .dssbg5
-    LDA L1745, X                  ; &26D0
+    LDA staircase_step_end_tile, X ; &26D0
     STA (screen_ptr), Y           ; &26D3
     INY                          ; &26D5
     BNE dssbg6                   ; &26D6
@@ -3611,9 +3617,9 @@ ORG &0A00
     LDX #&05                     ; &2782
     LDY #&40                     ; &2784
 .dssb1
-    LDA #<L1775                  ; &2786
+    LDA #<stage_background_wide_tile_a ; &2786
     STA scratch_ptr              ; &2788
-    LDA #>L1775                  ; &278A
+    LDA #>stage_background_wide_tile_a ; &278A
     STA scratch_ptr+1            ; &278C
     TXA                          ; &278E
     PHA                          ; &278F
@@ -3621,9 +3627,9 @@ ORG &0A00
     PHA                          ; &2791
     LDX #&13                     ; &2792
     JSR repeat_32_byte_tile_on_screen_row ; &2794
-    LDA #<L17B5                  ; &2797
+    LDA #<stage_background_narrow_tile ; &2797
     STA scratch_ptr              ; &2799
-    LDA #>L17B5                  ; &279B
+    LDA #>stage_background_narrow_tile ; &279B
     STA scratch_ptr+1            ; &279D
     JSR copy_16_bytes_to_screen  ; &279F
     PLA                          ; &27A2
@@ -3634,23 +3640,23 @@ ORG &0A00
     TAX                          ; &27A8
     DEX                          ; &27A9
     BNE dssb1                    ; &27AA
-    LDA #<L1795                  ; &27AC
+    LDA #<stage_background_wide_tile_b ; &27AC
     STA scratch_ptr              ; &27AE
-    LDA #>L1795                  ; &27B0
+    LDA #>stage_background_wide_tile_b ; &27B0
     STA scratch_ptr+1            ; &27B2
     TYA                          ; &27B4
     LDX #&13                     ; &27B5
     JSR repeat_32_byte_tile_on_screen_row ; &27B7
-    LDA #<L17B5                  ; &27BA
+    LDA #<stage_background_narrow_tile ; &27BA
     STA scratch_ptr              ; &27BC
-    LDA #>L17B5                  ; &27BE
+    LDA #>stage_background_narrow_tile ; &27BE
     STA scratch_ptr+1            ; &27C0
     JSR copy_16_bytes_to_screen  ; &27C2
     LDY #&0F                     ; &27C5
 .dssb2
-    LDA L17C5, Y                  ; &27C7
+    LDA stage_background_narrow_tile_a, Y ; &27C7
     STA &5670, Y                  ; &27CA
-    LDA L17D5, Y                  ; &27CD
+    LDA stage_background_narrow_tile_b, Y ; &27CD
     STA &4790, Y                  ; &27D0
     DEY                          ; &27D3
     BPL dssb2                    ; &27D4
@@ -3665,7 +3671,7 @@ ORG &0A00
     STX countdown_bcd_2          ; &27DD
     LDY #&00                     ; &27DF
     JSR OSBYTE                   ; &27E1  &0F: flush all buffers
-    JSR L3377                    ; &27E4
+    JSR queue_stage_start_sound_effects ; &27E4
     LDA current_stage            ; &27E7
     CLC                          ; &27E9
     ADC stage_set_index          ; &27EA
@@ -3794,9 +3800,9 @@ ORG &0A00
 .draw_status_panel_bitmaps
     LDY #&7F                     ; &28B8
 .dspb1
-    LDA L17E5, Y                  ; &28BA
+    LDA status_panel_bitmap_a, Y ; &28BA
     STA &4290, Y                  ; &28BD
-    LDA L1865, Y                  ; &28C0
+    LDA status_panel_bitmap_b, Y ; &28C0
     STA &43C0, Y                  ; &28C3
     DEY                          ; &28C6
     BPL dspb1                    ; &28C7
@@ -3842,7 +3848,7 @@ ORG &0A00
     TAX                          ; &28FA
     LDY #&00                     ; &28FB
 .dbd1
-    LDA L18E5, X                  ; &28FD
+    LDA score_digit_bitmap_table, X ; &28FD
     STA (screen_ptr), Y           ; &2900
     INX                          ; &2902
     INY                          ; &2903
@@ -3887,7 +3893,7 @@ ORG &0A00
     JSR calculate_screen_address ; &2947
     LDY #&3F                     ; &294A
 .dsbf1
-    LDA L1985, Y                  ; &294C
+    LDA stage_background_feature_bitmap, Y ; &294C
     STA (screen_ptr), Y           ; &294F
     DEY                          ; &2951
     BPL dsbf1                    ; &2952
@@ -3896,7 +3902,7 @@ ORG &0A00
     JSR advance_screen_character_row ; &2956
     LDY #&00                     ; &2959
 .dsbf3
-    LDA L17B5, Y                  ; &295B
+    LDA stage_background_narrow_tile, Y ; &295B
     STA (screen_ptr), Y           ; &295E
     INY                          ; &2960
     CPY #&10                     ; &2961
@@ -3994,7 +4000,7 @@ ORG &0A00
     LDX #&00                     ; &29E9
     LDY #&00                     ; &29EB
     JSR OSBYTE                   ; &29ED  &D2: enable sound
-    JMP L3377                    ; &29F0
+    JMP queue_stage_start_sound_effects ; &29F0
 .hc3
     LDA #control_sound_off       ; &29F3
     BIT control_state            ; &29F5
@@ -4145,7 +4151,7 @@ ORG &0A00
 .up6
     LDA player_environment_type  ; &2AE4
     STA movement_start_environment ; &2AE6
-    LDY L2B9C, X                  ; &2AE8
+    LDY player_movement_environment_lookup, X ; &2AE8
     BEQ up9                      ; &2AEB
     TXA                          ; &2AED
     PHA                          ; &2AEE
@@ -4247,7 +4253,7 @@ ORG &0A00
     RTS                          ; &2B9B
 
 ; Lookup table.
-.L2B9C
+.player_movement_environment_lookup
     EQUB &00, &00, &01, &02, &01, &01, &02, &02                 ; &2B9C  ........
 ; Entry: player position is set.
 ; Exit: increments player_y when the environment requires the
@@ -4276,11 +4282,11 @@ ORG &0A00
 .play_player_movement_sound
     CMP #&01                     ; &2BBD
     BNE ppms1                    ; &2BBF
-    JMP L339E                    ; &2BC1
+    JMP queue_player_movement_sound_a ; &2BC1
 .ppms1
     CMP #&02                     ; &2BC4
     BNE ppms2                    ; &2BC6
-    JMP L33AD                    ; &2BC8
+    JMP queue_player_movement_sound_b ; &2BC8
 .ppms2
     RTS                          ; &2BCB
 ; Entry: A is a vertical offset from player_y.
@@ -4294,12 +4300,12 @@ ORG &0A00
     JSR find_staircase_step_at_position ; &2BD2
     LDA #&01                     ; &2BD5
     BCS gpeayo1                  ; &2BD7
-    LDA L2BDD, Y                  ; &2BD9
+    LDA staircase_environment_lookup, Y ; &2BD9
 .gpeayo1
     RTS                          ; &2BDC
 
 ; Lookup table.
-.L2BDD
+.staircase_environment_lookup
     EQUB &00, &02, &03, &03, &03, &02                         ; &2BDD  ......
 ; Entry: current/previous player positions and sprite data are set.
 ; Exit: updates player_collision_mask and restores covered background
@@ -4442,27 +4448,27 @@ ORG &0A00
 ; Entry: no arguments.
 ; Exit: selects and draws the 24x24 stage-4 background graphic.
 .draw_stage4_24x24_background
-    LDA #<L1F05                  ; &2D30
+    LDA #<stage4_background_bitmap_c ; &2D30
     STA scratch_ptr              ; &2D32
-    LDA #>L1F05                  ; &2D34
+    LDA #>stage4_background_bitmap_c ; &2D34
     STA scratch_ptr+1            ; &2D36
     LDY #&5F                     ; &2D38
     BNE draw_stage4_bitmap_rows  ; &2D3A
 ; Entry: no arguments.
 ; Exit: selects and draws stage-4 background graphic A.
 .draw_stage4_16x24_background_a
-    LDA #<L1D85                  ; &2D3C
+    LDA #<stage4_background_bitmap_a ; &2D3C
     STA scratch_ptr              ; &2D3E
-    LDA #>L1D85                  ; &2D40
+    LDA #>stage4_background_bitmap_a ; &2D40
     STA scratch_ptr+1            ; &2D42
     LDY #&3F                     ; &2D44
     BNE draw_stage4_bitmap_rows  ; &2D46
 ; Entry: no arguments.
 ; Exit: selects and draws stage-4 background graphic B.
 .draw_stage4_16x24_background_b
-    LDA #<L1E45                  ; &2D48
+    LDA #<stage4_background_bitmap_b ; &2D48
     STA scratch_ptr              ; &2D4A
-    LDA #>L1E45                  ; &2D4C
+    LDA #>stage4_background_bitmap_b ; &2D4C
     STA scratch_ptr+1            ; &2D4E
     LDY #&3F                     ; &2D50
 .draw_stage4_bitmap_rows
@@ -4746,38 +4752,38 @@ ORG &0A00
     LDA #&00                     ; &2F62
     JSR draw_stage_graphic_tile  ; &2F64
     LDX stage_animation_phase    ; &2F67
-    LDA L2FA3, X                  ; &2F69
+    LDA scripted_object_left_top_tiles, X ; &2F69
     JSR draw_stage_graphic_tile  ; &2F6C
     JSR advance_tile_row_after_8_columns ; &2F6F
     LDA #&02                     ; &2F72
     JSR draw_stage_graphic_tile  ; &2F74
     LDX stage_animation_phase    ; &2F77
-    LDA L2FA7, X                  ; &2F79
+    LDA scripted_object_left_bottom_tiles, X ; &2F79
     JMP draw_stage_graphic_tile  ; &2F7C
 .draw_scripted_object_facing_right
     STX work_x                   ; &2F7F
     STY work_y                   ; &2F81
     JSR calculate_screen_address ; &2F83
     LDX stage_animation_phase    ; &2F86
-    LDA L2FAB, X                  ; &2F88
+    LDA scripted_object_right_top_tiles, X ; &2F88
     JSR draw_stage_graphic_tile  ; &2F8B
     LDA #&07                     ; &2F8E
     JSR draw_stage_graphic_tile  ; &2F90
     JSR advance_tile_row_after_8_columns ; &2F93
     LDX stage_animation_phase    ; &2F96
-    LDA L2FAF, X                  ; &2F98
+    LDA scripted_object_right_bottom_tiles, X ; &2F98
     JSR draw_stage_graphic_tile  ; &2F9B
     LDA #&09                     ; &2F9E
     JMP draw_stage_graphic_tile  ; &2FA0
 
 ; Graphics selection tables.
-.L2FA3
+.scripted_object_left_top_tiles
     EQUB &01, &01, &04, &04                                 ; &2FA3  ....
-.L2FA7
+.scripted_object_left_bottom_tiles
     EQUB &03, &05, &03, &05                                 ; &2FA7  ....
-.L2FAB
+.scripted_object_right_top_tiles
     EQUB &06, &06, &0B, &0B                                 ; &2FAB  ....
-.L2FAF
+.scripted_object_right_bottom_tiles
     EQUB &08, &0A, &08, &0A                                 ; &2FAF  ....
 ; Entry: X is the object slot.
 ; Exit: returns the next script bit in A bit 0 and preserves X.
@@ -5072,9 +5078,9 @@ ORG &0A00
     CLC                          ; &3174
     ADC scratch_ptr              ; &3175
     CLC                          ; &3177
-    ADC #<L31F5                  ; &3178
+    ADC #<object_script_data     ; &3178
     STA scratch_ptr              ; &317A
-    LDA #>L31F5                  ; &317C
+    LDA #>object_script_data     ; &317C
     ADC #&00                     ; &317E
     STA scratch_ptr+1            ; &3180
     LDY #&00                     ; &3182
@@ -5082,7 +5088,7 @@ ORG &0A00
     LDA (scratch_ptr), Y          ; &3184
     STA scratch_a                ; &3186
     CLC                          ; &3188
-    ADC #<L31F5                  ; &3189
+    ADC #<object_script_data     ; &3189
     STA &05ED, Y                  ; &318B
     INY                          ; &318E
     LDA (scratch_ptr), Y          ; &318F
@@ -5093,7 +5099,7 @@ ORG &0A00
     BEQ ios3                     ; &319B
 .ios2
     LDA (scratch_ptr), Y          ; &319D
-    ADC #>L31F5                  ; &319F
+    ADC #>object_script_data     ; &319F
     STA &05ED, Y                  ; &31A1
 .ios3
     INY                          ; &31A4
@@ -5149,7 +5155,7 @@ ORG &0A00
     RTS                          ; &31F4
 
 ; Sound and other game data.
-.L31F5
+.object_script_data
     EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &31F5  ............
     EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &3201  ............
     EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &320D  ............
@@ -5185,7 +5191,7 @@ ORG &0A00
     EQUB &FB, &80                                         ; &3375  ..
 ; Entry: no arguments.
 ; Exit: queues the two stage-start sound effects.
-.L3377
+.queue_stage_start_sound_effects
     LDA #&0F                     ; &3377
     LDX #&00                     ; &3379
     LDY #&00                     ; &337B
@@ -5202,7 +5208,7 @@ ORG &0A00
     EQUB &01, &00, &FD, &FF, &00, &00, &FF, &00                 ; &338E
 .sound_block_3396
     EQUB &02, &00, &FD, &FF, &01, &00, &FF, &00                 ; &3396
-.L339E
+.queue_player_movement_sound_a
     LDX #<sound_block_33a5       ; &339E
     LDY #>sound_block_33a5       ; &33A0
     JMP play_sound_if_enabled    ; &33A2
@@ -5210,7 +5216,7 @@ ORG &0A00
 ; OSWORD sound parameter block.
 .sound_block_33a5
     EQUB &00, &00, &F1, &FF, &05, &00, &01, &00                 ; &33A5  ........
-.L33AD
+.queue_player_movement_sound_b
     LDX #<sound_block_33b4       ; &33AD
     LDY #>sound_block_33b4       ; &33AF
     JMP play_sound_if_enabled    ; &33B1
@@ -5221,7 +5227,7 @@ ORG &0A00
 .envelope_33bc
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &7E, &F9, &3C, &FC ; &33BC
     EQUB &C8, &64                                         ; &33C8
-.L33CA
+.define_game_sound_envelope
     LDX #<envelope_33bc          ; &33CA
     LDY #>envelope_33bc          ; &33CC
     LDA #&08                     ; &33CE
@@ -5236,7 +5242,7 @@ ORG &0A00
 ; Sound parameter block and unclassified game data.
 .sound_block_33da
     EQUB &03, &00, &01, &00, &C8, &00, &01, &00                 ; &33DA
-.L33E2
+.stage4_effect_0_bitmap
 ; Stage 4 effect 0: 24x16 pixels, &33E2.
 {
     sprite_address = P%
@@ -5315,10 +5321,10 @@ ORG &0A00
     STA scratch_ptr              ; &362C
     CLC                          ; &362E
     LDA scratch_ptr              ; &362F
-    ADC #<L33E2                  ; &3631
+    ADC #<stage4_effect_0_bitmap ; &3631
     STA scratch_ptr              ; &3633
     LDA scratch_ptr+1            ; &3635
-    ADC #>L33E2                  ; &3637
+    ADC #>stage4_effect_0_bitmap ; &3637
     STA scratch_ptr+1            ; &3639
     JMP calculate_screen_address ; &363B
 ; Entry: A selects the effect/clear mode and X is its horizontal
@@ -5461,7 +5467,7 @@ ORG &0A00
     BPL apd1                     ; &3708
     LDX #&0F                     ; &370A
 .apd4
-    LDA L1495, X                  ; &370C
+    LDA player_death_palette, X   ; &370C
     STA video_ula_palette        ; &370F
     DEX                          ; &3712
     BPL apd4                     ; &3713
@@ -5784,6 +5790,7 @@ ORG &0A00
     DEX                          ; &3A77
     BNE cln24s1                  ; &3A78
     RTS                          ; &3A7A
+
 ; Entry: A is the item sprite ID, X/Y are its coordinates.
 ; Exit: draws the 32-byte item sprite.
 .draw_stage_item_sprite
@@ -5805,6 +5812,7 @@ ORG &0A00
     CPY #&20                     ; &3A99
     BCC dsis1                    ; &3A9B
     RTS                          ; &3A9D
+
 ; Entry: current_stage selects the item records.
 ; Exit: draws the stage items with visible positions.
 .draw_stage_items
@@ -5816,6 +5824,7 @@ ORG &0A00
     ASL A                        ; &3AA4
     TAX                          ; &3AA5
     JSR dsi1                     ; &3AA6
+
 ; Entry: X is an item-record offset.
 ; Exit: draws that item when present and advances X to the next record.
 .dsi1
@@ -6199,7 +6208,6 @@ ASSERT P% = &3D00
 ORG &4D00
 ASSERT <game_entry = <load_address
 .loader_entry
-.L4D00
     LDA #&8C                     ; &4D00
     LDX #&00                     ; &4D02
     LDY #&00                     ; &4D04
