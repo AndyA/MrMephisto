@@ -1950,6 +1950,7 @@ ORG &0A00
 ; |8888888.|
 ; |......8.|
     EQUB &00, &0F, &AA, &AA, &00, &00, &00, &00, &FF, &FC, &FF, &FC, &0A, &FC, &00, &0A
+
 .stage2_effect_bitmap
 ; Stage 2 effect: 16x16 pixels, &16A5.
 {
@@ -1975,8 +1976,8 @@ ORG &0A00
 }
 
 .game_palette_values
-    EQUB &07, &16, &22, &33, &41, &56, &62, &73, &80, &96, &A2, &B3 ; &1725  .."3AVbs....
-    EQUB &C5, &D6, &E2, &F3                                 ; &1731  ....
+    EQUB &07, &16, &22, &33, &41, &56, &62, &73, &80, &96, &A2, &B3
+    EQUB &C5, &D6, &E2, &F3
 
 .staircase_step_background_tile
 ; Stage background tile: 4x8 pixels, &1735.
@@ -1993,6 +1994,7 @@ ORG &0A00
     EQUB &30, &30                                             ; |4444|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
+
 .staircase_step_end_tile
 ; Stage background tile 0: 4x8 pixels, &1745.
 {
@@ -2111,7 +2113,7 @@ ORG &0A00
     EQUB &00, &00                                             ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.status_panel_bitmap_a
+.score_panel_bitmap
 ; Status panel bitmap: 32x8 pixels, &17E5.
 {
     sprite_address = P%
@@ -2126,7 +2128,7 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00; |................................|
     END_SCREEN_BITMAP sprite_address, 16, 8
 }
-.status_panel_bitmap_b
+.bonus_panel_bitmap
 ; Status panel bitmap: 32x8 pixels, &1865.
 {
     sprite_address = P%
@@ -2797,7 +2799,8 @@ ORG &0A00
     ASL A
     ASL A
     RTS
-; Configure the display and clear screen memory from &4280 to &7FFF.
+; Configure the display and clear screen memory from screen_base +
+; screen_row_bytes through screen_base + 16383.
 ; Entry: no arguments.
 ; Exit: configures the display and clears the playfield memory.
 .configure_display_and_clear_playfield
@@ -3681,9 +3684,9 @@ ORG &0A00
     LDY #&0F
 .dssb2
     LDA stage_background_narrow_tile_a, Y
-    STA &5670, Y
+    STA screen_base + 9 * screen_row_bytes - 16, Y
     LDA stage_background_narrow_tile_b, Y
-    STA &4790, Y
+    STA screen_base + 3 * screen_row_bytes + 16, Y
     DEY
     BPL dssb2
     RTS
@@ -3826,10 +3829,10 @@ ORG &0A00
 .draw_status_panel_bitmaps
     LDY #&7F
 .dspb1
-    LDA status_panel_bitmap_a, Y
-    STA &4290, Y
-    LDA status_panel_bitmap_b, Y
-    STA &43C0, Y
+    LDA score_panel_bitmap, Y
+    STA screen_base + screen_row_bytes + 16, Y
+    LDA bonus_panel_bitmap, Y
+    STA screen_base + screen_row_bytes + 320, Y
     DEY
     BPL dspb1
     RTS
@@ -3847,9 +3850,9 @@ ORG &0A00
     STA score_bcd_0, X
     BCS asad1
     CLD
-    LDA #<&4310
+    LDA #<(screen_base + screen_row_bytes + 144)
     STA screen_ptr
-    LDA #>&4310
+    LDA #>(screen_base + screen_row_bytes + 144)
     STA screen_ptr+1
     LDA score_bcd_2
     JSR draw_bcd_byte
@@ -3902,9 +3905,9 @@ ORG &0A00
     SBC #&00
     STA countdown_bcd_2
     PLP
-    LDA #<&4440
+    LDA #<(screen_base + screen_row_bytes + 448)
     STA screen_ptr
-    LDA #>&4440
+    LDA #>(screen_base + screen_row_bytes + 448)
     STA screen_ptr+1
     LDA countdown_bcd_2
     JSR draw_bcd_byte
@@ -5051,6 +5054,7 @@ ORG &0A00
     DEX
     BPL uso1
     RTS
+
 ; Speak the character in Y when sound and the speech processor are available.
 ; Entry: Y is the character code.
 ; Exit: sends it to the speech device when speech is available and
@@ -5077,7 +5081,8 @@ ORG &0A00
 
 ; OSWORD parameter data.
 .speech_parameter_template
-    EQUB &FF, &FF, &00, &00, &00, &00, &00, &00                 ; &3155  ........
+    EQUB &FF, &FF, &00, &00, &00, &00, &00, &00
+
 ; X and Y contain the caller's sound parameter block address.
 ; Entry: X/Y address an OSWORD sound block.
 ; Exit: submits it when sound is enabled; otherwise returns unchanged.
@@ -5088,6 +5093,7 @@ ORG &0A00
     JMP OSWORD ; &07: queue a sound
 .psie1
     RTS
+
 ; Entry: current_stage and stage_set_index identify the scripts.
 ; Exit: initializes the six object script pointers and states.
 .initialise_object_scripts
@@ -5942,9 +5948,9 @@ ORG &0A00
 ; Entry: no arguments.
 ; Exit: clears the indicator area and draws the stage-4 item marker.
 .draw_stage4_item_indicator
-    LDA #<&5000
+    LDA #<(screen_base + 6 * screen_row_bytes + 256)
     STA screen_ptr
-    LDA #>&5000
+    LDA #>(screen_base + 6 * screen_row_bytes + 256)
     STA screen_ptr+1
     LDX #&03
 .ds4ii1
