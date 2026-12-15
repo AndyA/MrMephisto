@@ -26,6 +26,22 @@ The `ssd` target uses `dfsimage` (override with `DFSIMAGE=/path/to/dfsimage`)
 to build a single-sided 80-track disk using the assembled `out/Mephis` program
 and the supporting files in `ref/files`.
 
+## BeebAsm beautifier
+
+`bin/beebasm_beautify.py` formats BeebAsm source with four-space indentation,
+spaces around binary operators, aligned consecutive trailing comments,
+sequential local-label numbering, and printable `EQUB` byte runs as strings.
+By default it writes formatted source to stdout:
+
+```sh
+python3 bin/beebasm_beautify.py source.asm
+python3 bin/beebasm_beautify.py --write source.asm
+python3 bin/beebasm_beautify.py --check source.asm
+```
+
+`--write` modifies the input file; `--check` exits nonzero if formatting is
+needed. Quoted strings and comments are excluded from token formatting.
+
 The reference file's SHA-256 is
 `434c3fa6ea0ef0bf025d0543f98505eade5482317b484da9edcf49ea322edbbf`.
 `make` compares the files' hashes; it does not verify DFS load/execute

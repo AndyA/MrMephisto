@@ -30,196 +30,196 @@
 ; &3883-&3A66  game data, including graphics
 ; Smaller tables and inline strings are annotated in place.
 ;
-OSFILE = &FFDD
-OSRDCH = &FFE0
-OSASCI = &FFE3
-OSNEWL = &FFE7
-OSWRCH = &FFEE
-OSWORD = &FFF1
-OSBYTE = &FFF4
+    OSFILE = &FFDD
+    OSRDCH = &FFE0
+    OSASCI = &FFE3
+    OSNEWL = &FFE7
+    OSWRCH = &FFEE
+    OSWORD = &FFF1
+    OSBYTE = &FFF4
 
-USERV = &0200
-BRKV = &0202
-IRQ1V = &0204
+    USERV = &0200
+    BRKV = &0202
+    IRQ1V = &0204
 
 ; I/O addresses (Sheila)
 
-crtc_register_select = &FE00
-crtc_register_data = &FE01
-video_ula_palette = &FE21
+    crtc_register_select = &FE00
+    crtc_register_data = &FE01
+    video_ula_palette = &FE21
 
 ; User VIA registers.
-user_via_port_b = &FE60
-user_via_port_a = &FE61
-user_via_ddr_b = &FE62
-user_via_ddr_a = &FE63
-user_via_timer1_counter_low = &FE64
-user_via_timer1_counter_high = &FE65
-user_via_timer1_latch_low = &FE66
-user_via_timer1_latch_high = &FE67
-user_via_timer2_counter_low = &FE68
-user_via_timer2_counter_high = &FE69
-user_via_shift = &FE6A
-user_via_aux_control = &FE6B
-user_via_peripheral_control = &FE6C
-user_via_interrupt_flags = &FE6D
-user_via_interrupt_enable = &FE6E
-user_via_port_a_no_handshake = &FE6F
+    user_via_port_b = &FE60
+    user_via_port_a = &FE61
+    user_via_ddr_b = &FE62
+    user_via_ddr_a = &FE63
+    user_via_timer1_counter_low = &FE64
+    user_via_timer1_counter_high = &FE65
+    user_via_timer1_latch_low = &FE66
+    user_via_timer1_latch_high = &FE67
+    user_via_timer2_counter_low = &FE68
+    user_via_timer2_counter_high = &FE69
+    user_via_shift = &FE6A
+    user_via_aux_control = &FE6B
+    user_via_peripheral_control = &FE6C
+    user_via_interrupt_flags = &FE6D
+    user_via_interrupt_enable = &FE6E
+    user_via_port_a_no_handshake = &FE6F
 
-load_address = &1A00
-high_scores = &0400
-high_score_entry_size = &20
-screen_base = &4000
-screen_row_bytes = &0280
+    load_address = &1A00
+    high_scores = &0400
+    high_score_entry_size = &20
+    screen_base = &4000
+    screen_row_bytes = &0280
 
 ; Page 5 is shared by temporary OS blocks, drawing buffers, and game state.
 ; These areas overlap by design and are reused at different times.
-osfile_control_block_buffer = &0500 ; OSFILE control-block staging area
-sound_parameter_buffer = &0500 ; 8-byte OSWORD sound block
-staircase_step_left_buffer = &0500 ; 64-byte expanded left-end frame
-staircase_step_right_buffer = &0540 ; 64-byte expanded right-end frame
+    osfile_control_block_buffer = &0500 ; OSFILE control-block staging area
+    sound_parameter_buffer = &0500      ; 8-byte OSWORD sound block
+    staircase_step_left_buffer = &0500  ; 64-byte expanded left-end frame
+    staircase_step_right_buffer = &0540 ; 64-byte expanded right-end frame
 
 ; Twenty-entry parallel arrays, indexed by staircase_step_index.
-staircase_step_x_positions = &0580
-staircase_step_y_positions = &0594
-staircase_step_widths = &05A8
-staircase_step_states = &05BC
+    staircase_step_x_positions = &0580
+    staircase_step_y_positions = &0594
+    staircase_step_widths = &05A8
+    staircase_step_states = &05BC
 
-speech_parameter_buffer = &05D0 ; 8-byte OSWORD speech block
+    speech_parameter_buffer = &05D0 ; 8-byte OSWORD speech block
 ; &05D8-&05E3 is not used by the game.
-staircase_step_lookup_buffer = &05E4 ; Three 3-byte step descriptors
-object_script_address_table = &05ED ; Six 16-bit script addresses
-saved_irq1v = &05F9 ; Saved two-byte IRQ vector
+    staircase_step_lookup_buffer = &05E4 ; Three 3-byte step descriptors
+    object_script_address_table = &05ED  ; Six 16-bit script addresses
+    saved_irq1v = &05F9                  ; Saved two-byte IRQ vector
 ; Eight bytes are copied here; the final two extend beyond page &05.
-level_layout_metadata_buffer = &05FB
+    level_layout_metadata_buffer = &05FB
 ; First three metadata bytes are positions; next three are state flags.
-level_object_x_positions = &05FB
-level_object_state_flags = &05FE
+    level_object_x_positions = &05FB
+    level_object_state_flags = &05FE
 
 ; Shared workspace: coordinates, screen address, scratch bytes and pointer.
-work_x = &00
-work_y = &01
-default_vector_ptr = &00
-screen_ptr = &02
-screen_x_low_bit = &04
-scratch_a = &05
-scratch_b = &06
-dispatch_ptr = &05
-frame_count = &07
+    work_x = &00
+    work_y = &01
+    default_vector_ptr = &00
+    screen_ptr = &02
+    screen_x_low_bit = &04
+    scratch_a = &05
+    scratch_b = &06
+    dispatch_ptr = &05
+    frame_count = &07
 ; The pointer bytes are also used independently as scratch values.
-scratch_ptr = &08
-staircase_step_draw_base = &0A
-staircase_step_width = &0C
-staircase_step_index = &0D
-level2_effect_offset = &0E
-level2_effect_direction = &0F
-staircase_step_count = &10
-staircase_step_initial_y = &11
-high_score_ptr = &12
-inline_text_ptr = &12
+    scratch_ptr = &08
+    staircase_step_draw_base = &0A
+    staircase_step_width = &0C
+    staircase_step_index = &0D
+    level2_effect_offset = &0E
+    level2_effect_direction = &0F
+    staircase_step_count = &10
+    staircase_step_initial_y = &11
+    high_score_ptr = &12
+    inline_text_ptr = &12
 
-key_up = &14
-key_down = &15
-key_left = &16
-key_right = &17
-key_pause = &1B
-control_selection = &1C
+    key_up = &14
+    key_down = &15
+    key_left = &16
+    key_right = &17
+    key_pause = &1B
+    control_selection = &1C
 
 ; Packed BCD score, least significant byte first. The game displays three
 ; bytes; a fourth is carried into and copied to the high-score table.
-score_bcd_0 = &1D
-score_bcd_1 = &1E
-score_bcd_2 = &1F
-score_bcd_3 = &20
+    score_bcd_0 = &1D
+    score_bcd_1 = &1E
+    score_bcd_2 = &1F
+    score_bcd_3 = &20
 
-score_leading_char = &21
-control_state = &22
+    score_leading_char = &21
+    control_state = &22
 
 ; Active control_state bits; directions come from the keyboard or joystick.
-control_up = &01
-control_down = &02
-control_left = &04
-control_right = &08
-control_sound_on = &10
-control_sound_off = &20
-control_quit = &40
+    control_up = &01
+    control_down = &02
+    control_left = &04
+    control_right = &08
+    control_sound_on = &10
+    control_sound_off = &20
+    control_quit = &40
 
-player_x = &23
-player_y = &24
-level_animation_phase = &25
-current_level = &27
+    player_x = &23
+    player_y = &24
+    level_animation_phase = &25
+    current_level = &27
 
 ; Six interleaved script pointers and bit-reader states, followed by
 ; six-element arrays for each scripted object's position and action.
-object_script_pointer = &28
-object_script_bits_remaining = &34
-object_script_bit_buffer = &35
-object_x = &40
-object_y = &46
-object_script_counter = &4C
-object_environment_flag = &52
-object_script_action = &53
+    object_script_pointer = &28
+    object_script_bits_remaining = &34
+    object_script_bit_buffer = &35
+    object_x = &40
+    object_y = &46
+    object_script_counter = &4C
+    object_environment_flag = &52
+    object_script_action = &53
 
-level1_object_x = &59
-sound_enabled = &5A
-level_set_index = &5B
-player_animation_offset = &5C
-previous_player_x = &5D
-previous_player_y = &5E
-level4_effect_ticks = &5F
-level4_effect_x = &60
-level4_effect_x_index = &61
-player_environment_type = &62
-player_collision_mask = &63
-player_sprite_data = &64
-level4_object_x = &66
-level4_object_y = &67
-level3_object_x = &68
-level3_object_phase = &69
-plot_pixel_value = &6A
-plot_pixel_mask = &6B         ;   800 mask=FNZP(1)
-plot_row_x_step = &6C         ;   810 dir =FNZP(1)
+    level1_object_x = &59
+    sound_enabled = &5A
+    level_set_index = &5B
+    player_animation_offset = &5C
+    previous_player_x = &5D
+    previous_player_y = &5E
+    level4_effect_ticks = &5F
+    level4_effect_x = &60
+    level4_effect_x_index = &61
+    player_environment_type = &62
+    player_collision_mask = &63
+    player_sprite_data = &64
+    level4_object_x = &66
+    level4_object_y = &67
+    level3_object_x = &68
+    level3_object_phase = &69
+    plot_pixel_value = &6A
+    plot_pixel_mask = &6B ;   800 mask=FNZP(1)
+    plot_row_x_step = &6C ;   810 dir =FNZP(1)
 
 ; The loader temporarily reuses &70-&73 as source and destination pointers.
-loader_dest_ptr = &70
-loader_src_ptr = &72
-countdown_bcd_0 = &6D         ;   820 BNUS=FNZP(3)
-countdown_bcd_1 = &6E
-countdown_bcd_2 = &6F
-lives_remaining = &70         ;   830 MEN =FNZP(1)
-frame_timer_done = &71        ;   840 time=FNZP(1):REM Timeout
-frame_timer_period_low = &72  ;   850 TLO =FNZP(1)
-frame_timer_period_high = &73 ;   860 TMD =FNZP   
-frame_timer_reload_count = &74
-frame_timer_reloads_left = &75
-player_background_pixels = &76
-movement_start_environment = &77
-player_dead = &78
-item_collected = &79
-level_exit_target = &7A
-joystick_x_high = &7B
-joystick_y_high = &7C
+    loader_dest_ptr = &70
+    loader_src_ptr = &72
+    countdown_bcd_0 = &6D ;   820 BNUS=FNZP(3)
+    countdown_bcd_1 = &6E
+    countdown_bcd_2 = &6F
+    lives_remaining = &70         ;   830 MEN =FNZP(1)
+    frame_timer_done = &71        ;   840 time=FNZP(1):REM Timeout
+    frame_timer_period_low = &72  ;   850 TLO =FNZP(1)
+    frame_timer_period_high = &73 ;   860 TMD =FNZP
+    frame_timer_reload_count = &74
+    frame_timer_reloads_left = &75
+    player_background_pixels = &76
+    movement_start_environment = &77
+    player_dead = &78
+    item_collected = &79
+    level_exit_target = &7A
+    joystick_x_high = &7B
+    joystick_y_high = &7C
 
-mos_error_pointer = &FD
+    mos_error_pointer = &FD
 
 ; BBC MOS VDU commands: https://tobylobster.github.io/mos/mos/S-s5.html
-CR$ = CHR$(&0D) ; print_inline uses OSASCI, which adds a line feed
-CLS$ = CHR$(&0C)
-MODE$ = CHR$(&16)
-TX_WINDOW$ = CHR$(&1C)
-TAB$ = CHR$(&1F)
+    CR$ = CHR$(&0D) ; print_inline uses OSASCI, which adds a line feed
+    CLS$ = CHR$(&0C)
+    MODE$ = CHR$(&16)
+    TX_WINDOW$ = CHR$(&1C)
+    TAB$ = CHR$(&1F)
 
 ; Parameters to the preceding VDU commands, not VDU commands themselves.
-TELETEXT$ = CHR$(7)
-PROMPT_POS$ = CHR$(19) + CHR$(24) ; column 19, row 24
-INPUT_POS$ = CHR$(38) + CHR$(24)  ; column 38, row 24
-BOUNDS$ = CHR$(1) + CHR$(21) + CHR$(38) + CHR$(3) ; left, bottom, right, top
+    TELETEXT$ = CHR$(7)
+    PROMPT_POS$ = CHR$(19) + CHR$(24)                 ; column 19, row 24
+    INPUT_POS$ = CHR$(38) + CHR$(24)                  ; column 38, row 24
+    BOUNDS$ = CHR$(1) + CHR$(21) + CHR$(38) + CHR$(3) ; left, bottom, right, top
 
 ; PR "text" calls print_inline, compressing each run of spaces
 ; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
 ; cannot be represented as literals in this encoding. Set
 ; inline_text_literal_spaces to TRUE in a local scope to emit spaces literally.
-inline_text_literal_spaces = FALSE
+    inline_text_literal_spaces = FALSE
 MACRO PR text
     JSR print_inline
     IF LEN(text) > 0
@@ -274,7 +274,7 @@ ENDMACRO
 ; Emit them in the column-major blocks required by their drawing routines.
 ; Row comments show each pixel's bits in hex; "." means zero. Displayed
 ; colours also depend on the palette and any composited background.
-sprite_workspace = &8000
+    sprite_workspace = &8000
 MACRO END_GRAPHICS_BLOCKS destination, columns, rows, block_rows
     ASSERT columns > 0 AND rows > 0 AND block_rows > 0
     ASSERT rows MOD block_rows = 0
@@ -301,7 +301,7 @@ MACRO END_SCREEN_BITMAP destination, columns, rows
     END_GRAPHICS_BLOCKS destination, columns, rows, 8
 ENDMACRO
 
-ORG &0A00
+    ORG &0A00
 .game_entry
     JMP initialise_machine
 .record_high_score_and_show_menu
@@ -311,16 +311,16 @@ ORG &0A00
 
 ; Initial key codes and settings.
 .initial_control_key_settings
-    EQUB &B7, &97, &9E, &BD, &AE, &EF, &8F, &AB                 ; &0A09  ........
+    EQUB &B7, &97, &9E, &BD, &AE, &EF, &8F, &AB ; &0A09  ........
 ; Entry: X is a key code.
 ; Exit: carry is set if it is down and not a configured control key;
 ;         registers are restored.
 .test_available_key
     CPX #&FE
-    BCS tak1
+    BCS tak10
     CPX #&F6
-    BCS tak2
-.tak1
+    BCS tak20
+.tak10
     PHA
     TYA
     PHA
@@ -336,18 +336,18 @@ ORG &0A00
     PLA
     TAY
     PLA
-    BCC tak2
+    BCC tak20
     CPX key_up
-    BEQ tak2
+    BEQ tak20
     CPX key_down
-    BEQ tak2
+    BEQ tak20
     CPX key_left
-    BEQ tak2
+    BEQ tak20
     CPX key_right
-    BEQ tak2
+    BEQ tak20
     SEC
     RTS
-.tak2
+.tak20
     CLC
     RTS
 ; Entry: no arguments.
@@ -355,28 +355,28 @@ ORG &0A00
 .select_control_key
     LDX #&FF
     LDY #&00
-.sck1
+.sck10
     JSR test_available_key
-    BCC sck4
-.sck2
+    BCC sck40
+.sck20
     LDA control_key_name_table, Y
     INY
     PHA
     AND #&7F
     JSR OSWRCH
     PLA
-    BPL sck2
-.sck3
+    BPL sck20
+.sck30
     JSR test_available_key
-    BCS sck3
+    BCS sck30
     RTS
-.sck4
+.sck40
     INY
     LDA control_key_name_table - 1, Y
-    BPL sck4
+    BPL sck40
     DEX
     CPX #&85
-    BNE sck1
+    BNE sck10
     JMP select_control_key
 ; Entry: no arguments.
 ; Exit: prompts for and stores all control keys, then restores the
@@ -392,19 +392,19 @@ ORG &0A00
     STA key_left
     STA key_right
     LDX #&B9
-.rdc1
+.rdc10
     JSR test_available_key
-    BCS rdc1
+    BCS rdc10
     JSR play_default_tone
     LDX #&02
-.rdc2
+.rdc20
     TXA
     PHA
     PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CR$ ; &0A91
     PLA
     TAX
     DEX
-    BNE rdc2
+    BNE rdc20
     PR CR$ + CR$ + CR$ + CHR$(&81) + "  Press key for" + CR$ + CR$ + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
     JSR select_control_key
     STX key_up
@@ -446,13 +446,13 @@ ORG &0A00
     LDY #&01
     LDA #&81
     JSR OSWRCH
-.deawfk1
+.deawfk10
     LDA (mos_error_pointer), Y
-    BEQ deawfk2
+    BEQ deawfk20
     JSR OSWRCH
     INY
-    BNE deawfk1
-.deawfk2
+    BNE deawfk10
+.deawfk20
     JSR OSRDCH
     BCS err_escape
     JSR OSNEWL
@@ -470,11 +470,11 @@ ORG &0A00
     LDY &FFB6
     DEY
     SEI
-.im1
+.im10
     LDA (default_vector_ptr), Y
     STA USERV, Y ; Restore the MOS default vector table
     DEY
-    BPL im1
+    BPL im10
     CLI
     LDA #&F7
     LDX #&00
@@ -500,18 +500,18 @@ ORG &0A00
     LDA #>display_error_and_wait_for_key
     STA BRKV + 1
     LDX #&07
-.igd1
+.igd10
     LDA initial_control_key_settings, X
     STA key_up, X ; Also initialises &18-&1B
     DEX
-    BPL igd1
+    BPL igd10
 .show_main_menu
     LDA #&0F
     LDX #&00
     JSR OSBYTE ; &0F: flush all buffers
     JSR display_high_scores
     PR CR$ + CR$ + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CR$ + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
-.smm1
+.smm10
 {
     inline_text_literal_spaces = TRUE
     PR TAB$ + PROMPT_POS$ + "L" + CHR$(&89) + "to load" + TAB$ + INPUT_POS$ ; &0C08
@@ -519,40 +519,40 @@ ORG &0A00
     LDA #&00
     STA control_selection
     JSR poll_menu_input
-    BCC smm2
+    BCC smm20
 {
     inline_text_literal_spaces = TRUE
     PR TAB$ + PROMPT_POS$ + "S" + CHR$(&89) + "to save" + TAB$ + INPUT_POS$ ; &0C24
 }
     JSR poll_menu_input
-    BCS smm1
-.smm2
+    BCS smm10
+.smm20
     CMP #&02
-    BEQ smm3
+    BEQ smm30
     TXA
     CMP #&20
-    BEQ smm6
+    BEQ smm60
     AND #&DF
     CMP #&53
-    BEQ smm4
+    BEQ smm40
     CMP #&4C
-    BEQ smm5
+    BEQ smm50
     CMP #&4B
-    BNE smm1
+    BNE smm10
     JSR redefine_controls
     JMP show_main_menu
-.smm3
+.smm30
     STX control_selection
-    JMP smm6
-.smm4
+    JMP smm60
+.smm40
     LDA #&00
     JSR transfer_high_scores
     JMP show_main_menu
-.smm5
+.smm50
     LDA #&FF
     JSR transfer_high_scores
     JMP show_main_menu
-.smm6
+.smm60
     JMP start_game
 
 ; Entry: no arguments.
@@ -560,37 +560,37 @@ ORG &0A00
 ;         joystick input.
 .poll_menu_input
     LDX #&14
-.pmi1
+.pmi10
     TXA
     PHA
     LDA #&81
     LDX #&0A
     LDY #&00
     JSR OSBYTE ; &81: read a key with a 10-centisecond timeout
-    BCC pmi3
+    BCC pmi30
     CPY #&1B
-    BNE pmi2
+    BNE pmi20
     LDA #&7E
     JSR OSBYTE ; &7E: acknowledge Escape
-.pmi2
+.pmi20
     LDA #&80
     LDX #&00
     LDY #&00
     JSR OSBYTE ; &80: read joystick buttons and ADC status
     TXA
-    BNE pmi4
+    BNE pmi40
     PLA
     TAX
     DEX
-    BNE pmi1
+    BNE pmi10
     SEC
     RTS
-.pmi3
+.pmi30
     PLA
     CLC
     LDA #&01
     RTS
-.pmi4
+.pmi40
     PLA
     CLC
     LDA #&02
@@ -603,11 +603,11 @@ ORG &0A00
     PHA
     PR TX_WINDOW$ + BOUNDS$ + CLS$ ; &0CA7
     LDX #&12
-.ths1
+.ths10
     LDA score_file_control_block, X
     STA osfile_control_block_buffer, X
     DEX
-    BPL ths1
+    BPL ths10
     INX
     LDY #&05
     PLA
@@ -624,13 +624,13 @@ ORG &0A00
 
 ; The key-name scan increments Y before indexing this table.
 .control_key_name_table
-    ; Key codes &FF-&F0.
+; Key codes &FF-&F0.
     HBS "Shift"
     HBS "Ctrl"
-    FOR unused_key, 1, 14
-        HBS " "
-    NEXT
-    ; Key codes &EF-&E0.
+FOR unused_key, 1, 14
+    HBS " "
+NEXT
+; Key codes &EF-&E0.
     HBS "Q"
     HBS "3"
     HBS "4"
@@ -641,10 +641,10 @@ ORG &0A00
     HBS "-"
     HBS "^"
     HBS "Left"
-    FOR unused_key, 1, 6
-        HBS " "
-    NEXT
-    ; Key codes &DF-&D0.
+FOR unused_key, 1, 6
+    HBS " "
+NEXT
+; Key codes &DF-&D0.
     HBS "f0"
     HBS "W"
     HBS "E"
@@ -655,10 +655,10 @@ ORG &0A00
     HBS "0"
     HBS "_"
     HBS "Down"
-    FOR unused_key, 1, 6
-        HBS " "
-    NEXT
-    ; Key codes &CF-&C0.
+FOR unused_key, 1, 6
+    HBS " "
+NEXT
+; Key codes &CF-&C0.
     HBS "1"
     HBS "2"
     HBS "D"
@@ -669,10 +669,10 @@ ORG &0A00
     HBS "P"
     HBS "["
     HBS "Up"
-    FOR unused_key, 1, 6
-        HBS " "
-    NEXT
-    ; Key codes &BF-&B0.
+FOR unused_key, 1, 6
+    HBS " "
+NEXT
+; Key codes &BF-&B0.
     HBS "Caps Lock"
     HBS "A"
     HBS "X"
@@ -683,10 +683,10 @@ ORG &0A00
     HBS "@"
     HBS ":"
     HBS "Return"
-    FOR unused_key, 1, 6
-        HBS " "
-    NEXT
-    ; Key codes &AF-&A0.
+FOR unused_key, 1, 6
+    HBS " "
+NEXT
+; Key codes &AF-&A0.
     HBS "Shift Lock"
     HBS "S"
     HBS "C"
@@ -697,10 +697,10 @@ ORG &0A00
     HBS ";"
     HBS "]"
     HBS "Delete"
-    FOR unused_key, 1, 6
-        HBS " "
-    NEXT
-    ; Key codes &9F-&90.
+FOR unused_key, 1, 6
+    HBS " "
+NEXT
+; Key codes &9F-&90.
     HBS "Tab"
     HBS "Z"
     HBS "Space"
@@ -711,10 +711,10 @@ ORG &0A00
     HBS "."
     HBS "/"
     HBS "Copy"
-    FOR unused_key, 1, 6
-        HBS " "
-    NEXT
-    ; Key codes &8F-&86.
+FOR unused_key, 1, 6
+    HBS " "
+NEXT
+; Key codes &8F-&86.
     HBS "Escape"
     HBS "f1"
     HBS "f2"
@@ -725,29 +725,30 @@ ORG &0A00
     HBS "f9"
     HBS CHR$(&5C)
     HBS "Right"
-    
+
 ; Entry: no arguments.
 ; Exit: copies the default high-score records into the live table.
 .initialise_high_scores
     LDX #&00
-.ihs1
+.ihs10
     LDY #&00
-.ihs2
+.ihs20
     LDA initial_high_score_entry, Y
     STA high_scores, X
     INX
     INY
     CPY #high_score_entry_size
-    BCC ihs2
+    BCC ihs20
     TXA
-    BNE ihs1
+    BNE ihs10
     RTS
 
 ; Initial high-score entry, copied to high_scores.
 .initial_high_score_entry
     EQUD &1000
     EQUS "Euro-Byte Software"
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00      
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00
+
 ; Entry: current score is set.
 ; Exit: inserts qualifying scores and obtains a name when required.
 .insert_high_score
@@ -758,40 +759,40 @@ ORG &0A00
     STY high_score_ptr + 1
     LDY #<high_scores
     STY high_score_ptr
-.ins1
+.ins10
     SEC
     LDX #&03
     LDY #&00
-.ins2
+.ins20
     LDA score_bcd_0, Y
     SBC (high_score_ptr), Y
     INY
     DEX
-    BNE ins2
-    BCS ins3
-    JMP ins11
-.ins3
+    BNE ins20
+    BCS ins30
+    JMP ins110
+.ins30
     LDX #&E0
-.ins4
+.ins40
     LDA high_scores, X
     STA high_scores + high_score_entry_size, X
     DEX
     CPX high_score_ptr
-    BNE ins4
+    BNE ins40
     LDA high_scores, X
     STA high_scores + high_score_entry_size, X
     LDY #(high_score_entry_size - 1)
     LDA #&00
-.ins5
+.ins50
     STA (high_score_ptr), Y
     DEY
-    BPL ins5
+    BPL ins50
     LDY #&03
-.ins6
+.ins60
     LDA score_bcd_0, Y
     STA (high_score_ptr), Y
     DEY
-    BPL ins6
+    BPL ins60
     LDA high_score_ptr
     PHA
     JSR display_high_scores
@@ -814,49 +815,49 @@ ORG &0A00
     LDA #&88
     JSR OSWRCH
     LDY #&04
-.ins7
+.ins70
     JSR OSRDCH
-    BCC ins8
+    BCC ins80
     TYA
     PHA
     LDA #&7E
     JSR OSBYTE ; &7E: acknowledge Escape
     PLA
     TAY
-    BNE ins7
-.ins8
+    BNE ins70
+.ins80
     CMP #&0D
-    BEQ ins10
+    BEQ ins100
     CMP #&7F
-    BNE ins9
+    BNE ins90
     CPY #&04
-    BEQ ins7
+    BEQ ins70
     JSR OSWRCH
     LDA #&00
     DEY
     STA (high_score_ptr), Y
-    BNE ins7
-.ins9
+    BNE ins70
+.ins90
     CPY #high_score_entry_size
-    BCS ins7
+    BCS ins70
     CMP #&20
-    BCC ins7
+    BCC ins70
     CMP #&7E
-    BCS ins7
+    BCS ins70
     STA (high_score_ptr), Y
     JSR OSWRCH
     INY
-    BNE ins7
-.ins10
+    BNE ins70
+.ins100
     RTS
-.ins11
+.ins110
     LDA high_score_ptr
     CLC
     ADC #high_score_entry_size
     STA high_score_ptr
-    BCS ins12
-    JMP ins1
-.ins12
+    BCS ins120
+    JMP ins10
+.ins120
     RTS
 
 ; Entry: A is a packed BCD byte.
@@ -867,22 +868,22 @@ ORG &0A00
     LSR A
     LSR A
     LSR A
-    JSR pbb1
+    JSR pbb10
     PLA
 ; Entry: A contains a digit nibble.
 ; Exit: prints the digit or configured leading character via OSWRCH.
-.pbb1
+.pbb10
     AND #&0F
-    BNE pbb2
+    BNE pbb20
     LDA score_leading_char
-    BNE pbb3
-.pbb2
+    BNE pbb30
+.pbb20
     PHA
     LDA #&30
     STA score_leading_char
     PLA
     ORA #&30
-.pbb3
+.pbb30
     JMP OSWRCH
 
 ; Entry: X is a high-score record offset.
@@ -894,12 +895,12 @@ ORG &0A00
     TXA
     ORA #&03
     TAX
-.phsv1
+.phsv10
     LDA high_scores, X
     JSR print_bcd_byte
     DEX
     DEY
-    BNE phsv1
+    BNE phsv10
     INX
     INX
     INX
@@ -913,17 +914,17 @@ ORG &0A00
     PR MODE$ + TELETEXT$ ; &0EBE
     JSR play_default_tone
     LDX #&02
-.dhs1
+.dhs10
     TXA
     PHA
     PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CR$
     PLA
     TAX
     DEX
-    BNE dhs1
+    BNE dhs10
     PR CR$ + CR$ + CR$ ; &0EE8
     LDX #&00
-.dhs2
+.dhs20
     JSR print_high_score_value
     LDA #&20
     JSR OSWRCH
@@ -938,18 +939,18 @@ ORG &0A00
     LDA teletext_colour_codes, Y
     JSR OSWRCH
     LDY #&1C
-.dhs3
+.dhs30
     LDA high_scores, X
     JSR OSWRCH
     INX
     DEY
-    BNE dhs3
+    BNE dhs30
     JSR OSNEWL
     JSR OSNEWL
     TXA
     AND #&E0
     TAX
-    BNE dhs2
+    BNE dhs20
     RTS
 
 ; Teletext colour lookup table.
@@ -965,26 +966,26 @@ ORG &0A00
     PLA
     STA inline_text_ptr + 1
     LDY #&00
-.pi1
+.pi10
     INC inline_text_ptr
-    BNE pi2
+    BNE pi20
     INC inline_text_ptr + 1
-.pi2
+.pi20
     LDA (inline_text_ptr), Y
-    BEQ pi5
+    BEQ pi50
     CMP #&A0
-    BCC pi4
+    BCC pi40
     TAX
     LDA #&20
-.pi3
+.pi30
     JSR OSWRCH
     INX
-    BNE pi3
-    BEQ pi1
-.pi4
+    BNE pi30
+    BEQ pi10
+.pi40
     JSR OSASCI
-    BNE pi1
-.pi5
+    BNE pi10
+.pi50
     LDA inline_text_ptr + 1
     PHA
     LDA inline_text_ptr
@@ -993,8 +994,8 @@ ORG &0A00
 
 ; OSWORD sound/envelope parameter blocks.
 .envelope_0f52
-    EQUB &01, &01, &00, &00, &00, &00, &00, &00, &64, &FE, &FE, &FE ; &0F52  ........d...
-    EQUB &7E, &1E                                         ; &0F5E  ~.
+    EQUB &01, &01, &00, &00, &00, &00, &00, &00, "d", &FE, &FE, &FE ; &0F52  ........d...
+    EQUB "~", &1E                                                   ; &0F5E  ~.
 
 ; Entry: no arguments.
 ; Exit: submits the game envelope definition to OSWORD.
@@ -1006,15 +1007,15 @@ ORG &0A00
 
 ; OSWORD sound parameter block.
 .sound_parameter_template
-    EQUB &01, &00, &01, &00, &00, &00, &06, &00                 ; &0F69  ........
+    EQUB &01, &00, &01, &00, &00, &00, &06, &00 ; &0F69  ........
 
 .play_tone
     LDX #&07
-.pt1
+.pt10
     LDA sound_parameter_template, X
     STA sound_parameter_buffer, X
     DEX
-    BPL pt1
+    BPL pt10
     STY sound_parameter_buffer + 4
     LDX #<sound_parameter_buffer
     LDY #>sound_parameter_buffer
@@ -1029,16 +1030,16 @@ ORG &0A00
 
 ; A bit of the BASIC source that got included. Decoded at the top of this file to line
 ; it up with the relevant zero page declarations.
-    EQUB &20, &6D, &61, &73, &6B, &3D, &A4, &5A, &50, &28, &31, &29 ; &0F8D   mask=.ZP(1)
-    EQUB &0D, &03, &2A, &10, &20, &64, &69, &72, &20, &3D, &A4, &5A ; &0F99  ..*. dir =.Z
-    EQUB &50, &28, &31, &29, &0D, &03, &34, &10, &20, &42, &4E, &55 ; &0FA5  P(1)..4. BNU
-    EQUB &53, &3D, &A4, &5A, &50, &28, &33, &29, &0D, &03, &3E, &10 ; &0FB1  S=.ZP(3)..>.
-    EQUB &20, &4D, &45, &4E, &20, &3D, &A4, &5A, &50, &28, &31, &29 ; &0FBD   MEN =.ZP(1)
-    EQUB &0D, &03, &48, &1A, &20, &74, &69, &6D, &65, &3D, &A4, &5A ; &0FC9  ..H. time=.Z
-    EQUB &50, &28, &31, &29, &3A, &F4, &20, &54, &69, &6D, &65, &6F ; &0FD5  P(1):. Timeo
-    EQUB &75, &74, &0D, &03, &52, &10, &20, &54, &4C, &4F, &20, &3D ; &0FE1  ut..R. TLO =
-    EQUB &A4, &5A, &50, &28, &31, &29, &0D, &03, &5C, &10, &20, &54 ; &0FED  .ZP(1)..\. T
-    EQUB &4D, &44, &20, &3D, &A4, &5A, &50                     ; &0FF9  MD =.ZP
+    EQUB " mask=", &A4, "ZP(1)"                 ; &0F8D   mask=.ZP(1)
+    EQUB &0D, &03, "*", &10, " dir =", &A4, "Z" ; &0F99  ..*. dir =.Z
+    EQUB "P(1)", &0D, &03, "4", &10, " BNU"     ; &0FA5  P(1)..4. BNU
+    EQUB "S=", &A4, "ZP(3)", &0D, &03, ">", &10 ; &0FB1  S=.ZP(3)..>.
+    EQUB " MEN =", &A4, "ZP(1)"                 ; &0FBD   MEN =.ZP(1)
+    EQUB &0D, &03, "H", &1A, " time=", &A4, "Z" ; &0FC9  ..H. time=.Z
+    EQUB "P(1):", &F4, " Timeo"                 ; &0FD5  P(1):. Timeo
+    EQUB "ut", &0D, &03, "R", &10, " TLO ="     ; &0FE1  ut..R. TLO =
+    EQUB &A4, "ZP(1)", &0D, &03, "\", &10, " T" ; &0FED  .ZP(1)..\. T
+    EQUB "MD =", &A4, "ZP"                      ; &0FF9  MD =.ZP
 
 ; Start a game: install the timer IRQ, initialise lives and score.
 .start_game
@@ -1056,11 +1057,11 @@ ORG &0A00
     STY player_animation_offset
     JSR queue_level_start_sound_effects
 ; Start again at level 1 after completing a set of levels.
-.sg1
+.sg10
     LDA #&01
     STA current_level
 ; Initialise the current level and its scripted objects.
-.sg2
+.sg20
     JSR initialise_level
     JSR handle_controls
     JSR update_player
@@ -1072,30 +1073,30 @@ ORG &0A00
 ; Main game loop: arm the frame timer, update the world and player, then
 ; check for collisions or a level exit.
 .game_loop
-    JSR start_frame_timer ; Start the timer for this iteration
-    JSR update_level ; Update level and countdown
+    JSR start_frame_timer       ; Start the timer for this iteration
+    JSR update_level            ; Update level and countdown
     JSR update_scripted_objects ; Update scripted objects
-    JSR handle_controls ; Read controls and handle game options
-    JSR update_player ; Update the player
-    JSR process_nearby_objects ; Handle nearby interactive objects
-    JSR check_player_status ; Check for a collision or level exit
+    JSR handle_controls         ; Read controls and handle game options
+    JSR update_player           ; Update the player
+    JSR process_nearby_objects  ; Handle nearby interactive objects
+    JSR check_player_status     ; Check for a collision or level exit
     LDA player_dead
-    BEQ gl2
+    BEQ gl20
 
 ; A collision or an exhausted countdown costs a life; restart or end.
-.gl1
+.gl10
     JSR animate_player_death
     DEC lives_remaining
-    BNE sg2
-    JMP gl5
+    BNE sg20
+    JMP gl50
 ; Wait for the timer IRQ unless the countdown has reached zero.
-.gl2
+.gl20
     LDA countdown_bcd_0
     ORA countdown_bcd_1
     ORA countdown_bcd_2
-    BEQ gl1
+    BEQ gl10
     LDA frame_timer_done
-    BEQ gl2
+    BEQ gl20
     LDA level_exit_target ; Negative means no level exit
     BMI game_loop
     STA current_level
@@ -1112,7 +1113,7 @@ ORG &0A00
     STA score_bcd_2
     CLD
     INC level_exit_target ; &7F marks the end of a level set
-    BPL sg2
+    BPL sg20
     LDA #&FA ; Award a life, subject to the limit
     CMP lives_remaining
     LDA #&00
@@ -1122,19 +1123,19 @@ ORG &0A00
     SEC
     SBC #&28
     STA frame_timer_period_low
-    BCS gl3
+    BCS gl30
     DEC frame_timer_reload_count
-.gl3
+.gl30
     INC level_set_index
     LDA level_set_index
     CMP #&04
-    BCC gl4
+    BCC gl40
     LDA #&00
     STA level_set_index
-.gl4
-    JMP sg1
+.gl40
+    JMP sg10
 ; Restore the original IRQ handler, then process the score and return to menu.
-.gl5
+.gl50
     JSR restore_system_irq
     JMP record_high_score_and_show_menu
 ; Entry: no arguments.
@@ -1178,14 +1179,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &01, &00                                             ; |.1..|
-    EQUB &04, &00                                             ; |.2..|
-    EQUB &07, &02                                             ; |131.|
-    EQUB &07, &02                                             ; |131.|
-    EQUB &09, &08                                             ; |212.|
-    EQUB &05, &00                                             ; |.3..|
-    EQUB &05, &00                                             ; |.3..|
-    EQUB &01, &00                                             ; |.1..|
+    EQUB &01, &00 ; |.1..|
+    EQUB &04, &00 ; |.2..|
+    EQUB &07, &02 ; |131.|
+    EQUB &07, &02 ; |131.|
+    EQUB &09, &08 ; |212.|
+    EQUB &05, &00 ; |.3..|
+    EQUB &05, &00 ; |.3..|
+    EQUB &01, &00 ; |.1..|
     END_SPRITE sprite_address, 2, 8
 }
 ; These sprites use the low nibble as a background mask; previews show
@@ -1195,70 +1196,70 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &0F, &0F, &0F, &0F                                     ; |........|
-    EQUB &00, &00, &00, &05                                     ; |........|
-    EQUB &40, &00, &00, &05                                     ; |.8......|
-    EQUB &80, &80, &00, &05                                     ; |8.8.....|
-    EQUB &80, &C0, &C0, &85                                     ; |8.88888.|
-    EQUB &80, &80, &80, &85                                     ; |8.8.8.8.|
-    EQUB &40, &00, &80, &85                                     ; |.8..8.8.|
-    EQUB &00, &00, &00, &05                                     ; |........|
+    EQUB &0F, &0F, &0F, &0F ; |........|
+    EQUB &00, &00, &00, &05 ; |........|
+    EQUB "@", &00, &00, &05 ; |.8......|
+    EQUB &80, &80, &00, &05 ; |8.8.....|
+    EQUB &80, &C0, &C0, &85 ; |8.88888.|
+    EQUB &80, &80, &80, &85 ; |8.8.8.8.|
+    EQUB "@", &00, &80, &85 ; |.8..8.8.|
+    EQUB &00, &00, &00, &05 ; |........|
     END_SPRITE sprite_address, 4, 8
 }
 ; Object sprite 1: 8x8 pixels, &1115.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00                                     ; |........|
-    EQUB &00, &40, &80, &00                                     ; |...88...|
-    EQUB &00, &80, &40, &00                                     ; |..8..8..|
-    EQUB &40, &00, &00, &80                                     ; |.8....8.|
-    EQUB &40, &00, &00, &80                                     ; |.8....8.|
-    EQUB &00, &80, &40, &00                                     ; |..8..8..|
-    EQUB &00, &40, &80, &00                                     ; |...88...|
-    EQUB &00, &00, &00, &00                                     ; |........|
+    EQUB &00, &00, &00, &00 ; |........|
+    EQUB &00, "@", &80, &00 ; |...88...|
+    EQUB &00, &80, "@", &00 ; |..8..8..|
+    EQUB "@", &00, &00, &80 ; |.8....8.|
+    EQUB "@", &00, &00, &80 ; |.8....8.|
+    EQUB &00, &80, "@", &00 ; |..8..8..|
+    EQUB &00, "@", &80, &00 ; |...88...|
+    EQUB &00, &00, &00, &00 ; |........|
     END_SPRITE sprite_address, 4, 8
 }
 ; Object sprite 2: 8x8 pixels, &1135.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &80, &05, &0F                                     ; |..8.....|
-    EQUB &00, &80, &05, &0F                                     ; |..8.....|
-    EQUB &40, &C0, &05, &0F                                     ; |.888....|
-    EQUB &00, &80, &05, &0F                                     ; |..8.....|
-    EQUB &00, &80, &05, &0F                                     ; |..8.....|
-    EQUB &00, &80, &05, &0F                                     ; |..8.....|
-    EQUB &00, &80, &05, &0F                                     ; |..8.....|
-    EQUB &00, &80, &05, &0F                                     ; |..8.....|
+    EQUB &00, &80, &05, &0F ; |..8.....|
+    EQUB &00, &80, &05, &0F ; |..8.....|
+    EQUB "@", &C0, &05, &0F ; |.888....|
+    EQUB &00, &80, &05, &0F ; |..8.....|
+    EQUB &00, &80, &05, &0F ; |..8.....|
+    EQUB &00, &80, &05, &0F ; |..8.....|
+    EQUB &00, &80, &05, &0F ; |..8.....|
+    EQUB &00, &80, &05, &0F ; |..8.....|
     END_SPRITE sprite_address, 4, 8
 }
 ; Object sprite 3: 8x8 pixels, &1155.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &30, &30, &00                                     ; |..4444..|
-    EQUB &10, &00, &00, &20                                     ; |.4....4.|
-    EQUB &20, &00, &00, &10                                     ; |4......4|
-    EQUB &20, &10, &20, &10                                     ; |4..44..4|
-    EQUB &20, &10, &20, &10                                     ; |4..44..4|
-    EQUB &20, &00, &00, &10                                     ; |4......4|
-    EQUB &10, &00, &00, &20                                     ; |.4....4.|
-    EQUB &00, &30, &30, &00                                     ; |..4444..|
+    EQUB &00, "00", &00     ; |..4444..|
+    EQUB &10, &00, &00, " " ; |.4....4.|
+    EQUB " ", &00, &00, &10 ; |4......4|
+    EQUB " ", &10, " ", &10 ; |4..44..4|
+    EQUB " ", &10, " ", &10 ; |4..44..4|
+    EQUB " ", &00, &00, &10 ; |4......4|
+    EQUB &10, &00, &00, " " ; |.4....4.|
+    EQUB &00, "00", &00     ; |..4444..|
     END_SPRITE sprite_address, 4, 8
 }
 ; Object sprite 4: 8x8 pixels, &1175.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &40, &C0, &C0, &00                                     ; |.88888..|
-    EQUB &40, &10, &40, &20                                     ; |.8.4.84.|
-    EQUB &40, &30, &60, &20                                     ; |.844484.|
-    EQUB &40, &10, &40, &20                                     ; |.8.4.84.|
-    EQUB &40, &10, &40, &20                                     ; |.8.4.84.|
-    EQUB &40, &10, &40, &20                                     ; |.8.4.84.|
-    EQUB &40, &C0, &C0, &20                                     ; |.888884.|
-    EQUB &00, &30, &30, &20                                     ; |..44444.|
+    EQUB "@", &C0, &C0, &00 ; |.88888..|
+    EQUB "@", &10, "@ "     ; |.8.4.84.|
+    EQUB "@0` "             ; |.844484.|
+    EQUB "@", &10, "@ "     ; |.8.4.84.|
+    EQUB "@", &10, "@ "     ; |.8.4.84.|
+    EQUB "@", &10, "@ "     ; |.8.4.84.|
+    EQUB "@", &C0, &C0, " " ; |.888884.|
+    EQUB &00, "00 "         ; |..44444.|
     END_SPRITE sprite_address, 4, 8
 }
 .level4_object_sprite_a
@@ -1266,54 +1267,54 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &00, &01, &03, &00, &00, &00, &00, &00                     ; |...111..........|
-    EQUB &00, &03, &03, &02, &00, &00, &00, &00                     ; |..11111.........|
-    EQUB &01, &07, &03, &03, &00, &00, &00, &00                     ; |.1131111........|
-    EQUB &01, &0F, &03, &03, &02, &00, &00, &00                     ; |.13311111.......|
-    EQUB &01, &0E, &03, &03, &02, &00, &00, &00                     ; |.13211111.......|
-    EQUB &01, &0C, &03, &03, &03, &00, &00, &00                     ; |.122111111......|
-    EQUB &01, &0D, &03, &03, &03, &00, &00, &00                     ; |.123111111......|
-    EQUB &01, &0F, &03, &03, &03, &00, &00, &00                     ; |.133111111......|
-    EQUB &01, &0F, &03, &03, &03, &00, &00, &00                     ; |.133111111......|
-    EQUB &01, &0F, &03, &03, &03, &02, &00, &00                     ; |.1331111111.....|
-    EQUB &01, &0F, &03, &03, &03, &02, &00, &00                     ; |.1331111111.....|
-    EQUB &01, &0F, &03, &03, &03, &02, &00, &00                     ; |.1331111111.....|
-    EQUB &01, &0F, &03, &03, &02, &03, &00, &00                     ; |.13311111.11....|
-    EQUB &01, &0B, &03, &03, &02, &01, &02, &00                     ; |.13111111..11...|
-    EQUB &01, &0B, &03, &03, &00, &00, &00, &00                     ; |.1311111........|
-    EQUB &01, &03, &00, &03, &00, &00, &00, &00                     ; |.111..11........|
-    EQUB &01, &02, &03, &01, &02, &00, &00, &00                     ; |.11.11.11.......|
-    EQUB &00, &02, &03, &01, &02, &00, &00, &00                     ; |..1.11.11.......|
-    EQUB &00, &02, &03, &01, &02, &00, &00, &00                     ; |..1.11.11.......|
-    EQUB &00, &02, &03, &01, &02, &00, &00, &00                     ; |..1.11.11.......|
-    EQUB &00, &02, &03, &01, &02, &00, &00, &00                     ; |..1.11.11.......|
-    EQUB &00, &02, &03, &01, &02, &00, &00, &00                     ; |..1.11.11.......|
-    EQUB &00, &01, &02, &03, &02, &00, &00, &00                     ; |...11.111.......|
-    EQUB &02, &03, &02, &03, &02, &00, &00, &00                     ; |1.111.111.......|
-    EQUB &03, &03, &01, &03, &02, &00, &00, &00                     ; |1111.1111.......|
-    EQUB &01, &02, &03, &03, &02, &00, &00, &00                     ; |.11.11111.......|
-    EQUB &03, &01, &03, &03, &02, &00, &00, &00                     ; |11.111111.......|
-    EQUB &02, &03, &03, &03, &02, &00, &00, &00                     ; |1.1111111.......|
-    EQUB &00, &03, &03, &03, &02, &00, &00, &00                     ; |..1111111.......|
-    EQUB &00, &03, &03, &03, &02, &00, &00, &00                     ; |..1111111.......|
-    EQUB &00, &03, &03, &03, &02, &00, &00, &00                     ; |..1111111.......|
-    EQUB &00, &03, &03, &03, &02, &00, &00, &00                     ; |..1111111.......|
-    EQUB &00, &03, &03, &03, &02, &00, &00, &00                     ; |..1111111.......|
-    EQUB &00, &03, &03, &03, &02, &00, &00, &00                     ; |..1111111.......|
-    EQUB &00, &03, &03, &03, &02, &02, &00, &00                     ; |..1111111.1.....|
-    EQUB &00, &03, &03, &03, &02, &03, &00, &00                     ; |..1111111.11....|
-    EQUB &00, &03, &03, &03, &02, &01, &02, &00                     ; |..1111111..11...|
-    EQUB &00, &03, &03, &03, &02, &00, &02, &00                     ; |..1111111...1...|
-    EQUB &01, &03, &03, &03, &02, &01, &03, &00                     ; |.11111111..111..|
-    EQUB &01, &03, &03, &03, &02, &01, &03, &00                     ; |.11111111..111..|
-    EQUB &01, &03, &03, &03, &03, &00, &02, &00                     ; |.111111111..1...|
-    EQUB &01, &03, &03, &03, &03, &00, &00, &00                     ; |.111111111......|
-    EQUB &01, &03, &03, &03, &03, &00, &00, &00                     ; |.111111111......|
-    EQUB &01, &03, &03, &03, &03, &00, &00, &00                     ; |.111111111......|
-    EQUB &03, &03, &03, &03, &03, &02, &00, &00                     ; |11111111111.....|
-    EQUB &03, &03, &03, &03, &03, &03, &00, &00                     ; |111111111111....|
-    EQUB &03, &03, &03, &03, &03, &03, &02, &00                     ; |1111111111111...|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB &00, &01, &03, &00, &00, &00, &00, &00 ; |...111..........|
+    EQUB &00, &03, &03, &02, &00, &00, &00, &00 ; |..11111.........|
+    EQUB &01, &07, &03, &03, &00, &00, &00, &00 ; |.1131111........|
+    EQUB &01, &0F, &03, &03, &02, &00, &00, &00 ; |.13311111.......|
+    EQUB &01, &0E, &03, &03, &02, &00, &00, &00 ; |.13211111.......|
+    EQUB &01, &0C, &03, &03, &03, &00, &00, &00 ; |.122111111......|
+    EQUB &01, &0D, &03, &03, &03, &00, &00, &00 ; |.123111111......|
+    EQUB &01, &0F, &03, &03, &03, &00, &00, &00 ; |.133111111......|
+    EQUB &01, &0F, &03, &03, &03, &00, &00, &00 ; |.133111111......|
+    EQUB &01, &0F, &03, &03, &03, &02, &00, &00 ; |.1331111111.....|
+    EQUB &01, &0F, &03, &03, &03, &02, &00, &00 ; |.1331111111.....|
+    EQUB &01, &0F, &03, &03, &03, &02, &00, &00 ; |.1331111111.....|
+    EQUB &01, &0F, &03, &03, &02, &03, &00, &00 ; |.13311111.11....|
+    EQUB &01, &0B, &03, &03, &02, &01, &02, &00 ; |.13111111..11...|
+    EQUB &01, &0B, &03, &03, &00, &00, &00, &00 ; |.1311111........|
+    EQUB &01, &03, &00, &03, &00, &00, &00, &00 ; |.111..11........|
+    EQUB &01, &02, &03, &01, &02, &00, &00, &00 ; |.11.11.11.......|
+    EQUB &00, &02, &03, &01, &02, &00, &00, &00 ; |..1.11.11.......|
+    EQUB &00, &02, &03, &01, &02, &00, &00, &00 ; |..1.11.11.......|
+    EQUB &00, &02, &03, &01, &02, &00, &00, &00 ; |..1.11.11.......|
+    EQUB &00, &02, &03, &01, &02, &00, &00, &00 ; |..1.11.11.......|
+    EQUB &00, &02, &03, &01, &02, &00, &00, &00 ; |..1.11.11.......|
+    EQUB &00, &01, &02, &03, &02, &00, &00, &00 ; |...11.111.......|
+    EQUB &02, &03, &02, &03, &02, &00, &00, &00 ; |1.111.111.......|
+    EQUB &03, &03, &01, &03, &02, &00, &00, &00 ; |1111.1111.......|
+    EQUB &01, &02, &03, &03, &02, &00, &00, &00 ; |.11.11111.......|
+    EQUB &03, &01, &03, &03, &02, &00, &00, &00 ; |11.111111.......|
+    EQUB &02, &03, &03, &03, &02, &00, &00, &00 ; |1.1111111.......|
+    EQUB &00, &03, &03, &03, &02, &00, &00, &00 ; |..1111111.......|
+    EQUB &00, &03, &03, &03, &02, &00, &00, &00 ; |..1111111.......|
+    EQUB &00, &03, &03, &03, &02, &00, &00, &00 ; |..1111111.......|
+    EQUB &00, &03, &03, &03, &02, &00, &00, &00 ; |..1111111.......|
+    EQUB &00, &03, &03, &03, &02, &00, &00, &00 ; |..1111111.......|
+    EQUB &00, &03, &03, &03, &02, &00, &00, &00 ; |..1111111.......|
+    EQUB &00, &03, &03, &03, &02, &02, &00, &00 ; |..1111111.1.....|
+    EQUB &00, &03, &03, &03, &02, &03, &00, &00 ; |..1111111.11....|
+    EQUB &00, &03, &03, &03, &02, &01, &02, &00 ; |..1111111..11...|
+    EQUB &00, &03, &03, &03, &02, &00, &02, &00 ; |..1111111...1...|
+    EQUB &01, &03, &03, &03, &02, &01, &03, &00 ; |.11111111..111..|
+    EQUB &01, &03, &03, &03, &02, &01, &03, &00 ; |.11111111..111..|
+    EQUB &01, &03, &03, &03, &03, &00, &02, &00 ; |.111111111..1...|
+    EQUB &01, &03, &03, &03, &03, &00, &00, &00 ; |.111111111......|
+    EQUB &01, &03, &03, &03, &03, &00, &00, &00 ; |.111111111......|
+    EQUB &01, &03, &03, &03, &03, &00, &00, &00 ; |.111111111......|
+    EQUB &03, &03, &03, &03, &03, &02, &00, &00 ; |11111111111.....|
+    EQUB &03, &03, &03, &03, &03, &03, &00, &00 ; |111111111111....|
+    EQUB &03, &03, &03, &03, &03, &03, &02, &00 ; |1111111111111...|
     END_SPRITE sprite_address, 8, 48
 }
 .level4_object_sprite_b
@@ -1321,60 +1322,60 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &00, &01, &02, &00, &00, &01, &02, &00                     ; |...11......11...|
-    EQUB &00, &01, &02, &00, &00, &01, &02, &00                     ; |...11......11...|
-    EQUB &00, &01, &03, &03, &03, &03, &02, &00                     ; |...1111111111...|
-    EQUB &00, &00, &03, &03, &03, &03, &00, &00                     ; |....11111111....|
-    EQUB &00, &01, &07, &0B, &07, &0B, &02, &00                     ; |...1133113311...|
-    EQUB &00, &03, &0F, &0B, &07, &0F, &03, &00                     ; |..113331133311..|
-    EQUB &00, &07, &0C, &0B, &07, &0C, &0B, &00                     ; |..132231132231..|
-    EQUB &00, &07, &0C, &0B, &07, &0C, &0B, &00                     ; |..132231132231..|
-    EQUB &00, &07, &0F, &0B, &07, &0F, &0B, &00                     ; |..133331133331..|
-    EQUB &00, &01, &0F, &0F, &0F, &0F, &02, &00                     ; |...1333333331...|
-    EQUB &00, &00, &07, &0F, &0F, &0B, &00, &00                     ; |....13333331....|
-    EQUB &00, &00, &07, &0C, &0C, &0B, &00, &00                     ; |....13222231....|
-    EQUB &00, &00, &06, &0F, &0F, &09, &00, &00                     ; |....12333321....|
-    EQUB &01, &02, &07, &0F, &0F, &0B, &01, &02                     ; |.11.13333331.11.|
-    EQUB &03, &03, &01, &0B, &07, &02, &03, &03                     ; |1111.131131.1111|
-    EQUB &03, &03, &02, &03, &03, &01, &03, &03                     ; |11111.1111.11111|
-    EQUB &03, &03, &03, &01, &02, &03, &03, &03                     ; |111111.11.111111|
-    EQUB &03, &03, &03, &02, &01, &03, &03, &03                     ; |1111111..1111111|
-    EQUB &03, &03, &03, &03, &03, &03, &03, &03                     ; |1111111111111111|
-    EQUB &03, &01, &03, &03, &03, &03, &02, &03                     ; |11.1111111111.11|
-    EQUB &03, &01, &03, &03, &03, &03, &02, &03                     ; |11.1111111111.11|
-    EQUB &03, &01, &03, &07, &0B, &03, &02, &03                     ; |11.1111331111.11|
-    EQUB &03, &01, &03, &07, &0B, &03, &02, &03                     ; |11.1111331111.11|
-    EQUB &03, &01, &03, &07, &0B, &03, &02, &03                     ; |11.1111331111.11|
-    EQUB &03, &01, &03, &07, &0B, &03, &02, &03                     ; |11.1111331111.11|
-    EQUB &07, &00, &03, &07, &0B, &03, &00, &0B                     ; |13..11133111..31|
-    EQUB &0F, &00, &03, &07, &0B, &03, &00, &0F                     ; |33..11133111..33|
-    EQUB &0F, &0A, &03, &07, &0B, &03, &05, &0F                     ; |333.11133111.333|
-    EQUB &0F, &0A, &03, &07, &0B, &03, &05, &0F                     ; |333.11133111.333|
-    EQUB &0A, &0A, &03, &03, &03, &03, &05, &05                     ; |3.3.11111111.3.3|
-    EQUB &0A, &00, &03, &03, &03, &03, &00, &05                     ; |3...11111111...3|
-    EQUB &00, &01, &03, &03, &03, &03, &02, &00                     ; |...1111111111...|
-    EQUB &00, &01, &03, &02, &01, &03, &02, &00                     ; |...1111..1111...|
-    EQUB &00, &01, &03, &02, &01, &03, &02, &00                     ; |...1111..1111...|
-    EQUB &00, &01, &03, &00, &00, &03, &02, &00                     ; |...111....111...|
-    EQUB &00, &01, &03, &00, &00, &03, &02, &00                     ; |...111....111...|
-    EQUB &00, &01, &03, &00, &00, &03, &02, &00                     ; |...111....111...|
-    EQUB &00, &01, &03, &00, &00, &03, &02, &00                     ; |...111....111...|
-    EQUB &00, &01, &03, &00, &00, &03, &02, &00                     ; |...111....111...|
-    EQUB &00, &01, &03, &02, &01, &03, &02, &00                     ; |...1111..1111...|
-    EQUB &00, &01, &03, &02, &01, &03, &02, &00                     ; |...1111..1111...|
-    EQUB &00, &01, &03, &02, &01, &03, &02, &00                     ; |...1111..1111...|
-    EQUB &00, &01, &03, &00, &00, &03, &02, &00                     ; |...111....111...|
-    EQUB &01, &03, &03, &00, &00, &03, &03, &02                     ; |.11111....11111.|
-    EQUB &03, &03, &02, &00, &00, &01, &03, &03                     ; |11111......11111|
-    EQUB &03, &03, &02, &00, &00, &01, &03, &03                     ; |11111......11111|
-    EQUB &03, &03, &00, &00, &00, &00, &03, &03                     ; |1111........1111|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB &00, &01, &02, &00, &00, &01, &02, &00 ; |...11......11...|
+    EQUB &00, &01, &02, &00, &00, &01, &02, &00 ; |...11......11...|
+    EQUB &00, &01, &03, &03, &03, &03, &02, &00 ; |...1111111111...|
+    EQUB &00, &00, &03, &03, &03, &03, &00, &00 ; |....11111111....|
+    EQUB &00, &01, &07, &0B, &07, &0B, &02, &00 ; |...1133113311...|
+    EQUB &00, &03, &0F, &0B, &07, &0F, &03, &00 ; |..113331133311..|
+    EQUB &00, &07, &0C, &0B, &07, &0C, &0B, &00 ; |..132231132231..|
+    EQUB &00, &07, &0C, &0B, &07, &0C, &0B, &00 ; |..132231132231..|
+    EQUB &00, &07, &0F, &0B, &07, &0F, &0B, &00 ; |..133331133331..|
+    EQUB &00, &01, &0F, &0F, &0F, &0F, &02, &00 ; |...1333333331...|
+    EQUB &00, &00, &07, &0F, &0F, &0B, &00, &00 ; |....13333331....|
+    EQUB &00, &00, &07, &0C, &0C, &0B, &00, &00 ; |....13222231....|
+    EQUB &00, &00, &06, &0F, &0F, &09, &00, &00 ; |....12333321....|
+    EQUB &01, &02, &07, &0F, &0F, &0B, &01, &02 ; |.11.13333331.11.|
+    EQUB &03, &03, &01, &0B, &07, &02, &03, &03 ; |1111.131131.1111|
+    EQUB &03, &03, &02, &03, &03, &01, &03, &03 ; |11111.1111.11111|
+    EQUB &03, &03, &03, &01, &02, &03, &03, &03 ; |111111.11.111111|
+    EQUB &03, &03, &03, &02, &01, &03, &03, &03 ; |1111111..1111111|
+    EQUB &03, &03, &03, &03, &03, &03, &03, &03 ; |1111111111111111|
+    EQUB &03, &01, &03, &03, &03, &03, &02, &03 ; |11.1111111111.11|
+    EQUB &03, &01, &03, &03, &03, &03, &02, &03 ; |11.1111111111.11|
+    EQUB &03, &01, &03, &07, &0B, &03, &02, &03 ; |11.1111331111.11|
+    EQUB &03, &01, &03, &07, &0B, &03, &02, &03 ; |11.1111331111.11|
+    EQUB &03, &01, &03, &07, &0B, &03, &02, &03 ; |11.1111331111.11|
+    EQUB &03, &01, &03, &07, &0B, &03, &02, &03 ; |11.1111331111.11|
+    EQUB &07, &00, &03, &07, &0B, &03, &00, &0B ; |13..11133111..31|
+    EQUB &0F, &00, &03, &07, &0B, &03, &00, &0F ; |33..11133111..33|
+    EQUB &0F, &0A, &03, &07, &0B, &03, &05, &0F ; |333.11133111.333|
+    EQUB &0F, &0A, &03, &07, &0B, &03, &05, &0F ; |333.11133111.333|
+    EQUB &0A, &0A, &03, &03, &03, &03, &05, &05 ; |3.3.11111111.3.3|
+    EQUB &0A, &00, &03, &03, &03, &03, &00, &05 ; |3...11111111...3|
+    EQUB &00, &01, &03, &03, &03, &03, &02, &00 ; |...1111111111...|
+    EQUB &00, &01, &03, &02, &01, &03, &02, &00 ; |...1111..1111...|
+    EQUB &00, &01, &03, &02, &01, &03, &02, &00 ; |...1111..1111...|
+    EQUB &00, &01, &03, &00, &00, &03, &02, &00 ; |...111....111...|
+    EQUB &00, &01, &03, &00, &00, &03, &02, &00 ; |...111....111...|
+    EQUB &00, &01, &03, &00, &00, &03, &02, &00 ; |...111....111...|
+    EQUB &00, &01, &03, &00, &00, &03, &02, &00 ; |...111....111...|
+    EQUB &00, &01, &03, &00, &00, &03, &02, &00 ; |...111....111...|
+    EQUB &00, &01, &03, &02, &01, &03, &02, &00 ; |...1111..1111...|
+    EQUB &00, &01, &03, &02, &01, &03, &02, &00 ; |...1111..1111...|
+    EQUB &00, &01, &03, &02, &01, &03, &02, &00 ; |...1111..1111...|
+    EQUB &00, &01, &03, &00, &00, &03, &02, &00 ; |...111....111...|
+    EQUB &01, &03, &03, &00, &00, &03, &03, &02 ; |.11111....11111.|
+    EQUB &03, &03, &02, &00, &00, &01, &03, &03 ; |11111......11111|
+    EQUB &03, &03, &02, &00, &00, &01, &03, &03 ; |11111......11111|
+    EQUB &03, &03, &00, &00, &00, &00, &03, &03 ; |1111........1111|
     END_SPRITE sprite_address, 8, 48
 }
 
 .player_death_palette
-    EQUB &07, &16, &22, &33, &41, &51, &61, &71, &80, &90, &A0, &B0 ; &1495  .."3AQaq....
-    EQUB &C5, &D5, &E5, &F5                                 ; &14A1  ....
+    EQUB &07, &16, """3AQaq", &80, &90, &A0, &B0 ; &1495  .."3AQaq....
+    EQUB &C5, &D5, &E5, &F5                      ; &14A1  ....
 
 ; Packed staircase-step animation: 16 frames per table, 16 bytes per frame.
 ; unpack_four_staircase_step_scanlines expands each byte into four consecutive scanlines.
@@ -1432,7 +1433,7 @@ ORG &0A00
 ; |..888888|
 ; |..888888|
 ; |.8888888|
-    EQUB &00, &00, &00, &00, &7A, &AA, &F0, &00, &00, &01, &01, &7F, &BF, &FF, &3F, &FF
+    EQUB &00, &00, &00, &00, "z", &AA, &F0, &00, &00, &01, &01, &7F, &BF, &FF, "?", &FF
 ; Frame 3: 8x16 pixels, &14D5.
 ; |.....888|
 ; |.....888|
@@ -1450,7 +1451,7 @@ ORG &0A00
 ; |...88888|
 ; |..888888|
 ; |..888888|
-    EQUB &00, &00, &00, &00, &5E, &AA, &FC, &00, &00, &00, &00, &5F, &AF, &FF, &0F, &FF
+    EQUB &00, &00, &00, &00, "^", &AA, &FC, &00, &00, &00, &00, "_", &AF, &FF, &0F, &FF
 ; Frame 4: 8x16 pixels, &14E5.
 ; |.....888|
 ; |....8888|
@@ -1468,7 +1469,7 @@ ORG &0A00
 ; |..888888|
 ; |..888888|
 ; |.8888888|
-    EQUB &00, &00, &01, &55, &7F, &00, &FF, &00, &00, &01, &55, &7F, &03, &FF, &03, &FF
+    EQUB &00, &00, &01, "U", &7F, &00, &FF, &00, &00, &01, "U", &7F, &03, &FF, &03, &FF
 ; Frame 5: 8x16 pixels, &14F5.
 ; |.....888|
 ; |.....888|
@@ -1486,7 +1487,7 @@ ORG &0A00
 ; |...88888|
 ; |..888888|
 ; |..888888|
-    EQUB &00, &00, &00, &55, &5F, &C0, &FF, &C0, &00, &00, &55, &5F, &00, &FF, &00, &FF
+    EQUB &00, &00, &00, "U_", &C0, &FF, &C0, &00, &00, "U_", &00, &FF, &00, &FF
 ; Frame 6: 8x16 pixels, &1505.
 ; |......88|
 ; |.....888|
@@ -1504,7 +1505,7 @@ ORG &0A00
 ; |...88888|
 ; |...88888|
 ; |..888888|
-    EQUB &00, &00, &00, &15, &17, &F0, &FF, &F0, &00, &00, &55, &57, &00, &3F, &00, &3F
+    EQUB &00, &00, &00, &15, &17, &F0, &FF, &F0, &00, &00, "UW", &00, "?", &00, "?"
 ; Frame 7: 8x16 pixels, &1515.
 ; |......88|
 ; |......88|
@@ -1522,7 +1523,7 @@ ORG &0A00
 ; |...8....|
 ; |...88888|
 ; |...88888|
-    EQUB &00, &00, &00, &05, &05, &FC, &FF, &FC, &00, &00, &55, &55, &00, &0F, &00, &0F
+    EQUB &00, &00, &00, &05, &05, &FC, &FF, &FC, &00, &00, "UU", &00, &0F, &00, &0F
 ; Frame 8: 8x16 pixels, &1525.
 ; |......88|
 ; |.....888|
@@ -1576,7 +1577,7 @@ ORG &0A00
 ; |..8.....|
 ; |..8.....|
 ; |..8.....|
-    EQUB &00, &00, &00, &01, &01, &7F, &BF, &FF, &00, &00, &7A, &AA, &F0, &00, &F0, &00
+    EQUB &00, &00, &00, &01, &01, &7F, &BF, &FF, &00, &00, "z", &AA, &F0, &00, &F0, &00
 ; Frame 11: 8x16 pixels, &1555.
 ; |......8.|
 ; |......8.|
@@ -1594,7 +1595,7 @@ ORG &0A00
 ; |..8.....|
 ; |..8.....|
 ; |..8.....|
-    EQUB &00, &00, &00, &00, &00, &5F, &AF, &FF, &00, &00, &5E, &AA, &FC, &00, &FC, &00
+    EQUB &00, &00, &00, &00, &00, "_", &AF, &FF, &00, &00, "^", &AA, &FC, &00, &FC, &00
 ; Frame 12: 8x16 pixels, &1565.
 ; |.....8..|
 ; |.....8..|
@@ -1612,7 +1613,7 @@ ORG &0A00
 ; |.8......|
 ; |.8......|
 ; |.8......|
-    EQUB &00, &00, &00, &01, &55, &7F, &03, &FF, &01, &55, &7F, &00, &FF, &00, &FF, &00
+    EQUB &00, &00, &00, &01, "U", &7F, &03, &FF, &01, "U", &7F, &00, &FF, &00, &FF, &00
 ; Frame 13: 8x16 pixels, &1575.
 ; |.....8..|
 ; |.....8..|
@@ -1630,7 +1631,7 @@ ORG &0A00
 ; |.8......|
 ; |.8......|
 ; |.8......|
-    EQUB &00, &00, &00, &00, &55, &5F, &00, &FF, &00, &55, &5F, &C0, &FF, &C0, &FF, &C0
+    EQUB &00, &00, &00, &00, "U_", &00, &FF, &00, "U_", &C0, &FF, &C0, &FF, &C0
 ; Frame 14: 8x16 pixels, &1585.
 ; |.....8..|
 ; |.....8..|
@@ -1648,7 +1649,7 @@ ORG &0A00
 ; |.8888888|
 ; |.8......|
 ; |.8......|
-    EQUB &00, &00, &00, &00, &55, &57, &00, &3F, &00, &15, &17, &F0, &FF, &F0, &FF, &F0
+    EQUB &00, &00, &00, &00, "UW", &00, "?", &00, &15, &17, &F0, &FF, &F0, &FF, &F0
 ; Frame 15: 8x16 pixels, &1595.
 ; |.....8..|
 ; |.....8..|
@@ -1666,7 +1667,7 @@ ORG &0A00
 ; |..888888|
 ; |.8888888|
 ; |.8......|
-    EQUB &00, &00, &00, &00, &55, &55, &00, &0F, &00, &05, &05, &FC, &FF, &FC, &FF, &FC
+    EQUB &00, &00, &00, &00, "UU", &00, &0F, &00, &05, &05, &FC, &FF, &FC, &FF, &FC
 .staircase_step_animation_frames_b
 ; Frame 0: 8x16 pixels, &15A5.
 ; |...8....|
@@ -1685,7 +1686,7 @@ ORG &0A00
 ; |8888888.|
 ; |8888888.|
 ; |88888888|
-    EQUB &00, &03, &55, &57, &00, &00, &00, &00, &FF, &FF, &FF, &FF, &2B, &FF, &00, &2B
+    EQUB &00, &03, "UW", &00, &00, &00, &00, &FF, &FF, &FF, &FF, "+", &FF, &00, "+"
 ; Frame 1: 8x16 pixels, &15B5.
 ; |8888....|
 ; |...8....|
@@ -1703,7 +1704,7 @@ ORG &0A00
 ; |888888..|
 ; |8888888.|
 ; |8888888.|
-    EQUB &C0, &00, &D5, &55, &00, &00, &00, &00, &FF, &FF, &FF, &FF, &0A, &FF, &00, &0A
+    EQUB &C0, &00, &D5, "U", &00, &00, &00, &00, &FF, &FF, &FF, &FF, &0A, &FF, &00, &0A
 ; Frame 2: 8x16 pixels, &15C5.
 ; |888.....|
 ; |8888....|
@@ -1721,7 +1722,7 @@ ORG &0A00
 ; |888888..|
 ; |888888..|
 ; |8888888.|
-    EQUB &F0, &00, &B5, &55, &00, &00, &00, &00, &3F, &FF, &7F, &FF, &02, &BF, &00, &02
+    EQUB &F0, &00, &B5, "U", &00, &00, &00, &00, "?", &FF, &7F, &FF, &02, &BF, &00, &02
 ; Frame 3: 8x16 pixels, &15D5.
 ; |888.....|
 ; |888.....|
@@ -1739,7 +1740,7 @@ ORG &0A00
 ; |88888...|
 ; |888888..|
 ; |888888..|
-    EQUB &FC, &00, &AD, &55, &00, &00, &00, &00, &0F, &FF, &5F, &FF, &00, &AF, &00, &00
+    EQUB &FC, &00, &AD, "U", &00, &00, &00, &00, &0F, &FF, "_", &FF, &00, &AF, &00, &00
 ; Frame 4: 8x16 pixels, &15E5.
 ; |888.....|
 ; |8888....|
@@ -1793,7 +1794,7 @@ ORG &0A00
 ; |88888...|
 ; |88888...|
 ; |888888..|
-    EQUB &FF, &F0, &2B, &F0, &00, &2A, &00, &00, &00, &3F, &00, &3F, &AA, &AB, &00, &00
+    EQUB &FF, &F0, "+", &F0, &00, "*", &00, &00, &00, "?", &00, "?", &AA, &AB, &00, &00
 ; Frame 7: 8x16 pixels, &1615.
 ; |88......|
 ; |88......|
@@ -1829,7 +1830,7 @@ ORG &0A00
 ; |.....8..|
 ; |.....8..|
 ; |888888..|
-    EQUB &FF, &FF, &2B, &FF, &00, &2B, &00, &00, &00, &03, &00, &03, &55, &57, &00, &00
+    EQUB &FF, &FF, "+", &FF, &00, "+", &00, &00, &00, &03, &00, &03, "UW", &00, &00
 ; Frame 9: 8x16 pixels, &1635.
 ; |88......|
 ; |88......|
@@ -1847,7 +1848,7 @@ ORG &0A00
 ; |.....8..|
 ; |.....8..|
 ; |.....8..|
-    EQUB &FF, &FF, &0A, &FF, &00, &0A, &00, &00, &C0, &00, &C0, &00, &D5, &55, &00, &00
+    EQUB &FF, &FF, &0A, &FF, &00, &0A, &00, &00, &C0, &00, &C0, &00, &D5, "U", &00, &00
 ; Frame 10: 8x16 pixels, &1645.
 ; |.8......|
 ; |88......|
@@ -1865,7 +1866,7 @@ ORG &0A00
 ; |.....8..|
 ; |.....8..|
 ; |.....8..|
-    EQUB &7F, &FF, &02, &BF, &00, &02, &00, &00, &F0, &00, &F0, &00, &B5, &55, &00, &00
+    EQUB &7F, &FF, &02, &BF, &00, &02, &00, &00, &F0, &00, &F0, &00, &B5, "U", &00, &00
 ; Frame 11: 8x16 pixels, &1655.
 ; |.8......|
 ; |.8......|
@@ -1883,7 +1884,7 @@ ORG &0A00
 ; |.....8..|
 ; |.....8..|
 ; |.....8..|
-    EQUB &5F, &FF, &00, &AF, &00, &00, &00, &00, &FC, &00, &FC, &00, &AD, &55, &00, &00
+    EQUB "_", &FF, &00, &AF, &00, &00, &00, &00, &FC, &00, &FC, &00, &AD, "U", &00, &00
 ; Frame 12: 8x16 pixels, &1665.
 ; |..8.....|
 ; |..8.....|
@@ -1937,7 +1938,7 @@ ORG &0A00
 ; |8888888.|
 ; |......8.|
 ; |......8.|
-    EQUB &00, &3F, &AA, &AB, &00, &00, &00, &00, &FF, &F0, &FF, &F0, &2B, &F0, &00, &2A
+    EQUB &00, "?", &AA, &AB, &00, &00, &00, &00, &FF, &F0, &FF, &F0, "+", &F0, &00, "*"
 ; Frame 15: 8x16 pixels, &1695.
 ; |..8.....|
 ; |..8.....|
@@ -1962,27 +1963,27 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &00, &00, &0C, &0C, &0C, &08, &00, &00                     ; |....2222222.....|
-    EQUB &00, &04, &0C, &0C, &0C, &0C, &00, &00                     ; |...222222222....|
-    EQUB &00, &0C, &00, &04, &00, &04, &08, &00                     ; |..22...2...22...|
-    EQUB &04, &08, &00, &04, &00, &00, &0C, &00                     ; |.22....2....22..|
-    EQUB &04, &08, &0C, &04, &04, &08, &0C, &00                     ; |.22.22.2.22.22..|
-    EQUB &04, &08, &04, &04, &04, &00, &0C, &00                     ; |.22..2.2.2..22..|
-    EQUB &04, &0C, &00, &04, &00, &04, &0C, &00                     ; |.222...2...222..|
-    EQUB &00, &0C, &0C, &0C, &0C, &0C, &08, &00                     ; |..22222222222...|
-    EQUB &00, &0C, &0C, &04, &04, &0C, &08, &00                     ; |..2222.2.2222...|
-    EQUB &00, &04, &08, &04, &00, &0C, &00, &00                     ; |...22..2..22....|
-    EQUB &00, &04, &0C, &0C, &0C, &0C, &00, &00                     ; |...222222222....|
-    EQUB &00, &04, &04, &04, &04, &04, &00, &00                     ; |...2.2.2.2.2....|
-    EQUB &00, &04, &00, &00, &00, &04, &00, &00                     ; |...2.......2....|
-    EQUB &00, &04, &08, &08, &08, &0C, &00, &00                     ; |...22.2.2.22....|
-    EQUB &00, &00, &0C, &0C, &0C, &08, &00, &00                     ; |....2222222.....|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB &00, &00, &0C, &0C, &0C, &08, &00, &00 ; |....2222222.....|
+    EQUB &00, &04, &0C, &0C, &0C, &0C, &00, &00 ; |...222222222....|
+    EQUB &00, &0C, &00, &04, &00, &04, &08, &00 ; |..22...2...22...|
+    EQUB &04, &08, &00, &04, &00, &00, &0C, &00 ; |.22....2....22..|
+    EQUB &04, &08, &0C, &04, &04, &08, &0C, &00 ; |.22.22.2.22.22..|
+    EQUB &04, &08, &04, &04, &04, &00, &0C, &00 ; |.22..2.2.2..22..|
+    EQUB &04, &0C, &00, &04, &00, &04, &0C, &00 ; |.222...2...222..|
+    EQUB &00, &0C, &0C, &0C, &0C, &0C, &08, &00 ; |..22222222222...|
+    EQUB &00, &0C, &0C, &04, &04, &0C, &08, &00 ; |..2222.2.2222...|
+    EQUB &00, &04, &08, &04, &00, &0C, &00, &00 ; |...22..2..22....|
+    EQUB &00, &04, &0C, &0C, &0C, &0C, &00, &00 ; |...222222222....|
+    EQUB &00, &04, &04, &04, &04, &04, &00, &00 ; |...2.2.2.2.2....|
+    EQUB &00, &04, &00, &00, &00, &04, &00, &00 ; |...2.......2....|
+    EQUB &00, &04, &08, &08, &08, &0C, &00, &00 ; |...22.2.2.22....|
+    EQUB &00, &00, &0C, &0C, &0C, &08, &00, &00 ; |....2222222.....|
     END_SPRITE sprite_address, 8, 16
 }
 
 .game_palette_values
-    EQUB &07, &16, &22, &33, &41, &56, &62, &73, &80, &96, &A2, &B3
+    EQUB &07, &16, """3AVbs", &80, &96, &A2, &B3
     EQUB &C5, &D6, &E2, &F3
 
 .staircase_step_background_tile
@@ -1990,14 +1991,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &10                                             ; |...4|
-    EQUB &00, &10                                             ; |...4|
-    EQUB &00, &30                                             ; |..44|
-    EQUB &00, &30                                             ; |..44|
-    EQUB &10, &30                                             ; |.444|
-    EQUB &10, &30                                             ; |.444|
-    EQUB &30, &30                                             ; |4444|
-    EQUB &30, &30                                             ; |4444|
+    EQUB &00, &10 ; |...4|
+    EQUB &00, &10 ; |...4|
+    EQUB &00, "0" ; |..44|
+    EQUB &00, "0" ; |..44|
+    EQUB &10, "0" ; |.444|
+    EQUB &10, "0" ; |.444|
+    EQUB "00"     ; |4444|
+    EQUB "00"     ; |4444|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 
@@ -2006,42 +2007,42 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &20, &00                                             ; |4...|
-    EQUB &20, &00                                             ; |4...|
-    EQUB &30, &00                                             ; |44..|
-    EQUB &30, &00                                             ; |44..|
-    EQUB &30, &20                                             ; |444.|
-    EQUB &30, &20                                             ; |444.|
-    EQUB &30, &30                                             ; |4444|
-    EQUB &30, &30                                             ; |4444|
+    EQUB " ", &00 ; |4...|
+    EQUB " ", &00 ; |4...|
+    EQUB "0", &00 ; |44..|
+    EQUB "0", &00 ; |44..|
+    EQUB "0 "     ; |444.|
+    EQUB "0 "     ; |444.|
+    EQUB "00"     ; |4444|
+    EQUB "00"     ; |4444|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Level background tile 1: 4x8 pixels, &1755.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &30, &30                                             ; |4444|
-    EQUB &30, &30                                             ; |4444|
-    EQUB &10, &30                                             ; |.444|
-    EQUB &10, &30                                             ; |.444|
-    EQUB &00, &30                                             ; |..44|
-    EQUB &00, &30                                             ; |..44|
-    EQUB &00, &10                                             ; |...4|
-    EQUB &00, &10                                             ; |...4|
+    EQUB "00"     ; |4444|
+    EQUB "00"     ; |4444|
+    EQUB &10, "0" ; |.444|
+    EQUB &10, "0" ; |.444|
+    EQUB &00, "0" ; |..44|
+    EQUB &00, "0" ; |..44|
+    EQUB &00, &10 ; |...4|
+    EQUB &00, &10 ; |...4|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Level background tile 2: 4x8 pixels, &1765.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &30, &30                                             ; |4444|
-    EQUB &30, &30                                             ; |4444|
-    EQUB &30, &20                                             ; |444.|
-    EQUB &30, &20                                             ; |444.|
-    EQUB &30, &00                                             ; |44..|
-    EQUB &30, &00                                             ; |44..|
-    EQUB &20, &00                                             ; |4...|
-    EQUB &20, &00                                             ; |4...|
+    EQUB "00"     ; |4444|
+    EQUB "00"     ; |4444|
+    EQUB "0 "     ; |444.|
+    EQUB "0 "     ; |444.|
+    EQUB "0", &00 ; |44..|
+    EQUB "0", &00 ; |44..|
+    EQUB " ", &00 ; |4...|
+    EQUB " ", &00 ; |4...|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 .level_background_wide_tile_a
@@ -2049,14 +2050,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &F0, &F0, &F0, &50                                     ; |CCCCCC.C|
-    EQUB &F0, &F0, &F0, &50                                     ; |CCCCCC.C|
-    EQUB &F0, &F0, &F0, &50                                     ; |CCCCCC.C|
-    EQUB &00, &00, &00, &00                                     ; |........|
-    EQUB &F0, &50, &F0, &F0                                     ; |CC.CCCCC|
-    EQUB &F0, &50, &F0, &F0                                     ; |CC.CCCCC|
-    EQUB &F0, &50, &F0, &F0                                     ; |CC.CCCCC|
-    EQUB &00, &00, &00, &00                                     ; |........|
+    EQUB &F0, &F0, &F0, "P" ; |CCCCCC.C|
+    EQUB &F0, &F0, &F0, "P" ; |CCCCCC.C|
+    EQUB &F0, &F0, &F0, "P" ; |CCCCCC.C|
+    EQUB &00, &00, &00, &00 ; |........|
+    EQUB &F0, "P", &F0, &F0 ; |CC.CCCCC|
+    EQUB &F0, "P", &F0, &F0 ; |CC.CCCCC|
+    EQUB &F0, "P", &F0, &F0 ; |CC.CCCCC|
+    EQUB &00, &00, &00, &00 ; |........|
     END_SCREEN_BITMAP sprite_address, 4, 8
 }
 .level_background_wide_tile_b
@@ -2064,14 +2065,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &F0, &F0, &A0, &F0                                     ; |CCCCC.CC|
-    EQUB &F0, &F0, &50, &F0                                     ; |CCCC.CCC|
-    EQUB &F0, &A0, &F0, &F0                                     ; |CCC.CCCC|
-    EQUB &00, &00, &00, &00                                     ; |........|
-    EQUB &F0, &50, &F0, &F0                                     ; |CC.CCCCC|
-    EQUB &F0, &50, &F0, &F0                                     ; |CC.CCCCC|
-    EQUB &F0, &50, &F0, &F0                                     ; |CC.CCCCC|
-    EQUB &00, &00, &00, &00                                     ; |........|
+    EQUB &F0, &F0, &A0, &F0 ; |CCCCC.CC|
+    EQUB &F0, &F0, "P", &F0 ; |CCCC.CCC|
+    EQUB &F0, &A0, &F0, &F0 ; |CCC.CCCC|
+    EQUB &00, &00, &00, &00 ; |........|
+    EQUB &F0, "P", &F0, &F0 ; |CC.CCCCC|
+    EQUB &F0, "P", &F0, &F0 ; |CC.CCCCC|
+    EQUB &F0, "P", &F0, &F0 ; |CC.CCCCC|
+    EQUB &00, &00, &00, &00 ; |........|
     END_SCREEN_BITMAP sprite_address, 4, 8
 }
 .level_background_narrow_tile
@@ -2079,14 +2080,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &F0, &A0                                             ; |CCC.|
-    EQUB &F0, &00                                             ; |CC..|
-    EQUB &A0, &A0                                             ; |C.C.|
-    EQUB &50, &A0                                             ; |.CC.|
-    EQUB &F0, &A0                                             ; |CCC.|
-    EQUB &F0, &00                                             ; |CC..|
-    EQUB &A0, &A0                                             ; |C.C.|
-    EQUB &50, &A0                                             ; |.CC.|
+    EQUB &F0, &A0 ; |CCC.|
+    EQUB &F0, &00 ; |CC..|
+    EQUB &A0, &A0 ; |C.C.|
+    EQUB "P", &A0 ; |.CC.|
+    EQUB &F0, &A0 ; |CCC.|
+    EQUB &F0, &00 ; |CC..|
+    EQUB &A0, &A0 ; |C.C.|
+    EQUB "P", &A0 ; |.CC.|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 .level_background_narrow_tile_a
@@ -2094,14 +2095,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &F0, &A0                                             ; |CCC.|
-    EQUB &F0, &00                                             ; |CC..|
-    EQUB &A0, &A0                                             ; |C.C.|
-    EQUB &50, &A0                                             ; |.CC.|
-    EQUB &F0, &A0                                             ; |CCC.|
-    EQUB &F0, &00                                             ; |CC..|
-    EQUB &A0, &00                                             ; |C...|
-    EQUB &00, &00                                             ; |....|
+    EQUB &F0, &A0 ; |CCC.|
+    EQUB &F0, &00 ; |CC..|
+    EQUB &A0, &A0 ; |C.C.|
+    EQUB "P", &A0 ; |.CC.|
+    EQUB &F0, &A0 ; |CCC.|
+    EQUB &F0, &00 ; |CC..|
+    EQUB &A0, &00 ; |C...|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 .level_background_narrow_tile_b
@@ -2109,14 +2110,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &50                                             ; |...C|
-    EQUB &00, &F0                                             ; |..CC|
-    EQUB &50, &A0                                             ; |.CC.|
-    EQUB &00, &00                                             ; |....|
-    EQUB &F0, &50                                             ; |CC.C|
-    EQUB &F0, &50                                             ; |CC.C|
-    EQUB &F0, &50                                             ; |CC.C|
-    EQUB &00, &00                                             ; |....|
+    EQUB &00, "P" ; |...C|
+    EQUB &00, &F0 ; |..CC|
+    EQUB "P", &A0 ; |.CC.|
+    EQUB &00, &00 ; |....|
+    EQUB &F0, "P" ; |CC.C|
+    EQUB &F0, "P" ; |CC.C|
+    EQUB &F0, "P" ; |CC.C|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 .score_panel_bitmap
@@ -2124,14 +2125,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &40, &80, &00, &C0, &00, &40, &80, &40, &C0, &00, &C0, &C0, &00, &00, &00, &00; |.88...88...88..888..8888........|
-    EQUB &80, &40, &40, &00, &80, &80, &40, &40, &00, &80, &80, &00, &00, &80, &00, &00; |8..8.8..8.8..8.8..8.8.....8.....|
-    EQUB &80, &00, &40, &00, &00, &80, &40, &40, &00, &80, &80, &00, &00, &00, &00, &00; |8....8....8..8.8..8.8...........|
-    EQUB &40, &80, &40, &00, &00, &80, &40, &40, &C0, &00, &C0, &80, &00, &00, &00, &00; |.88..8....8..8.888..888.........|
-    EQUB &00, &40, &40, &00, &00, &80, &40, &40, &40, &00, &80, &00, &00, &00, &00, &00; |...8.8....8..8.8.8..8...........|
-    EQUB &80, &40, &40, &00, &80, &80, &40, &40, &00, &80, &80, &00, &00, &80, &00, &00; |8..8.8..8.8..8.8..8.8.....8.....|
-    EQUB &40, &80, &00, &C0, &00, &40, &80, &40, &00, &80, &C0, &C0, &00, &00, &00, &00; |.88...88...88..8..8.8888........|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00; |................................|
+    EQUB "@", &80, &00, &C0, &00, "@", &80, "@", &C0, &00, &C0, &C0, &00, &00, &00, &00 ; |.88...88...88..888..8888........|
+    EQUB &80, "@@", &00, &80, &80, "@@", &00, &80, &80, &00, &00, &80, &00, &00         ; |8..8.8..8.8..8.8..8.8.....8.....|
+    EQUB &80, &00, "@", &00, &00, &80, "@@", &00, &80, &80, &00, &00, &00, &00, &00     ; |8....8....8..8.8..8.8...........|
+    EQUB "@", &80, "@", &00, &00, &80, "@@", &C0, &00, &C0, &80, &00, &00, &00, &00     ; |.88..8....8..8.888..888.........|
+    EQUB &00, "@@", &00, &00, &80, "@@@", &00, &80, &00, &00, &00, &00, &00             ; |...8.8....8..8.8.8..8...........|
+    EQUB &80, "@@", &00, &80, &80, "@@", &00, &80, &80, &00, &00, &80, &00, &00         ; |8..8.8..8.8..8.8..8.8.....8.....|
+    EQUB "@", &80, &00, &C0, &00, "@", &80, "@", &00, &80, &C0, &C0, &00, &00, &00, &00 ; |.88...88...88..8..8.8888........|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; |................................|
     END_SCREEN_BITMAP sprite_address, 16, 8
 }
 .bonus_panel_bitmap
@@ -2139,14 +2140,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &C0, &80, &00, &C0, &00, &80, &40, &40, &00, &80, &40, &80, &00, &00, &00, &00; |888...88..8..8.8..8..88.........|
-    EQUB &80, &40, &40, &00, &80, &80, &40, &40, &00, &80, &80, &40, &00, &80, &00, &00; |8..8.8..8.8..8.8..8.8..8..8.....|
-    EQUB &80, &40, &40, &00, &80, &80, &40, &40, &00, &80, &80, &00, &00, &00, &00, &00; |8..8.8..8.8..8.8..8.8...........|
-    EQUB &C0, &80, &40, &00, &80, &C0, &40, &40, &00, &80, &40, &80, &00, &00, &00, &00; |888..8..8.88.8.8..8..88.........|
-    EQUB &80, &40, &40, &00, &80, &80, &C0, &40, &00, &80, &00, &40, &00, &00, &00, &00; |8..8.8..8.8.88.8..8....8........|
-    EQUB &80, &40, &40, &00, &80, &80, &40, &40, &00, &80, &80, &40, &00, &80, &00, &00; |8..8.8..8.8..8.8..8.8..8..8.....|
-    EQUB &C0, &80, &00, &C0, &00, &80, &40, &00, &C0, &00, &40, &80, &00, &00, &00, &00; |888...88..8..8..88...88.........|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00; |................................|
+    EQUB &C0, &80, &00, &C0, &00, &80, "@@", &00, &80, "@", &80, &00, &00, &00, &00     ; |888...88..8..8.8..8..88.........|
+    EQUB &80, "@@", &00, &80, &80, "@@", &00, &80, &80, "@", &00, &80, &00, &00         ; |8..8.8..8.8..8.8..8.8..8..8.....|
+    EQUB &80, "@@", &00, &80, &80, "@@", &00, &80, &80, &00, &00, &00, &00, &00         ; |8..8.8..8.8..8.8..8.8...........|
+    EQUB &C0, &80, "@", &00, &80, &C0, "@@", &00, &80, "@", &80, &00, &00, &00, &00     ; |888..8..8.88.8.8..8..88.........|
+    EQUB &80, "@@", &00, &80, &80, &C0, "@", &00, &80, &00, "@", &00, &00, &00, &00     ; |8..8.8..8.8.88.8..8....8........|
+    EQUB &80, "@@", &00, &80, &80, "@@", &00, &80, &80, "@", &00, &80, &00, &00         ; |8..8.8..8.8..8.8..8.8..8..8.....|
+    EQUB &C0, &80, &00, &C0, &00, &80, "@", &00, &C0, &00, "@", &80, &00, &00, &00, &00 ; |888...88..8..8..88...88.........|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; |................................|
     END_SCREEN_BITMAP sprite_address, 16, 8
 }
 .score_digit_bitmap_table
@@ -2154,140 +2155,140 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &00, &00                                             ; |....|
+    EQUB "@", &80 ; |.88.|
+    EQUB &80, "@" ; |8..8|
+    EQUB &80, "@" ; |8..8|
+    EQUB &80, "@" ; |8..8|
+    EQUB &80, "@" ; |8..8|
+    EQUB &80, "@" ; |8..8|
+    EQUB "@", &80 ; |.88.|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 1: 4x8 pixels, &18F5.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &C0, &00                                             ; |88..|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &C0, &80                                             ; |888.|
-    EQUB &00, &00                                             ; |....|
+    EQUB "@", &00 ; |.8..|
+    EQUB &C0, &00 ; |88..|
+    EQUB "@", &00 ; |.8..|
+    EQUB "@", &00 ; |.8..|
+    EQUB "@", &00 ; |.8..|
+    EQUB "@", &00 ; |.8..|
+    EQUB &C0, &80 ; |888.|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 2: 4x8 pixels, &1905.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &00, &40                                             ; |...8|
-    EQUB &00, &80                                             ; |..8.|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &80, &00                                             ; |8...|
-    EQUB &C0, &C0                                             ; |8888|
-    EQUB &00, &00                                             ; |....|
+    EQUB "@", &80 ; |.88.|
+    EQUB &80, "@" ; |8..8|
+    EQUB &00, "@" ; |...8|
+    EQUB &00, &80 ; |..8.|
+    EQUB "@", &00 ; |.8..|
+    EQUB &80, &00 ; |8...|
+    EQUB &C0, &C0 ; |8888|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 3: 4x8 pixels, &1915.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &00, &40                                             ; |...8|
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &00, &40                                             ; |...8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &00, &00                                             ; |....|
+    EQUB "@", &80 ; |.88.|
+    EQUB &80, "@" ; |8..8|
+    EQUB &00, "@" ; |...8|
+    EQUB "@", &80 ; |.88.|
+    EQUB &00, "@" ; |...8|
+    EQUB &80, "@" ; |8..8|
+    EQUB "@", &80 ; |.88.|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 4: 4x8 pixels, &1925.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &80, &00                                             ; |8...|
-    EQUB &80, &00                                             ; |8...|
-    EQUB &80, &80                                             ; |8.8.|
-    EQUB &80, &80                                             ; |8.8.|
-    EQUB &C0, &C0                                             ; |8888|
-    EQUB &00, &80                                             ; |..8.|
-    EQUB &00, &80                                             ; |..8.|
-    EQUB &00, &00                                             ; |....|
+    EQUB &80, &00 ; |8...|
+    EQUB &80, &00 ; |8...|
+    EQUB &80, &80 ; |8.8.|
+    EQUB &80, &80 ; |8.8.|
+    EQUB &C0, &C0 ; |8888|
+    EQUB &00, &80 ; |..8.|
+    EQUB &00, &80 ; |..8.|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 5: 4x8 pixels, &1935.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &C0, &C0                                             ; |8888|
-    EQUB &80, &00                                             ; |8...|
-    EQUB &C0, &80                                             ; |888.|
-    EQUB &00, &40                                             ; |...8|
-    EQUB &00, &40                                             ; |...8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &00, &00                                             ; |....|
+    EQUB &C0, &C0 ; |8888|
+    EQUB &80, &00 ; |8...|
+    EQUB &C0, &80 ; |888.|
+    EQUB &00, "@" ; |...8|
+    EQUB &00, "@" ; |...8|
+    EQUB &80, "@" ; |8..8|
+    EQUB "@", &80 ; |.88.|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 6: 4x8 pixels, &1945.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &80                                             ; |..8.|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &80, &00                                             ; |8...|
-    EQUB &C0, &80                                             ; |888.|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &00, &00                                             ; |....|
+    EQUB &00, &80 ; |..8.|
+    EQUB "@", &00 ; |.8..|
+    EQUB &80, &00 ; |8...|
+    EQUB &C0, &80 ; |888.|
+    EQUB &80, "@" ; |8..8|
+    EQUB &80, "@" ; |8..8|
+    EQUB "@", &80 ; |.88.|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 7: 4x8 pixels, &1955.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &C0, &C0                                             ; |8888|
-    EQUB &00, &40                                             ; |...8|
-    EQUB &00, &80                                             ; |..8.|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &00, &00                                             ; |....|
+    EQUB &C0, &C0 ; |8888|
+    EQUB &00, "@" ; |...8|
+    EQUB &00, &80 ; |..8.|
+    EQUB "@", &00 ; |.8..|
+    EQUB "@", &00 ; |.8..|
+    EQUB "@", &00 ; |.8..|
+    EQUB "@", &00 ; |.8..|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 8: 4x8 pixels, &1965.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &00, &00                                             ; |....|
+    EQUB "@", &80 ; |.88.|
+    EQUB &80, "@" ; |8..8|
+    EQUB &80, "@" ; |8..8|
+    EQUB "@", &80 ; |.88.|
+    EQUB &80, "@" ; |8..8|
+    EQUB &80, "@" ; |8..8|
+    EQUB "@", &80 ; |.88.|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 ; Score digit 9: 4x8 pixels, &1975.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &40, &80                                             ; |.88.|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &80, &40                                             ; |8..8|
-    EQUB &40, &C0                                             ; |.888|
-    EQUB &00, &40                                             ; |...8|
-    EQUB &00, &80                                             ; |..8.|
-    EQUB &40, &00                                             ; |.8..|
-    EQUB &00, &00                                             ; |....|
+    EQUB "@", &80 ; |.88.|
+    EQUB &80, "@" ; |8..8|
+    EQUB &80, "@" ; |8..8|
+    EQUB "@", &C0 ; |.888|
+    EQUB &00, "@" ; |...8|
+    EQUB &00, &80 ; |..8.|
+    EQUB "@", &00 ; |.8..|
+    EQUB &00, &00 ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 .level_background_feature_bitmap
@@ -2295,14 +2296,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &F0, &50, &F0, &F0, &F0, &50, &F0, &F0                     ; |CC.CCCCCCC.CCCCC|
-    EQUB &F0, &50, &F0, &F0, &F0, &50, &F0, &F0                     ; |CC.CCCCCCC.CCCCC|
-    EQUB &F0, &50, &00, &00, &00, &00, &F0, &F0                     ; |CC.C........CCCC|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &F0, &A0, &00, &00, &00, &00, &00, &F0                     ; |CCC...........CC|
-    EQUB &F0, &00, &00, &00, &00, &00, &00, &50                     ; |CC.............C|
-    EQUB &A0, &A0, &00, &00, &00, &00, &00, &50                     ; |C.C............C|
-    EQUB &50, &A0, &00, &00, &00, &00, &00, &00                     ; |.CC.............|
+    EQUB &F0, "P", &F0, &F0, &F0, "P", &F0, &F0 ; |CC.CCCCCCC.CCCCC|
+    EQUB &F0, "P", &F0, &F0, &F0, "P", &F0, &F0 ; |CC.CCCCCCC.CCCCC|
+    EQUB &F0, "P", &00, &00, &00, &00, &F0, &F0 ; |CC.C........CCCC|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB &F0, &A0, &00, &00, &00, &00, &00, &F0 ; |CCC...........CC|
+    EQUB &F0, &00, &00, &00, &00, &00, &00, "P" ; |CC.............C|
+    EQUB &A0, &A0, &00, &00, &00, &00, &00, "P" ; |C.C............C|
+    EQUB "P", &A0, &00, &00, &00, &00, &00, &00 ; |.CC.............|
     END_SCREEN_BITMAP sprite_address, 8, 8
 }
 .player_sprite_table
@@ -2310,330 +2311,330 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &07, &0B, &00                                     ; |..1331..|
-    EQUB &00, &07, &0B, &00                                     ; |..1331..|
-    EQUB &00, &07, &0B, &00                                     ; |..1331..|
-    EQUB &00, &07, &0B, &00                                     ; |..1331..|
-    EQUB &00, &09, &06, &00                                     ; |..2112..|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &07, &0B, &00 ; |..1331..|
+    EQUB &00, &07, &0B, &00 ; |..1331..|
+    EQUB &00, &07, &0B, &00 ; |..1331..|
+    EQUB &00, &07, &0B, &00 ; |..1331..|
+    EQUB &00, &09, &06, &00 ; |..2112..|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &01, &02, &00 ; |...11...|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 1: 8x16 pixels, &1A05.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &07, &02, &00                                     ; |..131...|
-    EQUB &00, &07, &02, &00                                     ; |..131...|
-    EQUB &01, &05, &0B, &08                                     ; |.1.3312.|
-    EQUB &01, &05, &0B, &00                                     ; |.1.331..|
-    EQUB &08, &01, &02, &00                                     ; |2..11...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0F, &00                                     ; |...333..|
-    EQUB &00, &05, &05, &00                                     ; |...3.3..|
-    EQUB &00, &05, &05, &00                                     ; |...3.3..|
-    EQUB &00, &05, &01, &00                                     ; |...3.1..|
-    EQUB &00, &05, &00, &00                                     ; |...3....|
-    EQUB &00, &01, &00, &00                                     ; |...1....|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &07, &02, &00 ; |..131...|
+    EQUB &00, &07, &02, &00 ; |..131...|
+    EQUB &01, &05, &0B, &08 ; |.1.3312.|
+    EQUB &01, &05, &0B, &00 ; |.1.331..|
+    EQUB &08, &01, &02, &00 ; |2..11...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0F, &00 ; |...333..|
+    EQUB &00, &05, &05, &00 ; |...3.3..|
+    EQUB &00, &05, &05, &00 ; |...3.3..|
+    EQUB &00, &05, &01, &00 ; |...3.1..|
+    EQUB &00, &05, &00, &00 ; |...3....|
+    EQUB &00, &01, &00, &00 ; |...1....|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 2: 8x16 pixels, &1A45.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &07, &02, &00                                     ; |..131...|
-    EQUB &00, &07, &03, &00                                     ; |..1311..|
-    EQUB &01, &05, &0B, &02                                     ; |.1.3311.|
-    EQUB &01, &05, &0A, &06                                     ; |.1.33.12|
-    EQUB &08, &01, &02, &00                                     ; |2..11...|
-    EQUB &00, &05, &0F, &00                                     ; |...333..|
-    EQUB &00, &0F, &0F, &00                                     ; |..3333..|
-    EQUB &00, &0A, &05, &00                                     ; |..3..3..|
-    EQUB &05, &00, &01, &00                                     ; |.3...1..|
-    EQUB &05, &00, &00, &00                                     ; |.3......|
-    EQUB &01, &00, &00, &00                                     ; |.1......|
-    EQUB &00, &00, &00, &00                                     ; |........|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &07, &02, &00 ; |..131...|
+    EQUB &00, &07, &03, &00 ; |..1311..|
+    EQUB &01, &05, &0B, &02 ; |.1.3311.|
+    EQUB &01, &05, &0A, &06 ; |.1.33.12|
+    EQUB &08, &01, &02, &00 ; |2..11...|
+    EQUB &00, &05, &0F, &00 ; |...333..|
+    EQUB &00, &0F, &0F, &00 ; |..3333..|
+    EQUB &00, &0A, &05, &00 ; |..3..3..|
+    EQUB &05, &00, &01, &00 ; |.3...1..|
+    EQUB &05, &00, &00, &00 ; |.3......|
+    EQUB &01, &00, &00, &00 ; |.1......|
+    EQUB &00, &00, &00, &00 ; |........|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 3: 8x16 pixels, &1A85.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &07, &02, &00                                     ; |..131...|
-    EQUB &01, &07, &03, &00                                     ; |.11311..|
-    EQUB &01, &05, &0B, &06                                     ; |.1.33112|
-    EQUB &00, &07, &0A, &02                                     ; |..133.1.|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &05, &0F, &00                                     ; |...333..|
-    EQUB &00, &0F, &0F, &00                                     ; |..3333..|
-    EQUB &00, &0A, &00, &0A                                     ; |..3...3.|
-    EQUB &05, &00, &00, &0A                                     ; |.3....3.|
-    EQUB &05, &00, &00, &02                                     ; |.3....1.|
-    EQUB &0A, &00, &00, &00                                     ; |3.......|
-    EQUB &02, &00, &00, &00                                     ; |1.......|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &07, &02, &00 ; |..131...|
+    EQUB &01, &07, &03, &00 ; |.11311..|
+    EQUB &01, &05, &0B, &06 ; |.1.33112|
+    EQUB &00, &07, &0A, &02 ; |..133.1.|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &05, &0F, &00 ; |...333..|
+    EQUB &00, &0F, &0F, &00 ; |..3333..|
+    EQUB &00, &0A, &00, &0A ; |..3...3.|
+    EQUB &05, &00, &00, &0A ; |.3....3.|
+    EQUB &05, &00, &00, &02 ; |.3....1.|
+    EQUB &0A, &00, &00, &00 ; |3.......|
+    EQUB &02, &00, &00, &00 ; |1.......|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 4: 8x16 pixels, &1AC5.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &07, &0B, &00                                     ; |..1331..|
-    EQUB &01, &07, &0B, &02                                     ; |.113311.|
-    EQUB &01, &05, &0A, &02                                     ; |.1.33.1.|
-    EQUB &08, &05, &0A, &04                                     ; |2..33..2|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &01, &0A, &00                                     ; |...13...|
-    EQUB &00, &01, &0A, &00                                     ; |...13...|
-    EQUB &00, &00, &0A, &00                                     ; |....3...|
-    EQUB &00, &00, &0A, &00                                     ; |....3...|
-    EQUB &00, &00, &02, &00                                     ; |....1...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &07, &0B, &00 ; |..1331..|
+    EQUB &01, &07, &0B, &02 ; |.113311.|
+    EQUB &01, &05, &0A, &02 ; |.1.33.1.|
+    EQUB &08, &05, &0A, &04 ; |2..33..2|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &01, &0A, &00 ; |...13...|
+    EQUB &00, &01, &0A, &00 ; |...13...|
+    EQUB &00, &00, &0A, &00 ; |....3...|
+    EQUB &00, &00, &0A, &00 ; |....3...|
+    EQUB &00, &00, &02, &00 ; |....1...|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 5: 8x16 pixels, &1B05.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &07, &0B, &00                                     ; |..1331..|
-    EQUB &01, &07, &0B, &02                                     ; |.113311.|
-    EQUB &01, &05, &0A, &02                                     ; |.1.33.1.|
-    EQUB &08, &05, &0A, &04                                     ; |2..33..2|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &02, &00                                     ; |...31...|
-    EQUB &00, &05, &02, &00                                     ; |...31...|
-    EQUB &00, &05, &00, &00                                     ; |...3....|
-    EQUB &00, &05, &00, &00                                     ; |...3....|
-    EQUB &00, &01, &00, &00                                     ; |...1....|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &07, &0B, &00 ; |..1331..|
+    EQUB &01, &07, &0B, &02 ; |.113311.|
+    EQUB &01, &05, &0A, &02 ; |.1.33.1.|
+    EQUB &08, &05, &0A, &04 ; |2..33..2|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &02, &00 ; |...31...|
+    EQUB &00, &05, &02, &00 ; |...31...|
+    EQUB &00, &05, &00, &00 ; |...3....|
+    EQUB &00, &05, &00, &00 ; |...3....|
+    EQUB &00, &01, &00, &00 ; |...1....|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 6: 8x16 pixels, &1B45.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &01, &0B, &00                                     ; |...131..|
-    EQUB &08, &03, &0B, &02                                     ; |2.11311.|
-    EQUB &01, &07, &0A, &02                                     ; |.1133.1.|
-    EQUB &00, &05, &0A, &04                                     ; |...33..2|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &0F, &0A, &00                                     ; |..333...|
-    EQUB &00, &0A, &0A, &00                                     ; |..3.3...|
-    EQUB &00, &0A, &0A, &00                                     ; |..3.3...|
-    EQUB &00, &02, &0A, &00                                     ; |..1.3...|
-    EQUB &00, &00, &0A, &00                                     ; |....3...|
-    EQUB &00, &00, &02, &00                                     ; |....1...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &01, &0B, &00 ; |...131..|
+    EQUB &08, &03, &0B, &02 ; |2.11311.|
+    EQUB &01, &07, &0A, &02 ; |.1133.1.|
+    EQUB &00, &05, &0A, &04 ; |...33..2|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &0F, &0A, &00 ; |..333...|
+    EQUB &00, &0A, &0A, &00 ; |..3.3...|
+    EQUB &00, &0A, &0A, &00 ; |..3.3...|
+    EQUB &00, &02, &0A, &00 ; |..1.3...|
+    EQUB &00, &00, &0A, &00 ; |....3...|
+    EQUB &00, &00, &02, &00 ; |....1...|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 7: 8x16 pixels, &1B85.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &01, &0B, &00                                     ; |...131..|
-    EQUB &00, &03, &0B, &02                                     ; |..11311.|
-    EQUB &01, &07, &0A, &02                                     ; |.1133.1.|
-    EQUB &09, &05, &0A, &02                                     ; |21.33.1.|
-    EQUB &00, &01, &02, &08                                     ; |...11.2.|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &0F, &0A, &00                                     ; |..333...|
-    EQUB &00, &0A, &0F, &00                                     ; |..3.33..|
-    EQUB &00, &02, &05, &00                                     ; |..1..3..|
-    EQUB &00, &00, &00, &0A                                     ; |......3.|
-    EQUB &00, &00, &00, &02                                     ; |......1.|
-    EQUB &00, &00, &00, &00                                     ; |........|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &01, &0B, &00 ; |...131..|
+    EQUB &00, &03, &0B, &02 ; |..11311.|
+    EQUB &01, &07, &0A, &02 ; |.1133.1.|
+    EQUB &09, &05, &0A, &02 ; |21.33.1.|
+    EQUB &00, &01, &02, &08 ; |...11.2.|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &0F, &0A, &00 ; |..333...|
+    EQUB &00, &0A, &0F, &00 ; |..3.33..|
+    EQUB &00, &02, &05, &00 ; |..1..3..|
+    EQUB &00, &00, &00, &0A ; |......3.|
+    EQUB &00, &00, &00, &02 ; |......1.|
+    EQUB &00, &00, &00, &00 ; |........|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 8: 8x16 pixels, &1BC5.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &01, &0B, &00                                     ; |...131..|
-    EQUB &09, &03, &0B, &02                                     ; |2111311.|
-    EQUB &01, &07, &0A, &02                                     ; |.1133.1.|
-    EQUB &00, &05, &0B, &00                                     ; |...331..|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &0F, &0A, &00                                     ; |..333...|
-    EQUB &05, &0A, &0F, &00                                     ; |.33.33..|
-    EQUB &05, &00, &05, &0A                                     ; |.3...33.|
-    EQUB &05, &00, &00, &0A                                     ; |.3....3.|
-    EQUB &01, &00, &00, &05                                     ; |.1.....3|
-    EQUB &00, &00, &00, &01                                     ; |.......1|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &01, &0B, &00 ; |...131..|
+    EQUB &09, &03, &0B, &02 ; |2111311.|
+    EQUB &01, &07, &0A, &02 ; |.1133.1.|
+    EQUB &00, &05, &0B, &00 ; |...331..|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &0F, &0A, &00 ; |..333...|
+    EQUB &05, &0A, &0F, &00 ; |.33.33..|
+    EQUB &05, &00, &05, &0A ; |.3...33.|
+    EQUB &05, &00, &00, &0A ; |.3....3.|
+    EQUB &01, &00, &00, &05 ; |.1.....3|
+    EQUB &00, &00, &00, &01 ; |.......1|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 9: 8x16 pixels, &1C05.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &01, &0C, &00                                     ; |...122..|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &01, &0A, &00                                     ; |...13...|
-    EQUB &00, &01, &0A, &00                                     ; |...13...|
-    EQUB &00, &01, &0A, &00                                     ; |...13...|
-    EQUB &00, &01, &0A, &00                                     ; |...13...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &01, &03, &00                                     ; |...111..|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &01, &0C, &00 ; |...122..|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &01, &0A, &00 ; |...13...|
+    EQUB &00, &01, &0A, &00 ; |...13...|
+    EQUB &00, &01, &0A, &00 ; |...13...|
+    EQUB &00, &01, &0A, &00 ; |...13...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &01, &03, &00 ; |...111..|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 10: 8x16 pixels, &1C45.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &01, &0C, &00                                     ; |...122..|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &01, &0A, &00                                     ; |...13...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &07, &03, &00                                     ; |..1311..|
-    EQUB &04, &07, &0B, &08                                     ; |.213312.|
-    EQUB &04, &01, &02, &08                                     ; |.2.11.2.|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &0F, &0A, &00                                     ; |..333...|
-    EQUB &00, &0A, &0F, &00                                     ; |..3.33..|
-    EQUB &05, &00, &05, &00                                     ; |.3...3..|
-    EQUB &05, &00, &05, &00                                     ; |.3...3..|
-    EQUB &01, &00, &01, &02                                     ; |.1...11.|
-    EQUB &00, &02, &00, &00                                     ; |..1.....|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &01, &0C, &00 ; |...122..|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &01, &0A, &00 ; |...13...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &07, &03, &00 ; |..1311..|
+    EQUB &04, &07, &0B, &08 ; |.213312.|
+    EQUB &04, &01, &02, &08 ; |.2.11.2.|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &0F, &0A, &00 ; |..333...|
+    EQUB &00, &0A, &0F, &00 ; |..3.33..|
+    EQUB &05, &00, &05, &00 ; |.3...3..|
+    EQUB &05, &00, &05, &00 ; |.3...3..|
+    EQUB &01, &00, &01, &02 ; |.1...11.|
+    EQUB &00, &02, &00, &00 ; |..1.....|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 11: 8x16 pixels, &1C85.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &01, &0C, &00                                     ; |...122..|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &01, &0A, &00                                     ; |...13...|
-    EQUB &00, &03, &0A, &00                                     ; |..113...|
-    EQUB &04, &07, &0B, &00                                     ; |.21331..|
-    EQUB &04, &05, &0B, &08                                     ; |.2.3312.|
-    EQUB &00, &01, &02, &08                                     ; |...11.2.|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &0F, &0A, &00                                     ; |..333...|
-    EQUB &00, &0A, &0F, &00                                     ; |..3.33..|
-    EQUB &05, &00, &05, &0A                                     ; |.3...33.|
-    EQUB &05, &00, &00, &0A                                     ; |.3....3.|
-    EQUB &01, &00, &00, &0A                                     ; |.1....3.|
-    EQUB &00, &02, &00, &03                                     ; |..1...11|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &01, &0C, &00 ; |...122..|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &01, &0A, &00 ; |...13...|
+    EQUB &00, &03, &0A, &00 ; |..113...|
+    EQUB &04, &07, &0B, &00 ; |.21331..|
+    EQUB &04, &05, &0B, &08 ; |.2.3312.|
+    EQUB &00, &01, &02, &08 ; |...11.2.|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &0F, &0A, &00 ; |..333...|
+    EQUB &00, &0A, &0F, &00 ; |..3.33..|
+    EQUB &05, &00, &05, &0A ; |.3...33.|
+    EQUB &05, &00, &00, &0A ; |.3....3.|
+    EQUB &01, &00, &00, &0A ; |.1....3.|
+    EQUB &00, &02, &00, &03 ; |..1...11|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 12: 8x16 pixels, &1CC5.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &0C, &02, &00                                     ; |..221...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &05, &02, &00                                     ; |...31...|
-    EQUB &00, &05, &02, &00                                     ; |...31...|
-    EQUB &00, &05, &02, &00                                     ; |...31...|
-    EQUB &00, &05, &02, &00                                     ; |...31...|
-    EQUB &00, &01, &08, &00                                     ; |...12...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &03, &02, &00                                     ; |..111...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &0C, &02, &00 ; |..221...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &05, &02, &00 ; |...31...|
+    EQUB &00, &05, &02, &00 ; |...31...|
+    EQUB &00, &05, &02, &00 ; |...31...|
+    EQUB &00, &05, &02, &00 ; |...31...|
+    EQUB &00, &01, &08, &00 ; |...12...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &03, &02, &00 ; |..111...|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 13: 8x16 pixels, &1D05.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &0C, &02, &00                                     ; |..221...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &05, &02, &00                                     ; |...31...|
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &01, &0B, &00                                     ; |...131..|
-    EQUB &00, &07, &0B, &08                                     ; |..13312.|
-    EQUB &04, &03, &02, &08                                     ; |.2111.2.|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &0F, &0A, &00                                     ; |..333...|
-    EQUB &00, &0A, &0F, &00                                     ; |..3.33..|
-    EQUB &05, &0A, &05, &00                                     ; |.33..3..|
-    EQUB &05, &00, &00, &0A                                     ; |.3....3.|
-    EQUB &05, &00, &00, &02                                     ; |.3....1.|
-    EQUB &03, &00, &01, &00                                     ; |11...1..|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &0C, &02, &00 ; |..221...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &05, &02, &00 ; |...31...|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &01, &0B, &00 ; |...131..|
+    EQUB &00, &07, &0B, &08 ; |..13312.|
+    EQUB &04, &03, &02, &08 ; |.2111.2.|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &0F, &0A, &00 ; |..333...|
+    EQUB &00, &0A, &0F, &00 ; |..3.33..|
+    EQUB &05, &0A, &05, &00 ; |.33..3..|
+    EQUB &05, &00, &00, &0A ; |.3....3.|
+    EQUB &05, &00, &00, &02 ; |.3....1.|
+    EQUB &03, &00, &01, &00 ; |11...1..|
     END_SPRITE sprite_address, 4, 16
 }
 ; Player sprite 14: 8x16 pixels, &1D45.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &01, &02, &00                                     ; |...11...|
-    EQUB &00, &04, &02, &00                                     ; |...21...|
-    EQUB &00, &0C, &02, &00                                     ; |..221...|
-    EQUB &00, &04, &08, &00                                     ; |...22...|
-    EQUB &00, &05, &02, &00                                     ; |...31...|
-    EQUB &00, &07, &03, &00                                     ; |..1311..|
-    EQUB &04, &07, &0B, &02                                     ; |.213311.|
-    EQUB &04, &05, &0A, &06                                     ; |.2.33.12|
-    EQUB &00, &01, &02, &04                                     ; |...11..2|
-    EQUB &00, &05, &0A, &00                                     ; |...33...|
-    EQUB &00, &0F, &0A, &00                                     ; |..333...|
-    EQUB &00, &0A, &0F, &00                                     ; |..3.33..|
-    EQUB &05, &0A, &05, &00                                     ; |.33..3..|
-    EQUB &05, &00, &00, &0A                                     ; |.3....3.|
-    EQUB &05, &00, &00, &02                                     ; |.3....1.|
-    EQUB &03, &00, &01, &00                                     ; |11...1..|
+    EQUB &00, &01, &02, &00 ; |...11...|
+    EQUB &00, &04, &02, &00 ; |...21...|
+    EQUB &00, &0C, &02, &00 ; |..221...|
+    EQUB &00, &04, &08, &00 ; |...22...|
+    EQUB &00, &05, &02, &00 ; |...31...|
+    EQUB &00, &07, &03, &00 ; |..1311..|
+    EQUB &04, &07, &0B, &02 ; |.213311.|
+    EQUB &04, &05, &0A, &06 ; |.2.33.12|
+    EQUB &00, &01, &02, &04 ; |...11..2|
+    EQUB &00, &05, &0A, &00 ; |...33...|
+    EQUB &00, &0F, &0A, &00 ; |..333...|
+    EQUB &00, &0A, &0F, &00 ; |..3.33..|
+    EQUB &05, &0A, &05, &00 ; |.33..3..|
+    EQUB &05, &00, &00, &0A ; |.3....3.|
+    EQUB &05, &00, &00, &02 ; |.3....1.|
+    EQUB &03, &00, &01, &00 ; |11...1..|
     END_SPRITE sprite_address, 4, 16
 }
 .level4_background_bitmap_a
@@ -2641,30 +2642,30 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &40, &C0, &C0, &C0, &C0, &C0, &C0, &80                     ; |.88888888888888.|
-    EQUB &40, &80, &00, &00, &00, &00, &40, &80                     ; |.88..........88.|
-    EQUB &40, &40, &00, &40, &80, &00, &80, &80                     ; |.8.8...88...8.8.|
-    EQUB &40, &00, &80, &80, &40, &40, &00, &80                     ; |.8..8.8..8.8..8.|
-    EQUB &40, &00, &40, &00, &00, &80, &00, &80                     ; |.8...8....8...8.|
-    EQUB &40, &00, &C0, &C0, &C0, &C0, &00, &80                     ; |.8..88888888..8.|
-    EQUB &40, &40, &40, &00, &00, &80, &80, &80                     ; |.8.8.8....8.8.8.|
-    EQUB &40, &40, &40, &80, &40, &80, &80, &80                     ; |.8.8.88..88.8.8.|
-    EQUB &40, &40, &40, &40, &80, &80, &80, &80                     ; |.8.8.8.88.8.8.8.|
-    EQUB &40, &40, &40, &40, &80, &80, &80, &80                     ; |.8.8.8.88.8.8.8.|
-    EQUB &40, &40, &40, &80, &40, &80, &80, &80                     ; |.8.8.88..88.8.8.|
-    EQUB &40, &40, &40, &80, &40, &80, &80, &80                     ; |.8.8.88..88.8.8.|
-    EQUB &40, &40, &40, &40, &80, &80, &80, &80                     ; |.8.8.8.88.8.8.8.|
-    EQUB &40, &40, &40, &40, &80, &80, &80, &80                     ; |.8.8.8.88.8.8.8.|
-    EQUB &40, &40, &40, &80, &40, &80, &80, &80                     ; |.8.8.88..88.8.8.|
-    EQUB &40, &40, &40, &00, &00, &80, &80, &80                     ; |.8.8.8....8.8.8.|
-    EQUB &40, &00, &C0, &C0, &C0, &C0, &00, &80                     ; |.8..88888888..8.|
-    EQUB &40, &00, &40, &00, &00, &80, &00, &80                     ; |.8...8....8...8.|
-    EQUB &40, &00, &80, &80, &40, &40, &00, &80                     ; |.8..8.8..8.8..8.|
-    EQUB &40, &40, &00, &40, &80, &00, &80, &80                     ; |.8.8...88...8.8.|
-    EQUB &40, &80, &00, &00, &00, &00, &40, &80                     ; |.88..........88.|
-    EQUB &40, &C0, &C0, &C0, &C0, &C0, &C0, &80                     ; |.88888888888888.|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB "@", &C0, &C0, &C0, &C0, &C0, &C0, &80 ; |.88888888888888.|
+    EQUB "@", &80, &00, &00, &00, &00, "@", &80 ; |.88..........88.|
+    EQUB "@@", &00, "@", &80, &00, &80, &80     ; |.8.8...88...8.8.|
+    EQUB "@", &00, &80, &80, "@@", &00, &80     ; |.8..8.8..8.8..8.|
+    EQUB "@", &00, "@", &00, &00, &80, &00, &80 ; |.8...8....8...8.|
+    EQUB "@", &00, &C0, &C0, &C0, &C0, &00, &80 ; |.8..88888888..8.|
+    EQUB "@@@", &00, &00, &80, &80, &80         ; |.8.8.8....8.8.8.|
+    EQUB "@@@", &80, "@", &80, &80, &80         ; |.8.8.88..88.8.8.|
+    EQUB "@@@@", &80, &80, &80, &80             ; |.8.8.8.88.8.8.8.|
+    EQUB "@@@@", &80, &80, &80, &80             ; |.8.8.8.88.8.8.8.|
+    EQUB "@@@", &80, "@", &80, &80, &80         ; |.8.8.88..88.8.8.|
+    EQUB "@@@", &80, "@", &80, &80, &80         ; |.8.8.88..88.8.8.|
+    EQUB "@@@@", &80, &80, &80, &80             ; |.8.8.8.88.8.8.8.|
+    EQUB "@@@@", &80, &80, &80, &80             ; |.8.8.8.88.8.8.8.|
+    EQUB "@@@", &80, "@", &80, &80, &80         ; |.8.8.88..88.8.8.|
+    EQUB "@@@", &00, &00, &80, &80, &80         ; |.8.8.8....8.8.8.|
+    EQUB "@", &00, &C0, &C0, &C0, &C0, &00, &80 ; |.8..88888888..8.|
+    EQUB "@", &00, "@", &00, &00, &80, &00, &80 ; |.8...8....8...8.|
+    EQUB "@", &00, &80, &80, "@@", &00, &80     ; |.8..8.8..8.8..8.|
+    EQUB "@@", &00, "@", &80, &00, &80, &80     ; |.8.8...88...8.8.|
+    EQUB "@", &80, &00, &00, &00, &00, "@", &80 ; |.88..........88.|
+    EQUB "@", &C0, &C0, &C0, &C0, &C0, &C0, &80 ; |.88888888888888.|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
     END_SCREEN_BITMAP sprite_address, 8, 24
 }
 .level4_background_bitmap_b
@@ -2672,30 +2673,30 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &40, &80, &00, &00, &00                     ; |.......88.......|
-    EQUB &00, &00, &40, &C0, &C0, &80, &00, &00                     ; |.....888888.....|
-    EQUB &00, &00, &C0, &C0, &C0, &C0, &00, &00                     ; |....88888888....|
-    EQUB &00, &40, &C0, &C0, &C0, &C0, &80, &00                     ; |...8888888888...|
-    EQUB &00, &C0, &80, &40, &80, &40, &C0, &00                     ; |..888..88..888..|
-    EQUB &00, &C0, &80, &40, &80, &40, &C0, &00                     ; |..888..88..888..|
-    EQUB &40, &C0, &80, &40, &80, &40, &C0, &80                     ; |.8888..88..8888.|
-    EQUB &40, &C0, &80, &40, &80, &40, &C0, &80                     ; |.8888..88..8888.|
-    EQUB &40, &C0, &80, &00, &00, &40, &C0, &80                     ; |.8888......8888.|
-    EQUB &40, &C0, &80, &00, &00, &40, &C0, &80                     ; |.8888......8888.|
-    EQUB &40, &C0, &80, &40, &80, &40, &C0, &80                     ; |.8888..88..8888.|
-    EQUB &40, &C0, &80, &40, &80, &40, &C0, &80                     ; |.8888..88..8888.|
-    EQUB &00, &C0, &80, &40, &80, &40, &C0, &00                     ; |..888..88..888..|
-    EQUB &00, &C0, &80, &40, &80, &40, &C0, &00                     ; |..888..88..888..|
-    EQUB &00, &40, &C0, &C0, &C0, &C0, &80, &00                     ; |...8888888888...|
-    EQUB &00, &00, &C0, &C0, &C0, &C0, &00, &00                     ; |....88888888....|
-    EQUB &00, &00, &40, &C0, &C0, &80, &00, &00                     ; |.....888888.....|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &40, &C0, &C0, &C0, &C0, &C0, &C0, &80                     ; |.88888888888888.|
-    EQUB &40, &C0, &C0, &C0, &C0, &C0, &C0, &80                     ; |.88888888888888.|
-    EQUB &40, &C0, &C0, &C0, &C0, &C0, &C0, &80                     ; |.88888888888888.|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0                     ; |8888888888888888|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
+    EQUB &00, &00, &00, "@", &80, &00, &00, &00 ; |.......88.......|
+    EQUB &00, &00, "@", &C0, &C0, &80, &00, &00 ; |.....888888.....|
+    EQUB &00, &00, &C0, &C0, &C0, &C0, &00, &00 ; |....88888888....|
+    EQUB &00, "@", &C0, &C0, &C0, &C0, &80, &00 ; |...8888888888...|
+    EQUB &00, &C0, &80, "@", &80, "@", &C0, &00 ; |..888..88..888..|
+    EQUB &00, &C0, &80, "@", &80, "@", &C0, &00 ; |..888..88..888..|
+    EQUB "@", &C0, &80, "@", &80, "@", &C0, &80 ; |.8888..88..8888.|
+    EQUB "@", &C0, &80, "@", &80, "@", &C0, &80 ; |.8888..88..8888.|
+    EQUB "@", &C0, &80, &00, &00, "@", &C0, &80 ; |.8888......8888.|
+    EQUB "@", &C0, &80, &00, &00, "@", &C0, &80 ; |.8888......8888.|
+    EQUB "@", &C0, &80, "@", &80, "@", &C0, &80 ; |.8888..88..8888.|
+    EQUB "@", &C0, &80, "@", &80, "@", &C0, &80 ; |.8888..88..8888.|
+    EQUB &00, &C0, &80, "@", &80, "@", &C0, &00 ; |..888..88..888..|
+    EQUB &00, &C0, &80, "@", &80, "@", &C0, &00 ; |..888..88..888..|
+    EQUB &00, "@", &C0, &C0, &C0, &C0, &80, &00 ; |...8888888888...|
+    EQUB &00, &00, &C0, &C0, &C0, &C0, &00, &00 ; |....88888888....|
+    EQUB &00, &00, "@", &C0, &C0, &80, &00, &00 ; |.....888888.....|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB "@", &C0, &C0, &C0, &C0, &C0, &C0, &80 ; |.88888888888888.|
+    EQUB "@", &C0, &C0, &C0, &C0, &C0, &C0, &80 ; |.88888888888888.|
+    EQUB "@", &C0, &C0, &C0, &C0, &C0, &C0, &80 ; |.88888888888888.|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0 ; |8888888888888888|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
     END_SCREEN_BITMAP sprite_address, 8, 24
 }
 .level4_background_bitmap_c
@@ -2703,30 +2704,30 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &40, &80, &00, &00, &00, &00, &00     ; |...........88...........|
-    EQUB &00, &40, &00, &00, &00, &C0, &C0, &00, &00, &00, &80, &00     ; |...8......8888......8...|
-    EQUB &00, &C0, &80, &00, &00, &C0, &C0, &00, &00, &40, &C0, &00     ; |..888.....8888.....888..|
-    EQUB &00, &C0, &80, &00, &00, &C0, &C0, &00, &00, &40, &C0, &00     ; |..888.....8888.....888..|
-    EQUB &00, &40, &00, &00, &00, &40, &80, &00, &00, &00, &80, &00     ; |...8.......88.......8...|
-    EQUB &00, &40, &00, &00, &00, &40, &80, &00, &00, &00, &80, &00     ; |...8.......88.......8...|
-    EQUB &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0     ; |888888888888888888888888|
-    EQUB &00, &40, &00, &00, &00, &40, &80, &00, &00, &00, &80, &00     ; |...8.......88.......8...|
-    EQUB &00, &40, &00, &00, &00, &C0, &C0, &00, &00, &00, &80, &00     ; |...8......8888......8...|
-    EQUB &00, &40, &00, &00, &40, &40, &80, &80, &00, &00, &80, &00     ; |...8.....8.88.8.....8...|
-    EQUB &00, &40, &00, &00, &80, &40, &80, &40, &00, &00, &80, &00     ; |...8....8..88..8....8...|
-    EQUB &00, &40, &00, &40, &00, &40, &80, &00, &80, &00, &80, &00     ; |...8...8...88...8...8...|
-    EQUB &80, &40, &00, &80, &00, &40, &80, &00, &40, &00, &80, &40     ; |8..8..8....88....8..8..8|
-    EQUB &40, &40, &40, &00, &00, &40, &80, &00, &00, &80, &80, &80     ; |.8.8.8.....88.....8.8.8.|
-    EQUB &00, &C0, &80, &00, &00, &40, &80, &00, &00, &40, &C0, &00     ; |..888......88......888..|
-    EQUB &40, &40, &40, &00, &00, &40, &80, &00, &00, &80, &80, &80     ; |.8.8.8.....88.....8.8.8.|
-    EQUB &80, &40, &00, &80, &00, &40, &80, &00, &40, &00, &80, &40     ; |8..8..8....88....8..8..8|
-    EQUB &00, &40, &00, &40, &00, &40, &80, &00, &80, &00, &80, &00     ; |...8...8...88...8...8...|
-    EQUB &00, &40, &00, &00, &80, &40, &80, &40, &00, &00, &80, &00     ; |...8....8..88..8....8...|
-    EQUB &00, &40, &00, &00, &40, &40, &80, &80, &00, &00, &80, &00     ; |...8.....8.88.8.....8...|
-    EQUB &00, &40, &00, &00, &00, &C0, &C0, &00, &00, &00, &80, &00     ; |...8......8888......8...|
-    EQUB &00, &40, &00, &00, &00, &40, &80, &00, &00, &00, &80, &00     ; |...8.......88.......8...|
-    EQUB &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0     ; |888888888888888888888888|
-    EQUB &00, &40, &00, &00, &00, &40, &80, &00, &00, &00, &80, &00     ; |...8.......88.......8...|
+    EQUB &00, &00, &00, &00, &00, "@", &80, &00, &00, &00, &00, &00 ; |...........88...........|
+    EQUB &00, "@", &00, &00, &00, &C0, &C0, &00, &00, &00, &80, &00 ; |...8......8888......8...|
+    EQUB &00, &C0, &80, &00, &00, &C0, &C0, &00, &00, "@", &C0, &00 ; |..888.....8888.....888..|
+    EQUB &00, &C0, &80, &00, &00, &C0, &C0, &00, &00, "@", &C0, &00 ; |..888.....8888.....888..|
+    EQUB &00, "@", &00, &00, &00, "@", &80, &00, &00, &00, &80, &00 ; |...8.......88.......8...|
+    EQUB &00, "@", &00, &00, &00, "@", &80, &00, &00, &00, &80, &00 ; |...8.......88.......8...|
+    EQUB &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0 ; |888888888888888888888888|
+    EQUB &00, "@", &00, &00, &00, "@", &80, &00, &00, &00, &80, &00 ; |...8.......88.......8...|
+    EQUB &00, "@", &00, &00, &00, &C0, &C0, &00, &00, &00, &80, &00 ; |...8......8888......8...|
+    EQUB &00, "@", &00, &00, "@@", &80, &80, &00, &00, &80, &00     ; |...8.....8.88.8.....8...|
+    EQUB &00, "@", &00, &00, &80, "@", &80, "@", &00, &00, &80, &00 ; |...8....8..88..8....8...|
+    EQUB &00, "@", &00, "@", &00, "@", &80, &00, &80, &00, &80, &00 ; |...8...8...88...8...8...|
+    EQUB &80, "@", &00, &80, &00, "@", &80, &00, "@", &00, &80, "@" ; |8..8..8....88....8..8..8|
+    EQUB "@@@", &00, &00, "@", &80, &00, &00, &80, &80, &80         ; |.8.8.8.....88.....8.8.8.|
+    EQUB &00, &C0, &80, &00, &00, "@", &80, &00, &00, "@", &C0, &00 ; |..888......88......888..|
+    EQUB "@@@", &00, &00, "@", &80, &00, &00, &80, &80, &80         ; |.8.8.8.....88.....8.8.8.|
+    EQUB &80, "@", &00, &80, &00, "@", &80, &00, "@", &00, &80, "@" ; |8..8..8....88....8..8..8|
+    EQUB &00, "@", &00, "@", &00, "@", &80, &00, &80, &00, &80, &00 ; |...8...8...88...8...8...|
+    EQUB &00, "@", &00, &00, &80, "@", &80, "@", &00, &00, &80, &00 ; |...8....8..88..8....8...|
+    EQUB &00, "@", &00, &00, "@@", &80, &80, &00, &00, &80, &00     ; |...8.....8.88.8.....8...|
+    EQUB &00, "@", &00, &00, &00, &C0, &C0, &00, &00, &00, &80, &00 ; |...8......8888......8...|
+    EQUB &00, "@", &00, &00, &00, "@", &80, &00, &00, &00, &80, &00 ; |...8.......88.......8...|
+    EQUB &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0, &C0 ; |888888888888888888888888|
+    EQUB &00, "@", &00, &00, &00, "@", &80, &00, &00, &00, &80, &00 ; |...8.......88.......8...|
     END_SCREEN_BITMAP sprite_address, 12, 24
 }
 .level4_background_tile
@@ -2734,14 +2735,14 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &40, &C0, &C0, &40, &C0, &C0, &40, &80                     ; |.88888.88888.88.|
-    EQUB &40, &C0, &C0, &40, &C0, &C0, &40, &80                     ; |.88888.88888.88.|
-    EQUB &40, &C0, &C0, &40, &C0, &C0, &40, &80                     ; |.88888.88888.88.|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
-    EQUB &40, &80, &C0, &C0, &80, &C0, &C0, &80                     ; |.88.88888.88888.|
-    EQUB &40, &80, &C0, &C0, &80, &C0, &C0, &80                     ; |.88.88888.88888.|
-    EQUB &40, &80, &C0, &C0, &80, &C0, &C0, &80                     ; |.88.88888.88888.|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB "@", &C0, &C0, "@", &C0, &C0, "@", &80 ; |.88888.88888.88.|
+    EQUB "@", &C0, &C0, "@", &C0, &C0, "@", &80 ; |.88888.88888.88.|
+    EQUB "@", &C0, &C0, "@", &C0, &C0, "@", &80 ; |.88888.88888.88.|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00 ; |................|
+    EQUB "@", &80, &C0, &C0, &80, &C0, &C0, &80 ; |.88.88888.88888.|
+    EQUB "@", &80, &C0, &C0, &80, &C0, &C0, &80 ; |.88.88888.88888.|
+    EQUB "@", &80, &C0, &C0, &80, &C0, &C0, &80 ; |.88.88888.88888.|
     END_SCREEN_BITMAP sprite_address, 8, 8
 }
 ; Embedded copyright text, &2065.
@@ -2810,12 +2811,12 @@ ORG &0A00
 ; Exit: configures the display and clears the playfield memory.
 .configure_display_and_clear_playfield
     LDX #&0D
-.cdcp1
+.cdcp10
     LDA crtc_register_values, X
     STX crtc_register_select
     STA crtc_register_data
     DEX
-    BPL cdcp1
+    BPL cdcp10
     LDA #&9A
     LDX #&14
     JSR OSBYTE ; &9A: write video ULA control register
@@ -2825,18 +2826,18 @@ ORG &0A00
     STA screen_ptr + 1
     LDY #&00
     TYA
-.cdcp2
+.cdcp20
     STA (screen_ptr), Y
     DEY
-    BNE cdcp2
+    BNE cdcp20
     INC screen_ptr + 1
-    BPL cdcp2
+    BPL cdcp20
     RTS
 
 ; Fourteen CRTC register values.
 .crtc_register_values
-    EQUB &7F, &50, &62, &28, &26, &00, &18, &1F, &00, &07, &67, &08 ; &210E  .Pb(&.....g.
-    EQUB &08, &50                                         ; &211A  .P
+    EQUB &7F, "Pb(&", &00, &18, &1F, &00, &07, "g", &08 ; &210E  .Pb(&.....g.
+    EQUB &08, "P"                                       ; &211A  .P
 
 ; Entry: frame_count selects the compressed frame.
 ; Exit: expands its staircase data into the working buffers.
@@ -2850,7 +2851,7 @@ ORG &0A00
     ASL A
     ASL A
     TAX
-.ussf1
+.ussf10
     LDA #<staircase_step_left_buffer
     STA scratch_ptr
     TYA
@@ -2865,7 +2866,7 @@ ORG &0A00
     JSR unpack_four_staircase_step_scanlines
     INX
     CPY #&40
-    BCC ussf1
+    BCC ussf10
     RTS
 
 ; Entry: A is packed scanline data; X and Y identify source and
@@ -2876,7 +2877,7 @@ ORG &0A00
     TXA
     PHA
     LDX #&04
-.ufsss1
+.ufsss10
     ASL scratch_a
     ROL A
     ASL scratch_a
@@ -2885,7 +2886,7 @@ ORG &0A00
     STA (scratch_ptr), Y
     INY
     DEX
-    BNE ufsss1
+    BNE ufsss10
     PLA
     TAX
     RTS
@@ -2909,24 +2910,24 @@ ORG &0A00
 .draw_staircase_step_end
     LDY #&1F
     LDX #&02
-.dsse1
+.dsse10
     LDA (screen_ptr), Y
     AND #&3F
     ORA (scratch_ptr), Y
     STA (screen_ptr), Y
     DEY
-    BPL dsse1
+    BPL dsse10
     LDA #&20
     CLC
     ADC scratch_ptr
     STA scratch_ptr
-    BCC dsse2
+    BCC dsse20
     INC scratch_ptr + 1
-.dsse2
+.dsse20
     JSR advance_screen_character_row
     LDY #&1F
     DEX
-    BNE dsse1
+    BNE dsse10
     RTS
 
 ; Entry: A is the two-bit pixel pattern, X is the column count, and
@@ -2935,7 +2936,7 @@ ORG &0A00
 .draw_step_edge
     STA scratch_a
     LDY #&00
-.dse1
+.dse10
     LDA (screen_ptr), Y
     AND #&3F
     ORA scratch_a
@@ -2944,11 +2945,11 @@ ORG &0A00
     LDA screen_ptr
     ADC #&08
     STA screen_ptr
-    BCC dse2
+    BCC dse20
     INC screen_ptr + 1
-.dse2
+.dse20
     DEX
-    BNE dse1
+    BNE dse10
     RTS
 
 ; Entry: staircase step geometry and frame state are set.
@@ -2968,11 +2969,11 @@ ORG &0A00
     LDA #&00
     STA scratch_b
     LDX #&03
-.dass1
+.dass10
     ASL scratch_a
     ROL scratch_b
     DEX
-    BNE dass1
+    BNE dass10
     LDA staircase_step_draw_base
     ADC scratch_a
     STA screen_ptr
@@ -2996,10 +2997,10 @@ ORG &0A00
     LDX staircase_step_index
     LDA staircase_step_states, X
     CMP #&01
-    BNE dass2
+    BNE dass20
     ASL staircase_step_states, X
-    BCC dass3
-.dass2
+    BCC dass30
+.dass20
     RTS
 
 ; Entry: A is the row phase and staircase-step state is set.
@@ -3018,14 +3019,14 @@ ORG &0A00
     STA screen_ptr + 1
     PLA
     CMP #&08
-    BCC sasssr1
+    BCC sasssr10
     JSR advance_screen_character_row
-.sasssr1
+.sasssr10
     RTS
-    
-.dass3
+
+.dass30
     LDX #&07
-.dass4
+.dass40
     TXA
     PHA
     JSR set_animated_staircase_step_screen_row
@@ -3036,7 +3037,7 @@ ORG &0A00
     TAX
     INX
     CPX #&0F
-    BCC dass4
+    BCC dass40
     RTS
 
 ; Entry: level state is initialized.
@@ -3046,25 +3047,25 @@ ORG &0A00
     INC level_animation_phase
     LDA level_animation_phase
     CMP #&04
-    BNE us1
+    BNE us10
     LDA #&00
     STA level_animation_phase
-.us1
+.us10
     LDA current_level
     CMP #&02
-    BNE us2
+    BNE us20
     LDA #&2C
     STA work_x
     LDA #&7C
     STA work_y
     JSR update_level2_effect
-.us2
+.us20
     LDA current_level
     CMP #&01
-    BNE us3
+    BNE us30
     LDA frame_count
     AND #&03
-    BNE us3
+    BNE us30
     LDA level_animation_phase
     PHA
     LDA frame_count
@@ -3075,23 +3076,23 @@ ORG &0A00
     JSR update_level1_object
     PLA
     STA level_animation_phase
-.us3
+.us30
     LDA current_level
     CMP #&04
-    BNE us4
+    BNE us40
     JSR update_level4_effect
     JSR update_level4_object
-    JMP us5
-.us4
+    JMP us50
+.us40
     LDA current_level
     CMP #&03
-    BNE us5
+    BNE us50
     JSR update_level3_object
-.us5
+.us50
     JSR unpack_staircase_step_frames
     LDX #&00
     STX staircase_step_index
-.us6
+.us60
     LDA staircase_step_x_positions, X
     STA work_x
     LDA staircase_step_y_positions, X
@@ -3099,33 +3100,33 @@ ORG &0A00
     LDA staircase_step_widths, X
     STA staircase_step_width
     LDA staircase_step_states, X
-    BEQ us7
-    BMI us7
+    BEQ us70
+    BMI us70
     JSR draw_animated_staircase_step
-.us7
+.us70
     INC staircase_step_index
     LDX staircase_step_index
     CPX #&14
-    BCC us6
+    BCC us60
     INC frame_count
     LDA current_level
     CMP #&04
-    BNE us10
+    BNE us100
     LDX #&13
-.us8
+.us80
     LDA staircase_step_states, X
-    BPL us9
+    BPL us90
     SEC
     LDA staircase_step_y_positions, X
     SBC player_y
     CMP #&10
-    BCS us9
+    BCS us90
     LDA #&01
     STA staircase_step_states, X
-.us9
+.us90
     DEX
-    BPL us8
-.us10
+    BPL us80
+.us100
     JMP update_countdown
 
 ; After advancing 16 scanlines, move to the next column at the original Y.
@@ -3162,51 +3163,51 @@ ORG &0A00
 ; background-feature IDs before the copy; the copied fields feed exit/item
 ; logic.
 .stairs_layout_level1_and_4
-    EQUB &04, &00, &4C, &00, &00, &00, &00, &00, &00, &05, &20, &28 ; &22F5  ..L....... (
-    EQUB &00, &00, &00, &00, &00, &00, &01, &22, &26, &00, &00, &00 ; &2301  ......."&...
-    EQUB &00, &00, &00, &05, &24, &24, &00, &00, &00, &00, &00, &00 ; &230D  ....$$......
-    EQUB &01, &26, &22, &00, &00, &00, &00, &00, &00, &05, &28, &20 ; &2319  .&".......(
-    EQUB &00, &00, &00, &00, &00, &00, &01, &2A, &1E, &00, &00, &00 ; &2325  .......*....
-    EQUB &00, &00, &00, &05, &2C, &1C, &00, &00, &00, &00, &00, &00 ; &2331  ....,.......
-    EQUB &01, &2E, &1A, &00, &00, &00, &00, &00, &00, &05, &30, &18 ; &233D  ..........0.
-    EQUB &00, &00, &00, &00, &00, &00, &01, &32, &16, &00, &00, &00 ; &2349  .......2....
-    EQUB &00, &00, &00, &05, &34, &14, &00, &00, &00, &00, &00, &00 ; &2355  ....4.......
-    EQUB &01, &36, &12, &00, &00, &00, &00, &00, &00, &05, &38, &10 ; &2361  .6........8.
-    EQUB &00, &00, &00, &00, &00, &00, &01, &3A, &0E, &00, &00, &00 ; &236D  .......:....
-    EQUB &00, &00, &00, &04, &00, &4C, &00, &00, &00, &00, &00, &00 ; &2379  .....L......
-    EQUB &48, &FF, &FF, &02, &00, &00                             ; &2385  H.....
+    EQUB &04, &00, "L", &00, &00, &00, &00, &00, &00, &05, " ("     ; &22F5  ..L....... (
+    EQUB &00, &00, &00, &00, &00, &00, &01, """&", &00, &00, &00    ; &2301  ......."&...
+    EQUB &00, &00, &00, &05, "$$", &00, &00, &00, &00, &00, &00     ; &230D  ....$$......
+    EQUB &01, "&""", &00, &00, &00, &00, &00, &00, &05, "( "        ; &2319  .&".......(
+    EQUB &00, &00, &00, &00, &00, &00, &01, "*", &1E, &00, &00, &00 ; &2325  .......*....
+    EQUB &00, &00, &00, &05, ",", &1C, &00, &00, &00, &00, &00, &00 ; &2331  ....,.......
+    EQUB &01, ".", &1A, &00, &00, &00, &00, &00, &00, &05, "0", &18 ; &233D  ..........0.
+    EQUB &00, &00, &00, &00, &00, &00, &01, "2", &16, &00, &00, &00 ; &2349  .......2....
+    EQUB &00, &00, &00, &05, "4", &14, &00, &00, &00, &00, &00, &00 ; &2355  ....4.......
+    EQUB &01, "6", &12, &00, &00, &00, &00, &00, &00, &05, "8", &10 ; &2361  .6........8.
+    EQUB &00, &00, &00, &00, &00, &00, &01, ":", &0E, &00, &00, &00 ; &236D  .......:....
+    EQUB &00, &00, &00, &04, &00, "L", &00, &00, &00, &00, &00, &00 ; &2379  .....L......
+    EQUB "H", &FF, &FF, &02, &00, &00                               ; &2385  H.....
 
 ; Level 2 stairs stream, 150 bytes after the level-1/4 stream.
-.stairs_layout_level2
-    EQUB &04, &01, &14, &04, &34, &32                             ; &238B  ....42
-    EQUB &00, &00, &00, &05, &06, &0A, &05, &3A, &0A, &05, &64, &14 ; &2391  .......:..d.
-    EQUB &01, &08, &08, &01, &3C, &08, &01, &66, &12, &05, &0A, &20 ; &239D  ....<..f...
-    EQUB &00, &00, &00, &05, &68, &10, &01, &0C, &1E, &00, &00, &00 ; &23A9  ....h.......
-    EQUB &01, &6A, &0E, &05, &0E, &1C, &00, &00, &00, &05, &6C, &0C ; &23B5  .j........l.
-    EQUB &01, &10, &1A, &00, &00, &00, &01, &6E, &0A, &04, &0E, &20 ; &23C1  .......n...
-    EQUB &00, &00, &00, &05, &70, &08, &00, &00, &00, &00, &00, &00 ; &23CD  ....p.......
-    EQUB &01, &72, &06, &00, &00, &00, &00, &00, &00, &02, &56, &1D ; &23D9  .r........V.
-    EQUB &04, &00, &32, &00, &00, &00, &00, &00, &00, &05, &04, &0E ; &23E5  ..2.........
-    EQUB &05, &38, &0E, &00, &00, &00, &01, &06, &0C, &01, &3A, &0C ; &23F1  .8........:.
-    EQUB &00, &00, &00, &05, &08, &0A, &05, &3C, &0A, &00, &00, &00 ; &23FD  .......<....
-    EQUB &01, &0A, &08, &01, &3E, &08, &00, &00, &00, &04, &00, &15 ; &2409  ....>.......
-    EQUB &04, &36, &31, &00, &00, &00, &10, &50, &80, &03, &01, &02 ; &2415  .61....P....
+.stairs_layout_level10
+    EQUB &04, &01, &14, &04, "42"                                   ; &238B  ....42
+    EQUB &00, &00, &00, &05, &06, &0A, &05, ":", &0A, &05, "d", &14 ; &2391  .......:..d.
+    EQUB &01, &08, &08, &01, "<", &08, &01, "f", &12, &05, &0A, " " ; &239D  ....<..f...
+    EQUB &00, &00, &00, &05, "h", &10, &01, &0C, &1E, &00, &00, &00 ; &23A9  ....h.......
+    EQUB &01, "j", &0E, &05, &0E, &1C, &00, &00, &00, &05, "l", &0C ; &23B5  .j........l.
+    EQUB &01, &10, &1A, &00, &00, &00, &01, "n", &0A, &04, &0E, " " ; &23C1  .......n...
+    EQUB &00, &00, &00, &05, "p", &08, &00, &00, &00, &00, &00, &00 ; &23CD  ....p.......
+    EQUB &01, "r", &06, &00, &00, &00, &00, &00, &00, &02, "V", &1D ; &23D9  .r........V.
+    EQUB &04, &00, "2", &00, &00, &00, &00, &00, &00, &05, &04, &0E ; &23E5  ..2.........
+    EQUB &05, "8", &0E, &00, &00, &00, &01, &06, &0C, &01, ":", &0C ; &23F1  .8........:.
+    EQUB &00, &00, &00, &05, &08, &0A, &05, "<", &0A, &00, &00, &00 ; &23FD  .......<....
+    EQUB &01, &0A, &08, &01, ">", &08, &00, &00, &00, &04, &00, &15 ; &2409  ....>.......
+    EQUB &04, "61", &00, &00, &00, &10, "P", &80, &03, &01, &02     ; &2415  .61....P....
 
 ; Level 3 stairs stream, 150 bytes after the level-2 stream.
-.stairs_layout_level3
-    EQUB &04, &00, &4C, &00, &00, &00, &00, &00, &00, &05, &00, &16 ; &2421  ..L.........
-    EQUB &05, &62, &16, &00, &00, &00, &01, &04, &14, &01, &64, &14 ; &242D  .b........d.
-    EQUB &00, &00, &00, &05, &06, &12, &05, &66, &12, &00, &00, &00 ; &2439  .......f....
-    EQUB &01, &08, &10, &01, &68, &10, &00, &00, &00, &05, &0A, &0E ; &2445  ....h.......
-    EQUB &05, &6A, &0E, &00, &00, &00, &01, &0C, &0C, &01, &6C, &0C ; &2451  .j........l.
-    EQUB &00, &00, &00, &05, &0E, &0A, &05, &6E, &0A, &00, &00, &00 ; &245D  .......n....
-    EQUB &01, &10, &08, &01, &70, &08, &00, &00, &00, &03, &04, &1A ; &2469  ....p.......
-    EQUB &02, &58, &1A, &00, &00, &00, &04, &30, &1C, &00, &00, &00 ; &2475  .X.....0....
-    EQUB &00, &00, &00, &05, &34, &14, &00, &00, &00, &00, &00, &00 ; &2481  ....4.......
-    EQUB &01, &36, &12, &00, &00, &00, &00, &00, &00, &05, &38, &10 ; &248D  .6........8.
-    EQUB &00, &00, &00, &00, &00, &00, &01, &3A, &0E, &00, &00, &00 ; &2499  .......:....
-    EQUB &00, &00, &00, &04, &00, &4C, &00, &00, &00, &00, &00, &00 ; &24A5  .....L......
-    EQUB &10, &38, &80, &04, &02, &01                         ; &24B1  .8....
+.stairs_layout_level20
+    EQUB &04, &00, "L", &00, &00, &00, &00, &00, &00, &05, &00, &16 ; &2421  ..L.........
+    EQUB &05, "b", &16, &00, &00, &00, &01, &04, &14, &01, "d", &14 ; &242D  .b........d.
+    EQUB &00, &00, &00, &05, &06, &12, &05, "f", &12, &00, &00, &00 ; &2439  .......f....
+    EQUB &01, &08, &10, &01, "h", &10, &00, &00, &00, &05, &0A, &0E ; &2445  ....h.......
+    EQUB &05, "j", &0E, &00, &00, &00, &01, &0C, &0C, &01, "l", &0C ; &2451  .j........l.
+    EQUB &00, &00, &00, &05, &0E, &0A, &05, "n", &0A, &00, &00, &00 ; &245D  .......n....
+    EQUB &01, &10, &08, &01, "p", &08, &00, &00, &00, &03, &04, &1A ; &2469  ....p.......
+    EQUB &02, "X", &1A, &00, &00, &00, &04, "0", &1C, &00, &00, &00 ; &2475  .X.....0....
+    EQUB &00, &00, &00, &05, "4", &14, &00, &00, &00, &00, &00, &00 ; &2481  ....4.......
+    EQUB &01, "6", &12, &00, &00, &00, &00, &00, &00, &05, "8", &10 ; &248D  .6........8.
+    EQUB &00, &00, &00, &00, &00, &00, &01, ":", &0E, &00, &00, &00 ; &2499  .......:....
+    EQUB &00, &00, &00, &04, &00, "L", &00, &00, &00, &00, &00, &00 ; &24A5  .....L......
+    EQUB &10, "8", &80, &04, &02, &01                               ; &24B1  .8....
 
 ; Entry: level-1 object state is initialized.
 ; Exit: advances and redraws the object for the current frame.
@@ -3274,22 +3275,22 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &0A, &00, &0A, &02, &00, &02, &00, &00                     ; |3...3.1...1.....|
-    EQUB &0A, &00, &0A, &02, &00, &02, &00, &00                     ; |3...3.1...1.....|
-    EQUB &0A, &00, &0A, &01, &03, &00, &00, &00                     ; |3...3..111......|
-    EQUB &05, &05, &00, &06, &06, &02, &00, &00                     ; |.3.3..12121.....|
-    EQUB &00, &0A, &00, &03, &03, &02, &00, &00                     ; |..3...11111.....|
-    EQUB &00, &03, &00, &01, &09, &00, &01, &00                     ; |..11...121...1..|
-    EQUB &00, &0B, &02, &00, &02, &00, &03, &00                     ; |..311...1...11..|
-    EQUB &00, &0A, &03, &03, &03, &03, &02, &00                     ; |..3.111111111...|
-    EQUB &00, &0A, &01, &03, &03, &03, &00, &00                     ; |..3..1111111....|
-    EQUB &00, &0A, &00, &01, &03, &00, &00, &00                     ; |..3....111......|
-    EQUB &00, &0A, &00, &01, &03, &00, &00, &00                     ; |..3....111......|
-    EQUB &00, &0A, &00, &03, &01, &02, &00, &00                     ; |..3...11.11.....|
-    EQUB &00, &0A, &01, &02, &00, &03, &00, &00                     ; |..3..11...11....|
-    EQUB &00, &0A, &01, &02, &00, &03, &00, &00                     ; |..3..11...11....|
-    EQUB &00, &0A, &00, &03, &01, &02, &00, &00                     ; |..3...11.11.....|
-    EQUB &00, &0A, &01, &02, &00, &03, &00, &00                     ; |..3..11...11....|
+    EQUB &0A, &00, &0A, &02, &00, &02, &00, &00 ; |3...3.1...1.....|
+    EQUB &0A, &00, &0A, &02, &00, &02, &00, &00 ; |3...3.1...1.....|
+    EQUB &0A, &00, &0A, &01, &03, &00, &00, &00 ; |3...3..111......|
+    EQUB &05, &05, &00, &06, &06, &02, &00, &00 ; |.3.3..12121.....|
+    EQUB &00, &0A, &00, &03, &03, &02, &00, &00 ; |..3...11111.....|
+    EQUB &00, &03, &00, &01, &09, &00, &01, &00 ; |..11...121...1..|
+    EQUB &00, &0B, &02, &00, &02, &00, &03, &00 ; |..311...1...11..|
+    EQUB &00, &0A, &03, &03, &03, &03, &02, &00 ; |..3.111111111...|
+    EQUB &00, &0A, &01, &03, &03, &03, &00, &00 ; |..3..1111111....|
+    EQUB &00, &0A, &00, &01, &03, &00, &00, &00 ; |..3....111......|
+    EQUB &00, &0A, &00, &01, &03, &00, &00, &00 ; |..3....111......|
+    EQUB &00, &0A, &00, &03, &01, &02, &00, &00 ; |..3...11.11.....|
+    EQUB &00, &0A, &01, &02, &00, &03, &00, &00 ; |..3..11...11....|
+    EQUB &00, &0A, &01, &02, &00, &03, &00, &00 ; |..3..11...11....|
+    EQUB &00, &0A, &00, &03, &01, &02, &00, &00 ; |..3...11.11.....|
+    EQUB &00, &0A, &01, &02, &00, &03, &00, &00 ; |..3..11...11....|
     END_SPRITE sprite_address, 8, 16
 }
 ; Entry: work_x/work_y and level-2 effect state identify the effect
@@ -3432,12 +3433,12 @@ ORG &0A00
 ; Exit: advances it to the next interleaved scanline at the same column.
 .advance_screen_scanline
     INC screen_ptr
-    BNE ass1
+    BNE ass10
     INC screen_ptr + 1
-.ass1
+.ass10
     LDA #&07
     BIT screen_ptr
-    BNE ass2
+    BNE ass20
     CLC
     LDA screen_ptr
     ADC #<(screen_row_bytes - &08)
@@ -3445,27 +3446,27 @@ ORG &0A00
     LDA screen_ptr + 1
     ADC #>(screen_row_bytes - &08)
     STA screen_ptr + 1
-.ass2
+.ass20
     RTS
 .draw_player_sprite_and_collect_background
     LDA #&00
     STA player_background_pixels
     JSR calculate_screen_address
-    JSR dpsacb1
+    JSR dpsacb10
 ; Entry: screen_ptr and scratch_ptr describe the player sprite and
 ;         destination.
 ; Exit: draws sprite pixels and accumulates the covered background
 ;         pixels.
-.dpsacb1
-    JSR dpsacb2
+.dpsacb10
+    JSR dpsacb20
 ; Entry: screen_ptr and scratch_ptr describe the player sprite and
 ;         destination.
 ; Exit: draws sprite pixels and accumulates the covered background
 ;         pixels.
-.dpsacb2
+.dpsacb20
     LDX #&10
     LDY #&00
-.dpsacb3
+.dpsacb30
     LDA (screen_ptr), Y
     PHA
     ORA (scratch_ptr), Y
@@ -3474,12 +3475,12 @@ ORG &0A00
     ORA player_background_pixels
     STA player_background_pixels
     INC scratch_ptr
-    BNE dpsacb4
+    BNE dpsacb40
     INC scratch_ptr + 1
-.dpsacb4
+.dpsacb40
     JSR advance_screen_scanline
     DEX
-    BNE dpsacb3
+    BNE dpsacb30
     JSR next_screen_column_after_16_scanlines
     LDA #&F0
     AND player_background_pixels
@@ -3489,11 +3490,11 @@ ORG &0A00
 ; Exit: writes the game palette to the video hardware.
 .set_game_palette
     LDX #&0F
-.sgp1
+.sgp10
     LDA game_palette_values, X
     STA video_ula_palette
     DEX
-    BPL sgp1
+    BPL sgp10
     RTS
 ; Entry: A selects the step style; work_x/work_y and width describe its
 ;         position.
@@ -3506,42 +3507,42 @@ ORG &0A00
     LDY #&00
     PLA
     CMP #&02
-    BNE dssbg1
+    BNE dssbg10
     LDY #&20
-.dssbg1
+.dssbg10
     LDA staircase_step_background_tile, Y
     STA (screen_ptr), Y
     INY
     DEX
-    BNE dssbg1
+    BNE dssbg10
     LDA #&30
-.dssbg2
+.dssbg20
     LDX #&08
-.dssbg3
+.dssbg30
     STA (screen_ptr), Y
     INY
-    BNE dssbg4
+    BNE dssbg40
     INC screen_ptr + 1
-.dssbg4
+.dssbg40
     DEX
-    BNE dssbg3
+    BNE dssbg30
     DEC staircase_step_width
-    BNE dssbg2
+    BNE dssbg20
     PLA
     CMP #&03
-    BNE dssbg5
+    BNE dssbg50
     LDX #&20
-.dssbg5
+.dssbg50
     LDA staircase_step_end_tile, X
     STA (screen_ptr), Y
     INY
-    BNE dssbg6
+    BNE dssbg60
     INC screen_ptr + 1
-.dssbg6
+.dssbg60
     INX
     TXA
     AND #&10
-    BEQ dssbg5
+    BEQ dssbg50
     RTS
 
 ; Return the byte at scratch_ptr in A and advance the pointer.
@@ -3551,9 +3552,9 @@ ORG &0A00
     LDY #&00
     LDA (scratch_ptr), Y
     INC scratch_ptr
-    BNE rnsb1
+    BNE rnsb10
     INC scratch_ptr + 1
-.rnsb1
+.rnsb10
     RTS
 
 ; Entry: Y is the step row and scratch_ptr addresses its data.
@@ -3567,14 +3568,14 @@ ORG &0A00
     JSR read_next_scratch_byte
     STA staircase_step_width
     PLA
-    BEQ pss3
+    BEQ pss30
     CMP #&01
-    BEQ pss1
+    BEQ pss10
     CMP #&05
-    BEQ pss3
+    BEQ pss30
     JSR draw_staircase_step_background
-    BNE pss3
-.pss1
+    BNE pss30
+.pss10
     LDX staircase_step_count
     LDA work_x
     STA staircase_step_x_positions, X
@@ -3585,14 +3586,14 @@ ORG &0A00
     LDY #&01
     LDA #&04
     CMP current_level
-    BNE pss2
+    BNE pss20
     DEY
     DEY
-.pss2
+.pss20
     TYA
     STA staircase_step_states, X
     INC staircase_step_count
-.pss3
+.pss30
     RTS
 
 ; Entry: no arguments.
@@ -3600,20 +3601,20 @@ ORG &0A00
 ;         state.
 .prepare_level_display
     LDX #&0F
-.psd1
+.psd10
     TXA
     JSR shift_a_left_four
     ORA #&07
     STA video_ula_palette
     DEX
-    BPL psd1
+    BPL psd10
     JSR configure_display_and_clear_playfield
     LDX #&4F
     LDA #&00
-.psd2
+.psd20
     STA staircase_step_x_positions, X
     DEX
-    BPL psd2
+    BPL psd20
     STA staircase_step_count
     RTS
 
@@ -3621,7 +3622,7 @@ ORG &0A00
 ; Exit: processes three step records and advances scratch_ptr.
 .process_three_staircase_steps
     LDX #&03
-.ptss1
+.ptss10
     TXA
     PHA
     LDY staircase_step_initial_y
@@ -3629,7 +3630,7 @@ ORG &0A00
     PLA
     TAX
     DEX
-    BNE ptss1
+    BNE ptss10
     RTS
 
 ; Entry: A is the screen row, X is the repeat count, and scratch_ptr
@@ -3674,7 +3675,7 @@ ORG &0A00
 .draw_standard_level_background
     LDX #&05
     LDY #&40
-.dssb1
+.dssb10
     LDA #<level_background_wide_tile_a
     STA scratch_ptr
     LDA #>level_background_wide_tile_a
@@ -3697,7 +3698,7 @@ ORG &0A00
     PLA
     TAX
     DEX
-    BNE dssb1
+    BNE dssb10
     LDA #<level_background_wide_tile_b
     STA scratch_ptr
     LDA #>level_background_wide_tile_b
@@ -3711,13 +3712,13 @@ ORG &0A00
     STA scratch_ptr + 1
     JSR copy_16_bytes_to_screen
     LDY #&0F
-.dssb2
+.dssb20
     LDA level_background_narrow_tile_a, Y
     STA screen_base + 9 * screen_row_bytes - 16, Y
     LDA level_background_narrow_tile_b, Y
     STA screen_base + 3 * screen_row_bytes + 16, Y
     DEY
-    BPL dssb2
+    BPL dssb20
     RTS
 
 ; Entry: current_level and level_set_index identify the level.
@@ -3763,7 +3764,7 @@ ORG &0A00
     LDA #&00
     STA level2_effect_offset
     LDX #&10
-.is1
+.is10
     TXA
     PHA
     JSR process_three_staircase_steps
@@ -3774,54 +3775,54 @@ ORG &0A00
     SBC #&08
     STA staircase_step_initial_y
     DEX
-    BNE is1
+    BNE is10
     LDA scratch_ptr
     PHA
     LDA scratch_ptr + 1
     PHA
     LDA current_level
     CMP #&04
-    BNE is2
+    BNE is20
     LDA #&30
     JSR draw_level4_background
-    JMP is3
-.is2
+    JMP is30
+.is20
     JSR draw_standard_level_background
-.is3
+.is30
     JSR draw_status_panel_bitmaps
     PLA
     STA scratch_ptr + 1
     PLA
     STA scratch_ptr
     LDY #&07
-.is4
+.is40
     LDA (scratch_ptr), Y
     STA level_layout_metadata_buffer, Y
     DEY
-    BPL is4
+    BPL is40
     LDA current_level
     CMP #&04
-    BEQ is5
+    BEQ is50
     JSR draw_level_background_feature_if_present
     JSR draw_level_background_feature_if_present
     JSR draw_level_background_feature_if_present
-.is5
+.is50
     LDX current_level
     DEX
-    BNE is6
-.is6
+    BNE is60
+.is60
     DEX
-    BNE is7
-.is7
+    BNE is70
+.is70
     DEX
-    BNE is8
+    BNE is80
     JSR initialise_level3_object
-.is8
+.is80
     DEX
-    BNE is9
+    BNE is90
     JSR initialise_level4_effect
     JSR reset_level4_object_if_due
-.is9
+.is90
     JSR draw_level_items
     JSR draw_lives_remaining
     JSR set_game_palette
@@ -3834,9 +3835,9 @@ ORG &0A00
 .draw_level_background_feature_if_present
     JSR read_next_scratch_byte
     CMP #&FF
-    BEQ dsbfip1
+    BEQ dsbfip10
     JMP draw_level_background_feature
-.dsbfip1
+.dsbfip10
     RTS
 ; Entry: A is the BCD increment and X is the repetition count.
 ; Exit: applies the increment and refreshes the displayed score each
@@ -3844,32 +3845,32 @@ ORG &0A00
 .add_score_repeated
     STA scratch_a
     STX scratch_b
-.asr1
+.asr10
     LDA scratch_a
     JSR add_score_and_display
     DEC scratch_b
-    BNE asr1
+    BNE asr10
     RTS
 
 ; One-based level pointers into the stairs layouts; levels 1 and 4 share
 ; the first stream. Lookups use this table's base -2/-1.
 .stairs_layout_pointers
     EQUW stairs_layout_level1_and_4
-    EQUW stairs_layout_level2
-    EQUW stairs_layout_level3
+    EQUW stairs_layout_level10
+    EQUW stairs_layout_level20
     EQUW stairs_layout_level1_and_4
 
 ; Entry: no arguments.
 ; Exit: copies the status-panel bitmaps to their screen locations.
 .draw_status_panel_bitmaps
     LDY #&7F
-.dspb1
+.dspb10
     LDA score_panel_bitmap, Y
     STA screen_base + screen_row_bytes + 16, Y
     LDA bonus_panel_bitmap, Y
     STA screen_base + screen_row_bytes + 320, Y
     DEY
-    BPL dspb1
+    BPL dspb10
     RTS
 ; Entry: A is a packed BCD score increment.
 ; Exit: updates the score and redraws it; decimal mode is cleared.
@@ -3878,12 +3879,12 @@ ORG &0A00
     ADC score_bcd_0
     STA score_bcd_0
     LDX #&00
-.asad1
+.asad10
     INX
     LDA #&00
     ADC score_bcd_0, X
     STA score_bcd_0, X
-    BCS asad1
+    BCS asad10
     CLD
     LDA #<(screen_base + screen_row_bytes + 144)
     STA screen_ptr
@@ -3911,20 +3912,20 @@ ORG &0A00
     AND #&F0
     TAX
     LDY #&00
-.dbd1
+.dbd10
     LDA score_digit_bitmap_table, X
     STA (screen_ptr), Y
     INX
     INY
     CPY #&10
-    BCC dbd1
+    BCC dbd10
     LDA #&18
     CLC
     ADC screen_ptr
     STA screen_ptr
-    BCC dbd2
+    BCC dbd20
     INC screen_ptr + 1
-.dbd2
+.dbd20
     RTS
 .update_countdown
     PHP
@@ -3956,29 +3957,29 @@ ORG &0A00
     STA work_y
     JSR calculate_screen_address
     LDY #&3F
-.dsbf1
+.dsbf10
     LDA level_background_feature_bitmap, Y
     STA (screen_ptr), Y
     DEY
-    BPL dsbf1
+    BPL dsbf10
     LDX #&03
-.dsbf2
+.dsbf20
     JSR advance_screen_character_row
     LDY #&00
-.dsbf3
+.dsbf30
     LDA level_background_narrow_tile, Y
     STA (screen_ptr), Y
     INY
     CPY #&10
-    BCC dsbf3
+    BCC dsbf30
     LDA #&00
-.dsbf4
+.dsbf40
     STA (screen_ptr), Y
     INY
     CPY #&40
-    BCC dsbf4
+    BCC dsbf40
     DEX
-    BNE dsbf2
+    BNE dsbf20
     RTS
 ; Entry: no arguments.
 ; Exit: samples keyboard/joystick controls and updates control_state.
@@ -3986,7 +3987,7 @@ ORG &0A00
     LDA #&00
     STA control_state
     LDX #&06
-.rct1
+.rct10
     TXA
     PHA
     LDA key_up, X ; X also selects other control keys
@@ -4000,16 +4001,16 @@ ORG &0A00
     PLA
     TAX
     DEX
-    BMI rct2
+    BMI rct20
     CPX #&04
-    BCS rct1
+    BCS rct10
     LDA control_selection
-    BNE rct3
+    BNE rct30
     TXA
-    BPL rct1
-.rct2
+    BPL rct10
+.rct20
     RTS
-.rct3
+.rct30
     ASL A
     PHA
     TAX
@@ -4047,28 +4048,28 @@ ORG &0A00
     LDY #&FF
     JSR OSBYTE ; &81: test a particular key
     CPX #&FF
-    BNE hc2
+    BNE hc20
 
 ; Pause loop
 
-.hc1
+.hc10
     JSR read_controls
     LDA control_state
-    BEQ hc1
+    BEQ hc10
 
-.hc2
+.hc20
     LDA #control_sound_on
     BIT control_state
-    BEQ hc3
+    BEQ hc30
     LDA #&D2
     LDX #&00
     LDY #&00
     JSR OSBYTE ; &D2: enable sound
     JMP queue_level_start_sound_effects
-.hc3
+.hc30
     LDA #control_sound_off
     BIT control_state
-    BEQ hc4
+    BEQ hc40
     LDA #&D2
     LDX #&01
     LDY #&00
@@ -4076,17 +4077,17 @@ ORG &0A00
     LDA #&0F
     LDX #&00
     JSR OSBYTE ; &0F: flush all buffers
-.hc4
+.hc40
     LDA #control_quit
     BIT control_state
-    BEQ hc5
+    BEQ hc50
     JSR restore_system_irq
     LDA #&7E
     LDX #&00
     LDY #&00
     JSR OSBYTE ; &7E: acknowledge Escape
     JMP return_to_main_menu
-.hc5
+.hc50
     RTS
 ; Entry: A selects the sprite and player_x/player_y give its position.
 ; Exit: selects and draws the sprite, collecting background pixels.
@@ -4141,40 +4142,40 @@ ORG &0A00
     ADC scratch_b
     TAY
     LDX #&00
-.fssap1
+.fssap10
     LDA (scratch_ptr), Y
     STA staircase_step_lookup_buffer, X
     INY
     INX
     CPX #&09
-    BCC fssap1
+    BCC fssap10
     LDX #&00
-.fssap2
+.fssap20
     LDA staircase_step_lookup_buffer, X
     TAY
-    BEQ fssap4
+    BEQ fssap40
     LDA staircase_step_lookup_buffer + 1, X
     CMP scratch_a
-    BCS fssap4
+    BCS fssap40
     LDA #&04
     CLC
     ADC staircase_step_lookup_buffer + 2, X
     ASL A
     ADC staircase_step_lookup_buffer + 1, X
     CMP scratch_a
-    BCC fssap4
+    BCC fssap40
     CPY #&01
-    BEQ fssap3
+    BEQ fssap30
     CPY #&05
-.fssap3
+.fssap30
     CLC
     RTS
-.fssap4
+.fssap40
     INX
     INX
     INX
     CPX #&09
-    BCC fssap2
+    BCC fssap20
     RTS
 ; Entry: player position, controls, and animation state are current.
 ; Exit: updates player movement/state and redraws the player.
@@ -4187,88 +4188,88 @@ ORG &0A00
     STA player_environment_type
     LDY player_animation_offset
     CPY #&FF
-    BNE up10
-.up1
+    BNE up100
+.up10
     LDA player_y
     CMP #&3C
-    BCS up2
+    BCS up20
     INC player_y
-    BNE up4
-.up2
+    BNE up40
+.up20
     LDX #&07
-.up3
+.up30
     LDA control_state
     AND movement_direction_masks, X
     CMP movement_direction_masks, X
-    BEQ up6
+    BEQ up60
     DEX
-    BPL up3
-.up4
+    BPL up30
+.up40
     JSR adjust_player_y_for_environment
     JSR check_sprite_collision
     LDA #&00
     JMP draw_player_sprite
-.up5
+.up50
     PLA
     LDX #&01
-    BNE up3
-.up6
+    BNE up30
+.up60
     LDA player_environment_type
     STA movement_start_environment
     LDY player_movement_environment_lookup, X
-    BEQ up9
+    BEQ up90
     TXA
     PHA
     CPY #&01
-    BNE up7
+    BNE up70
     LDA player_environment_type
     CMP #&02
-    BEQ up8
+    BEQ up80
     LDA #&FB
     JSR get_player_environment_at_y_offset
     CMP #&02
-    BNE up8
+    BNE up80
     LDA frame_count
     AND #&0F
     CMP #&0C
-    BEQ up8
+    BEQ up80
     PLA
-    JMP up4
-.up7
+    JMP up40
+.up70
     LDA player_environment_type
     CMP #&02
-    BEQ up5
+    BEQ up50
     LDA #&05
     JSR get_player_environment_at_y_offset
     CMP #&02
-    BNE up8
+    BNE up80
     LDA frame_count
     AND #&0F
     CMP #&0C
-    BEQ up8
+    BEQ up80
     PLA
-    JMP up4
-.up8
+    JMP up40
+.up80
     PLA
     TAX
-.up9
+.up90
     LDY player_animation_offsets, X
     STY player_animation_offset
-.up10
+.up100
     JSR stop_player_animation_if_needed
     CMP #&FF
-    BEQ up1
+    BEQ up10
     LDA player_animation_sequences, Y
-    BPL up12
+    BPL up120
     LDA player_animation_sequences - 1, Y
     STA player_animation_offset
     CMP #&FF
-    BNE up11
-    JMP up1
-.up11
-    TAY
+    BNE up110
     JMP up10
-.up12
+.up110
+    TAY
+    JMP up100
+.up120
     LDA player_animation_sequences - 3, Y
     CLC
     ADC player_x
@@ -4276,9 +4277,9 @@ ORG &0A00
     LDA player_animation_sequences - 2, Y
     LDX player_environment_type
     CPX #&02
-    BNE up13
+    BNE up130
     ASL A
-.up13
+.up130
     CLC
     ADC player_y
     STA player_y
@@ -4299,35 +4300,35 @@ ORG &0A00
 .stop_player_animation_if_needed
     LDA player_y
     CMP #&28
-    BCC spaik1
+    BCC spaik10
     LDA movement_start_environment
     CMP #&02
-    BNE spaik2
+    BNE spaik20
     LDA player_environment_type
     CMP #&03
-    BNE spaik2
+    BNE spaik20
     LDA player_y
     AND #&F8
     ORA #&04
     STA player_y
-.spaik1
+.spaik10
     LDA #&FF
     STA player_animation_offset
-.spaik2
+.spaik20
     RTS
 
 ; Lookup table.
 .player_movement_environment_lookup
-    EQUB &00, &00, &01, &02, &01, &01, &02, &02                 ; &2B9C  ........
+    EQUB &00, &00, &01, &02, &01, &01, &02, &02 ; &2B9C  ........
 ; Entry: player position is set.
 ; Exit: increments player_y when the environment requires the
 ;         adjustment.
 .adjust_player_y_for_environment
     JSR get_player_environment
     CMP #&02
-    BNE apyfe1
+    BNE apyfe10
     INC player_y
-.apyfe1
+.apyfe10
     RTS
 ; Entry: player_x/player_y identify the player.
 ; Exit: returns the environment code in A.
@@ -4335,23 +4336,23 @@ ORG &0A00
     LDA #&FD
     JSR get_player_environment_at_y_offset
     CMP #&02
-    BEQ gpe1
+    BEQ gpe10
     LDA #&01
     JSR get_player_environment_at_y_offset
-.gpe1
+.gpe10
     RTS
 ; Entry: A identifies the movement action.
 ; Exit: queues its sound for supported actions; otherwise returns
 ;         without sound.
 .play_player_movement_sound
     CMP #&01
-    BNE ppms1
+    BNE ppms10
     JMP queue_player_movement_sound_a
-.ppms1
+.ppms10
     CMP #&02
-    BNE ppms2
+    BNE ppms20
     JMP queue_player_movement_sound_b
-.ppms2
+.ppms20
     RTS
 ; Entry: A is a vertical offset from player_y.
 ; Exit: returns the environment code in A, using 1 when no step is
@@ -4363,14 +4364,14 @@ ORG &0A00
     TAY
     JSR find_staircase_step_at_position
     LDA #&01
-    BCS gpeayo1
+    BCS gpeayo10
     LDA staircase_environment_lookup, Y
-.gpeayo1
+.gpeayo10
     RTS
 
 ; Lookup table.
 .staircase_environment_lookup
-    EQUB &00, &02, &03, &03, &03, &02                         ; &2BDD  ......
+    EQUB &00, &02, &03, &03, &03, &02 ; &2BDD  ......
 ; Entry: current/previous player positions and sprite data are set.
 ; Exit: updates player_collision_mask and restores covered background
 ;         pixels.
@@ -4386,38 +4387,38 @@ ORG &0A00
     STA scratch_ptr
     LDA player_sprite_data + 1
     STA scratch_ptr + 1
-    JSR csc1
+    JSR csc10
 ; Entry: collision screen/source pointers and player_collision_mask are
 ;         initialized.
 ; Exit: scans/composites the sprite and records collisions.
-.csc1
-    JSR csc2
+.csc10
+    JSR csc20
 ; Entry: collision screen/source pointers and player_collision_mask are
 ;         initialized.
 ; Exit: scans/composites the sprite and records collisions.
-.csc2
+.csc20
     LDX #&10
     LDY #&00
-.csc3
+.csc30
     LDA (scratch_ptr), Y
-    BEQ csc4
+    BEQ csc40
     EOR (screen_ptr), Y
     AND #&0F
     CMP (scratch_ptr), Y
-    BEQ csc4
+    BEQ csc40
     ORA player_collision_mask
     STA player_collision_mask
     LDA (screen_ptr), Y
     AND #&F0
     STA (screen_ptr), Y
-.csc4
+.csc40
     INC scratch_ptr
-    BNE csc5
+    BNE csc50
     INC scratch_ptr + 1
-.csc5
+.csc50
     JSR advance_screen_scanline
     DEX
-    BNE csc3
+    BNE csc30
     JSR next_screen_column_after_16_scanlines
     LDA player_collision_mask
     AND #&0F
@@ -4426,18 +4427,18 @@ ORG &0A00
 
 ; Movement masks, ordered from single directions to diagonals.
 .movement_direction_masks
-    EQUB control_right, control_left, control_up, control_down ; &2C30
-    EQUB control_right + control_up, control_left + control_up ; &2C34
+    EQUB control_right, control_left, control_up, control_down     ; &2C30
+    EQUB control_right + control_up, control_left + control_up     ; &2C34
     EQUB control_right + control_down, control_left + control_down ; &2C36
 ; Lookup tables and game data.
 .player_animation_offsets
-    EQUB &00, &14, &28, &3C, &50, &60, &70                     ; &2C38  ..(<P`p
+    EQUB &00, &14, "(<P`p" ; &2C38  ..(<P`p
 ; These four staggered bases precede the action sequence: sprite selection
 ; uses -4 with Y advanced by four; X, Y, and sound use -3, -2, and -1.
-    EQUB &80                                             ; &2C3F  .
-    EQUB &02                                             ; &2C40  .
-    EQUB &00                                             ; &2C41  .
-    EQUB &01                                             ; &2C42  .
+    EQUB &80 ; &2C3F  .
+    EQUB &02 ; &2C40  .
+    EQUB &00 ; &2C41  .
+    EQUB &01 ; &2C42  .
 
 .player_animation_sequences
     EQUB &09, &02, &00, &00, &0A, &02, &00, &02, &09, &02, &00, &00 ; &2C43  ............
@@ -4451,7 +4452,7 @@ ORG &0A00
     EQUB &06, &FE, &FE, &01, &07, &FE, &FD, &00, &08, &00, &00, &FF ; &2CA3  ............
     EQUB &FF, &02, &03, &01, &01, &02, &02, &01, &02, &02, &03, &00 ; &2CAF  ............
     EQUB &03, &00, &00, &FF, &FF, &FE, &03, &01, &06, &FE, &02, &01 ; &2CBB  ............
-    EQUB &07, &FE, &03, &00, &08, &00, &00, &FF, &FF             ; &2CC7  .........
+    EQUB &07, &FE, &03, &00, &08, &00, &00, &FF, &FF                ; &2CC7  .........
 
 ; Entry: A is the starting screen row.
 ; Exit: draws the level-4 background from its bitmap data.
@@ -4480,7 +4481,7 @@ ORG &0A00
     STA work_x
     JSR calculate_screen_address
     JMP draw_level4_16x24_background_b
-    EQUB &D0, &3A                                         ; &2D0C  .:
+    EQUB &D0, ":" ; &2D0C  .:
 
 ; Entry: scratch_ptr/screen_ptr address source/destination and Y is the
 ;         last byte index.
@@ -4488,18 +4489,18 @@ ORG &0A00
 .copy_graphics_row_to_screen
     TYA
     PHA
-.cgrts1
+.cgrts10
     LDA (scratch_ptr), Y
     STA (screen_ptr), Y
     DEY
-    BPL cgrts1
+    BPL cgrts10
     PLA
     SEC
     ADC scratch_ptr
     STA scratch_ptr
-    BCC cgrts2
+    BCC cgrts20
     INC scratch_ptr + 1
-.cgrts2
+.cgrts20
     RTS
 
 ; Entry: screen_ptr addresses a screen row.
@@ -4593,168 +4594,168 @@ ORG &0A00
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &0A, &00, &0A, &00                                     ; |3...3...|
-    EQUB &0A, &00, &0B, &00                                     ; |3...31..|
-    EQUB &0A, &00, &0B, &00                                     ; |3...31..|
-    EQUB &05, &05, &00, &03                                     ; |.3.3..11|
-    EQUB &00, &0A, &01, &09                                     ; |..3..121|
-    EQUB &00, &0A, &01, &03                                     ; |..3..111|
-    EQUB &00, &0A, &00, &06                                     ; |..3...12|
-    EQUB &00, &0A, &00, &01                                     ; |..3....1|
+    EQUB &0A, &00, &0A, &00 ; |3...3...|
+    EQUB &0A, &00, &0B, &00 ; |3...31..|
+    EQUB &0A, &00, &0B, &00 ; |3...31..|
+    EQUB &05, &05, &00, &03 ; |.3.3..11|
+    EQUB &00, &0A, &01, &09 ; |..3..121|
+    EQUB &00, &0A, &01, &03 ; |..3..111|
+    EQUB &00, &0A, &00, &06 ; |..3...12|
+    EQUB &00, &0A, &00, &01 ; |..3....1|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 1: 8x8 pixels, &2DB0.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00                                     ; |........|
-    EQUB &01, &00, &03, &00                                     ; |.1..11..|
-    EQUB &01, &00, &00, &02                                     ; |.1....1.|
-    EQUB &02, &00, &00, &02                                     ; |1.....1.|
-    EQUB &09, &00, &01, &02                                     ; |21...11.|
-    EQUB &03, &00, &03, &03                                     ; |11..1111|
-    EQUB &03, &03, &03, &03                                     ; |11111111|
-    EQUB &01, &03, &03, &03                                     ; |.1111111|
+    EQUB &00, &00, &00, &00 ; |........|
+    EQUB &01, &00, &03, &00 ; |.1..11..|
+    EQUB &01, &00, &00, &02 ; |.1....1.|
+    EQUB &02, &00, &00, &02 ; |1.....1.|
+    EQUB &09, &00, &01, &02 ; |21...11.|
+    EQUB &03, &00, &03, &03 ; |11..1111|
+    EQUB &03, &03, &03, &03 ; |11111111|
+    EQUB &01, &03, &03, &03 ; |.1111111|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 2: 8x8 pixels, &2DD0.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &02, &00, &00                                     ; |..1.....|
-    EQUB &00, &03, &00, &00                                     ; |..11....|
-    EQUB &00, &0B, &03, &00                                     ; |..3111..|
-    EQUB &00, &0A, &01, &03                                     ; |..3..111|
-    EQUB &00, &0A, &00, &03                                     ; |..3...11|
-    EQUB &00, &0A, &00, &00                                     ; |..3.....|
-    EQUB &00, &0A, &00, &00                                     ; |..3.....|
-    EQUB &00, &0A, &00, &00                                     ; |..3.....|
+    EQUB &00, &02, &00, &00 ; |..1.....|
+    EQUB &00, &03, &00, &00 ; |..11....|
+    EQUB &00, &0B, &03, &00 ; |..3111..|
+    EQUB &00, &0A, &01, &03 ; |..3..111|
+    EQUB &00, &0A, &00, &03 ; |..3...11|
+    EQUB &00, &0A, &00, &00 ; |..3.....|
+    EQUB &00, &0A, &00, &00 ; |..3.....|
+    EQUB &00, &0A, &00, &00 ; |..3.....|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 3: 8x8 pixels, &2DF0.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &01, &02, &03, &03                                     ; |.11.1111|
-    EQUB &01, &00, &02, &01                                     ; |.1..1..1|
-    EQUB &03, &01, &02, &03                                     ; |11.11.11|
-    EQUB &02, &01, &00, &02                                     ; |1..1..1.|
-    EQUB &00, &03, &00, &02                                     ; |..11..1.|
-    EQUB &00, &02, &00, &02                                     ; |..1...1.|
-    EQUB &01, &02, &01, &02                                     ; |.11..11.|
-    EQUB &01, &02, &01, &02                                     ; |.11..11.|
+    EQUB &01, &02, &03, &03 ; |.11.1111|
+    EQUB &01, &00, &02, &01 ; |.1..1..1|
+    EQUB &03, &01, &02, &03 ; |11.11.11|
+    EQUB &02, &01, &00, &02 ; |1..1..1.|
+    EQUB &00, &03, &00, &02 ; |..11..1.|
+    EQUB &00, &02, &00, &02 ; |..1...1.|
+    EQUB &01, &02, &01, &02 ; |.11..11.|
+    EQUB &01, &02, &01, &02 ; |.11..11.|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 4: 8x8 pixels, &2E10.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &01                                     ; |.......1|
-    EQUB &01, &00, &00, &01                                     ; |.1.....1|
-    EQUB &01, &00, &00, &02                                     ; |.1....1.|
-    EQUB &02, &00, &00, &02                                     ; |1.....1.|
-    EQUB &09, &00, &01, &02                                     ; |21...11.|
-    EQUB &03, &00, &03, &03                                     ; |11..1111|
-    EQUB &03, &03, &03, &03                                     ; |11111111|
-    EQUB &01, &03, &03, &03                                     ; |.1111111|
+    EQUB &00, &00, &00, &01 ; |.......1|
+    EQUB &01, &00, &00, &01 ; |.1.....1|
+    EQUB &01, &00, &00, &02 ; |.1....1.|
+    EQUB &02, &00, &00, &02 ; |1.....1.|
+    EQUB &09, &00, &01, &02 ; |21...11.|
+    EQUB &03, &00, &03, &03 ; |11..1111|
+    EQUB &03, &03, &03, &03 ; |11111111|
+    EQUB &01, &03, &03, &03 ; |.1111111|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 5: 8x8 pixels, &2E30.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &01, &02, &03, &03                                     ; |.11.1111|
-    EQUB &01, &00, &02, &01                                     ; |.1..1..1|
-    EQUB &03, &01, &02, &03                                     ; |11.11.11|
-    EQUB &02, &01, &00, &02                                     ; |1..1..1.|
-    EQUB &00, &03, &01, &02                                     ; |..11.11.|
-    EQUB &00, &03, &01, &02                                     ; |..11.11.|
-    EQUB &00, &01, &03, &00                                     ; |...111..|
-    EQUB &00, &01, &03, &00                                     ; |...111..|
+    EQUB &01, &02, &03, &03 ; |.11.1111|
+    EQUB &01, &00, &02, &01 ; |.1..1..1|
+    EQUB &03, &01, &02, &03 ; |11.11.11|
+    EQUB &02, &01, &00, &02 ; |1..1..1.|
+    EQUB &00, &03, &01, &02 ; |..11.11.|
+    EQUB &00, &03, &01, &02 ; |..11.11.|
+    EQUB &00, &01, &03, &00 ; |...111..|
+    EQUB &00, &01, &03, &00 ; |...111..|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 6: 8x8 pixels, &2E50.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00                                     ; |........|
-    EQUB &00, &03, &00, &02                                     ; |..11..1.|
-    EQUB &01, &00, &00, &02                                     ; |.1....1.|
-    EQUB &01, &00, &00, &01                                     ; |.1.....1|
-    EQUB &01, &02, &00, &06                                     ; |.11...12|
-    EQUB &03, &03, &00, &03                                     ; |1111..11|
-    EQUB &03, &03, &03, &03                                     ; |11111111|
-    EQUB &03, &03, &03, &02                                     ; |1111111.|
+    EQUB &00, &00, &00, &00 ; |........|
+    EQUB &00, &03, &00, &02 ; |..11..1.|
+    EQUB &01, &00, &00, &02 ; |.1....1.|
+    EQUB &01, &00, &00, &01 ; |.1.....1|
+    EQUB &01, &02, &00, &06 ; |.11...12|
+    EQUB &03, &03, &00, &03 ; |1111..11|
+    EQUB &03, &03, &03, &03 ; |11111111|
+    EQUB &03, &03, &03, &02 ; |1111111.|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 7: 8x8 pixels, &2E70.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &05, &00, &05                                     ; |...3...3|
-    EQUB &00, &07, &00, &05                                     ; |..13...3|
-    EQUB &00, &07, &00, &05                                     ; |..13...3|
-    EQUB &03, &00, &0A, &0A                                     ; |11..3.3.|
-    EQUB &06, &02, &05, &00                                     ; |121..3..|
-    EQUB &03, &02, &05, &00                                     ; |111..3..|
-    EQUB &09, &00, &05, &00                                     ; |21...3..|
-    EQUB &02, &00, &05, &00                                     ; |1....3..|
+    EQUB &00, &05, &00, &05 ; |...3...3|
+    EQUB &00, &07, &00, &05 ; |..13...3|
+    EQUB &00, &07, &00, &05 ; |..13...3|
+    EQUB &03, &00, &0A, &0A ; |11..3.3.|
+    EQUB &06, &02, &05, &00 ; |121..3..|
+    EQUB &03, &02, &05, &00 ; |111..3..|
+    EQUB &09, &00, &05, &00 ; |21...3..|
+    EQUB &02, &00, &05, &00 ; |1....3..|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 8: 8x8 pixels, &2E90.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &03, &03, &01, &02                                     ; |1111.11.|
-    EQUB &02, &01, &00, &02                                     ; |1..1..1.|
-    EQUB &03, &01, &02, &03                                     ; |11.11.11|
-    EQUB &01, &00, &02, &01                                     ; |.1..1..1|
-    EQUB &01, &00, &03, &00                                     ; |.1..11..|
-    EQUB &01, &00, &01, &00                                     ; |.1...1..|
-    EQUB &01, &02, &01, &02                                     ; |.11..11.|
-    EQUB &01, &02, &01, &02                                     ; |.11..11.|
+    EQUB &03, &03, &01, &02 ; |1111.11.|
+    EQUB &02, &01, &00, &02 ; |1..1..1.|
+    EQUB &03, &01, &02, &03 ; |11.11.11|
+    EQUB &01, &00, &02, &01 ; |.1..1..1|
+    EQUB &01, &00, &03, &00 ; |.1..11..|
+    EQUB &01, &00, &01, &00 ; |.1...1..|
+    EQUB &01, &02, &01, &02 ; |.11..11.|
+    EQUB &01, &02, &01, &02 ; |.11..11.|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 9: 8x8 pixels, &2EB0.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &01, &00                                     ; |.....1..|
-    EQUB &00, &00, &03, &00                                     ; |....11..|
-    EQUB &00, &03, &07, &00                                     ; |..1113..|
-    EQUB &03, &02, &05, &00                                     ; |111..3..|
-    EQUB &03, &00, &05, &00                                     ; |11...3..|
-    EQUB &00, &00, &05, &00                                     ; |.....3..|
-    EQUB &00, &00, &05, &00                                     ; |.....3..|
-    EQUB &00, &00, &05, &00                                     ; |.....3..|
+    EQUB &00, &00, &01, &00 ; |.....1..|
+    EQUB &00, &00, &03, &00 ; |....11..|
+    EQUB &00, &03, &07, &00 ; |..1113..|
+    EQUB &03, &02, &05, &00 ; |111..3..|
+    EQUB &03, &00, &05, &00 ; |11...3..|
+    EQUB &00, &00, &05, &00 ; |.....3..|
+    EQUB &00, &00, &05, &00 ; |.....3..|
+    EQUB &00, &00, &05, &00 ; |.....3..|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 10: 8x8 pixels, &2ED0.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &03, &03, &01, &02                                     ; |1111.11.|
-    EQUB &02, &01, &00, &02                                     ; |1..1..1.|
-    EQUB &03, &01, &02, &03                                     ; |11.11.11|
-    EQUB &01, &00, &02, &01                                     ; |.1..1..1|
-    EQUB &01, &02, &03, &00                                     ; |.11.11..|
-    EQUB &01, &02, &03, &00                                     ; |.11.11..|
-    EQUB &00, &03, &02, &00                                     ; |..111...|
-    EQUB &00, &03, &02, &00                                     ; |..111...|
+    EQUB &03, &03, &01, &02 ; |1111.11.|
+    EQUB &02, &01, &00, &02 ; |1..1..1.|
+    EQUB &03, &01, &02, &03 ; |11.11.11|
+    EQUB &01, &00, &02, &01 ; |.1..1..1|
+    EQUB &01, &02, &03, &00 ; |.11.11..|
+    EQUB &01, &02, &03, &00 ; |.11.11..|
+    EQUB &00, &03, &02, &00 ; |..111...|
+    EQUB &00, &03, &02, &00 ; |..111...|
     END_SPRITE sprite_address, 4, 8
 }
 ; Level graphic tile 11: 8x8 pixels, &2EF0.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &02, &00, &00, &00                                     ; |1.......|
-    EQUB &02, &00, &00, &02                                     ; |1.....1.|
-    EQUB &01, &00, &00, &02                                     ; |.1....1.|
-    EQUB &01, &00, &00, &01                                     ; |.1.....1|
-    EQUB &01, &02, &00, &06                                     ; |.11...12|
-    EQUB &03, &03, &00, &03                                     ; |1111..11|
-    EQUB &03, &03, &03, &03                                     ; |11111111|
-    EQUB &03, &03, &03, &02                                     ; |1111111.|
+    EQUB &02, &00, &00, &00 ; |1.......|
+    EQUB &02, &00, &00, &02 ; |1.....1.|
+    EQUB &01, &00, &00, &02 ; |.1....1.|
+    EQUB &01, &00, &00, &01 ; |.1.....1|
+    EQUB &01, &02, &00, &06 ; |.11...12|
+    EQUB &03, &03, &00, &03 ; |1111..11|
+    EQUB &03, &03, &03, &03 ; |11111111|
+    EQUB &03, &03, &03, &02 ; |1111111.|
     END_SPRITE sprite_address, 4, 8
 }
 
@@ -4776,18 +4777,18 @@ ORG &0A00
     LDA #>level_graphic_tile_table
     ADC scratch_b
     STA scratch_ptr + 1
-    JSR dsgt1
+    JSR dsgt10
 ; Entry: screen_ptr and scratch_ptr identify the tile
 ;         destination/source.
 ; Exit: draws the tile rows and advances the source pointer.
-.dsgt1
-    JSR dsgt2
+.dsgt10
+    JSR dsgt20
 ; Entry: screen_ptr and scratch_ptr identify the tile
 ;         destination/source.
 ; Exit: draws the tile rows and advances the source pointer.
-.dsgt2
+.dsgt20
     LDY #&00
-.dsgt3
+.dsgt30
     LDA (screen_ptr, X)
     AND #&F0
     ORA (scratch_ptr), Y
@@ -4795,15 +4796,15 @@ ORG &0A00
     JSR advance_screen_scanline
     INY
     CPY #&08
-    BCC dsgt3
+    BCC dsgt30
     JSR next_screen_column_after_8_scanlines
     LDA scratch_ptr
     CLC
     ADC #&08
     STA scratch_ptr
-    BCC dsgt4
+    BCC dsgt40
     INC scratch_ptr + 1
-.dsgt4
+.dsgt40
     RTS
 
 ; Entry: screen_ptr is after eight tile columns.
@@ -4854,13 +4855,13 @@ ORG &0A00
 
 ; Graphics selection tables.
 .scripted_object_left_top_tiles
-    EQUB &01, &01, &04, &04                                 ; &2FA3  ....
+    EQUB &01, &01, &04, &04 ; &2FA3  ....
 .scripted_object_left_bottom_tiles
-    EQUB &03, &05, &03, &05                                 ; &2FA7  ....
+    EQUB &03, &05, &03, &05 ; &2FA7  ....
 .scripted_object_right_top_tiles
-    EQUB &06, &06, &0B, &0B                                 ; &2FAB  ....
+    EQUB &06, &06, &0B, &0B ; &2FAB  ....
 .scripted_object_right_bottom_tiles
-    EQUB &08, &0A, &08, &0A                                 ; &2FAF  ....
+    EQUB &08, &0A, &08, &0A ; &2FAF  ....
 
 ; Entry: X is the object slot.
 ; Exit: returns the next script bit in A bit 0 and preserves X.
@@ -4871,15 +4872,15 @@ ORG &0A00
     ASL A
     TAX
     LDA object_script_bits_remaining, X
-    BNE rsb1
+    BNE rsb10
     LDA #&08
     STA object_script_bits_remaining, X
     LDA (object_script_pointer, X)
     STA object_script_bit_buffer, X
     INC object_script_pointer, X
-    BNE rsb1
+    BNE rsb10
     INC object_script_pointer + 1, X
-.rsb1
+.rsb10
     LDA #&00
     ASL object_script_bit_buffer, X
     DEC object_script_bits_remaining, X
@@ -4893,10 +4894,10 @@ ORG &0A00
 ; Exit: returns the assembled bits in A.
 .read_script_bits
     LDA #&00
-.rsbs1
+.rsbs10
     JSR read_script_bit
     DEY
-    BNE rsbs1
+    BNE rsbs10
     RTS
 
 ; Entry: X is the object slot.
@@ -4905,7 +4906,7 @@ ORG &0A00
     LDA #&00
     STA object_environment_flag
     LDA object_y, X
-    BEQ usobj4
+    BEQ usobj40
     TAY
     DEY
     DEY
@@ -4916,27 +4917,27 @@ ORG &0A00
     TAX
     JSR find_staircase_step_at_position
     CPY #&01
-    BEQ usobj1
+    BEQ usobj10
     CPY #&05
-    BNE usobj2
-.usobj1
+    BNE usobj20
+.usobj10
     INC object_environment_flag
-.usobj2
+.usobj20
     PLA
     TAX
     LDA object_script_counter, X
-    BNE usobj3
+    BNE usobj30
     LDA #&08
     STA object_script_counter, X
     LDY #&03
     JSR read_script_bits
     STA object_script_action, X
     CMP #&05
-    BCS usobj3
+    BCS usobj30
     LDY #&08
     JSR read_script_bits
     STA object_script_counter, X
-.usobj3
+.usobj30
     LDA object_script_action, X
     ASL A
     TAY
@@ -4950,7 +4951,7 @@ ORG &0A00
     PLA
     TAX
     DEC object_script_counter, X
-.usobj4
+.usobj40
     RTS
 
 ; Entry: X is the object slot and dispatch_ptr addresses its action
@@ -4966,12 +4967,12 @@ ORG &0A00
     STA work_y
     JSR clear_low_nibble_16_scanlines
     LDA object_environment_flag
-    BEQ samr1
+    BEQ samr10
     LDA object_x, X
     STA work_x
     JSR clear_low_nibble_two_scanlines
     INC object_y, X
-.samr1
+.samr10
     INC object_x, X
     INC object_x, X
     LDA object_x, X
@@ -4988,12 +4989,12 @@ ORG &0A00
     STA work_y
     JSR clear_low_nibble_16_scanlines
     LDA object_environment_flag
-    BEQ saml1
+    BEQ saml10
     LDA object_x, X
     STA work_x
     JSR clear_low_nibble_two_scanlines
     INC object_y, X
-.saml1
+.saml10
     DEC object_x, X
     DEC object_x, X
     LDA object_x, X
@@ -5003,14 +5004,14 @@ ORG &0A00
 
 .script_action_stand
     LDA object_environment_flag
-    BEQ sas1
+    BEQ sas10
     LDA object_x, X
     STA work_x
     LDA object_y, X
     STA work_y
     JSR clear_low_nibble_two_scanlines
     INC object_y, X
-.sas1
+.sas10
     LDA object_x, X
     STA work_x
     LDA object_y, X
@@ -5050,24 +5051,24 @@ ORG &0A00
 .script_action_synchronise
     LDA object_script_counter, X
     CMP #&01
-    BNE sasy3
+    BNE sasy30
     TXA
     PHA
     LDX #&05
     LDA #&08
     LDY #&64
-.sasy1
+.sasy10
     CMP object_script_action, X
-    BNE sasy2
+    BNE sasy20
     STY object_script_counter, X
-.sasy2
+.sasy20
     DEX
-    BPL sasy1
+    BPL sasy10
     PLA
     TAX
     LDA #&01
     STA object_script_counter, X
-.sasy3
+.sasy30
     RTS
 
 .script_action_disappear
@@ -5095,24 +5096,24 @@ ORG &0A00
     JMP reset_object_script
 
 .script_action_address
-    EQUW script_action_move_right                  
+    EQUW script_action_move_right
     EQUW script_action_move_left
     EQUW script_action_stand
     EQUW 0
-    EQUW 0 
+    EQUW 0
     EQUW script_action_drop_delayed
     EQUW script_action_drop
     EQUW script_action_disappear
-    EQUW script_action_synchronise 
+    EQUW script_action_synchronise
 
 ; Entry: scripted-object state is initialized.
 ; Exit: updates all active scripted objects.
 .update_scripted_objects
     LDX #&05
-.uso1
+.uso10
     JSR update_scripted_object
     DEX
-    BPL uso1
+    BPL uso10
     RTS
 
 ; Speak the character in Y when sound and the speech processor are available.
@@ -5126,13 +5127,13 @@ ORG &0A00
     LDX #&00
     JSR OSBYTE ; &EB: read speech processor presence
     TXA
-    BEQ psie1
+    BEQ psie10
     LDX #&07
-.scie1
+.scie10
     LDA speech_parameter_template, X
     STA speech_parameter_buffer, X
     DEX
-    BPL scie1
+    BPL scie10
     LDY scratch_a
     STY speech_parameter_buffer + 2
     LDX #<speech_parameter_buffer
@@ -5148,10 +5149,10 @@ ORG &0A00
 ; Exit: submits it when sound is enabled; otherwise returns unchanged.
 .play_sound_if_enabled
     LDA sound_enabled
-    BEQ psie1
+    BEQ psie10
     LDA #&07
     JMP OSWORD ; &07: queue a sound
-.psie1
+.psie10
     RTS
 
 ; Entry: current_level and level_set_index identify the scripts.
@@ -5176,7 +5177,7 @@ ORG &0A00
     ADC #&00
     STA scratch_ptr + 1
     LDY #&00
-.ios1
+.ios10
     LDA (scratch_ptr), Y
     STA scratch_a
     CLC
@@ -5185,29 +5186,29 @@ ORG &0A00
     INY
     LDA (scratch_ptr), Y
     ORA scratch_a
-    BNE ios2
+    BNE ios20
     STA object_script_address_table, Y
     STA object_script_address_table - 1, Y
-    BEQ ios3
-.ios2
+    BEQ ios30
+.ios20
     LDA (scratch_ptr), Y
     ADC #>object_script_data
     STA object_script_address_table, Y
-.ios3
+.ios30
     INY
     CPY #&0C
-    BCC ios1
+    BCC ios10
     LDX #&17
     LDA #&00
-.ios4
+.ios40
     STA object_script_bits_remaining, X ; Also clears object_x and object_y
     DEX
-    BPL ios4
+    BPL ios40
     LDX #&05
-.ios5
+.ios50
     JSR reset_object_script
     DEX
-    BPL ios5
+    BPL ios50
     RTS
 
 ; Entry: X is the object slot.
@@ -5230,7 +5231,7 @@ ORG &0A00
     PLA
     TAX
     LDA scratch_a
-    BEQ ros1
+    BEQ ros10
     LDY #&08
     JSR read_script_bits
     STA object_x, X
@@ -5242,46 +5243,46 @@ ORG &0A00
     LDA #&46
     STA object_script_counter, X
     RTS
-.ros1
+.ros10
     LDA #&00
     STA object_y, X
     RTS
 
 ; Sound and other game data.
 .object_script_data
-    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &31F5  ............
-    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &3201  ............
-    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &320D  ............
-    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &3219  ............
-    EQUB &6A, &01, &6A, &01, &6A, &01, &6A, &01, &52, &01, &00, &00 ; &3225  j.j.j.j.R...
-    EQUB &6A, &01, &03, &01, &6A, &01, &6A, &01, &52, &01, &00, &00 ; &3231  j...j.j.R...
-    EQUB &EB, &00, &03, &01, &EB, &00, &03, &01, &52, &01, &00, &00 ; &323D  ........R...
-    EQUB &EB, &00, &03, &01, &EB, &00, &03, &01, &52, &01, &00, &00 ; &3249  ........R...
-    EQUB &38, &01, &38, &01, &1C, &01, &38, &01, &00, &00, &00, &00 ; &3255  8.8...8.....
-    EQUB &1C, &01, &38, &01, &1C, &01, &38, &01, &00, &00, &00, &00 ; &3261  ..8...8.....
-    EQUB &1C, &01, &38, &01, &1C, &01, &38, &01, &00, &00, &00, &00 ; &326D  ..8...8.....
-    EQUB &1C, &01, &38, &01, &1C, &01, &38, &01, &00, &00, &00, &00 ; &3279  ..8...8.....
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &3285  ............
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &3291  ............
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &329D  ............
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &32A9  ............
-    EQUB &00, &08, &3C, &04, &75, &05, &10, &54, &14, &01, &50, &29 ; &32B5  ..<.u..T..P)
-    EQUB &06, &01, &08, &50, &86, &20, &A0, &29, &B8, &08, &3C, &04 ; &32C1  ...P. .)..<.
-    EQUB &75, &05, &10, &54, &14, &01, &90, &51, &07, &01, &68, &78 ; &32CD  u..T...Q..hx
-    EQUB &86, &20, &A0, &14, &45, &37, &00, &08, &3C, &00, &F5, &07 ; &32D9  . ..E7..<...
-    EQUB &90, &54, &1E, &01, &90, &78, &22, &C0, &3A, &A1, &42, &0A ; &32E5  .T...x".:.B.
-    EQUB &82, &00, &61, &0F, &01, &FB, &80, &90, &3C, &24, &68, &2A ; &32F1  ..a.....<$h*
-    EQUB &A0, &A2, &0A, &82, &80, &3A, &0F, &01, &18, &06, &D4, &28 ; &32FD  .....:.....(
-    EQUB &41, &50, &40, &0C, &21, &E0, &2B, &70, &08, &3C, &04, &95 ; &3309  AP@.!.+p.<..
-    EQUB &05, &10, &64, &18, &02, &10, &49, &12, &C4, &2A, &A0, &A2 ; &3315  ..d...I..*..
-    EQUB &0C, &80, &80, &42, &12, &21, &40, &3D, &02, &80, &AD, &C0 ; &3321  ...B.!@=....
-    EQUB &08, &3C, &04, &95, &05, &10, &64, &18, &02, &10, &48, &07 ; &332D  .<....d...H.
-    EQUB &C0, &36, &A0, &C2, &0E, &80, &80, &4A, &12, &21, &48, &50 ; &3339  .6.....J.!HP
-    EQUB &85, &6E, &08, &3C, &00, &F5, &0A, &10, &54, &1E, &01, &90 ; &3345  .n.<....T...
-    EQUB &C8, &22, &C0, &3A, &A1, &E2, &0A, &85, &00, &61, &0F, &01 ; &3351  .".:.....a..
-    EQUB &FB, &80, &08, &3C, &00, &F5, &11, &90, &54, &46, &01, &90 ; &335D  ...<....TF..
-    EQUB &78, &22, &C0, &3A, &A1, &92, &0A, &82, &00, &61, &0F, &01 ; &3369  x".:.....a..
-    EQUB &FB, &80                                         ; &3375  ..
+    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00  ; &31F5  ............
+    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00  ; &3201  ............
+    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00  ; &320D  ............
+    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00  ; &3219  ............
+    EQUB "j", &01, "j", &01, "j", &01, "j", &01, "R", &01, &00, &00  ; &3225  j.j.j.j.R...
+    EQUB "j", &01, &03, &01, "j", &01, "j", &01, "R", &01, &00, &00  ; &3231  j...j.j.R...
+    EQUB &EB, &00, &03, &01, &EB, &00, &03, &01, "R", &01, &00, &00  ; &323D  ........R...
+    EQUB &EB, &00, &03, &01, &EB, &00, &03, &01, "R", &01, &00, &00  ; &3249  ........R...
+    EQUB "8", &01, "8", &01, &1C, &01, "8", &01, &00, &00, &00, &00  ; &3255  8.8...8.....
+    EQUB &1C, &01, "8", &01, &1C, &01, "8", &01, &00, &00, &00, &00  ; &3261  ..8...8.....
+    EQUB &1C, &01, "8", &01, &1C, &01, "8", &01, &00, &00, &00, &00  ; &326D  ..8...8.....
+    EQUB &1C, &01, "8", &01, &1C, &01, "8", &01, &00, &00, &00, &00  ; &3279  ..8...8.....
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00  ; &3285  ............
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00  ; &3291  ............
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00  ; &329D  ............
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00  ; &32A9  ............
+    EQUB &00, &08, "<", &04, "u", &05, &10, "T", &14, &01, "P)"      ; &32B5  ..<.u..T..P)
+    EQUB &06, &01, &08, "P", &86, " ", &A0, ")", &B8, &08, "<", &04  ; &32C1  ...P. .)..<.
+    EQUB "u", &05, &10, "T", &14, &01, &90, "Q", &07, &01, "hx"      ; &32CD  u..T...Q..hx
+    EQUB &86, " ", &A0, &14, "E7", &00, &08, "<", &00, &F5, &07      ; &32D9  . ..E7..<...
+    EQUB &90, "T", &1E, &01, &90, "x""", &C0, ":", &A1, "B", &0A     ; &32E5  .T...x".:.B.
+    EQUB &82, &00, "a", &0F, &01, &FB, &80, &90, "<$h*"              ; &32F1  ..a.....<$h*
+    EQUB &A0, &A2, &0A, &82, &80, ":", &0F, &01, &18, &06, &D4, "("  ; &32FD  .....:.....(
+    EQUB "AP@", &0C, "!", &E0, "+p", &08, "<", &04, &95              ; &3309  AP@.!.+p.<..
+    EQUB &05, &10, "d", &18, &02, &10, "I", &12, &C4, "*", &A0, &A2  ; &3315  ..d...I..*..
+    EQUB &0C, &80, &80, "B", &12, "!@=", &02, &80, &AD, &C0          ; &3321  ...B.!@=....
+    EQUB &08, "<", &04, &95, &05, &10, "d", &18, &02, &10, "H", &07  ; &332D  .<....d...H.
+    EQUB &C0, "6", &A0, &C2, &0E, &80, &80, "J", &12, "!HP"          ; &3339  .6.....J.!HP
+    EQUB &85, "n", &08, "<", &00, &F5, &0A, &10, "T", &1E, &01, &90  ; &3345  .n.<....T...
+    EQUB &C8, """", &C0, ":", &A1, &E2, &0A, &85, &00, "a", &0F, &01 ; &3351  .".:.....a..
+    EQUB &FB, &80, &08, "<", &00, &F5, &11, &90, "TF", &01, &90      ; &335D  ...<....TF..
+    EQUB "x""", &C0, ":", &A1, &92, &0A, &82, &00, "a", &0F, &01     ; &3369  x".:.....a..
+    EQUB &FB, &80                                                    ; &3375  ..
 
 ; Entry: no arguments.
 ; Exit: queues the two level-start sound effects.
@@ -5293,15 +5294,15 @@ ORG &0A00
     LDX #<sound_block_338e
     LDY #>sound_block_338e
     JSR play_sound_if_enabled
-    LDX #<sound_block_3396
-    LDY #>sound_block_3396
+    LDX #<sound_block_10
+    LDY #>sound_block_10
     JMP play_sound_if_enabled
 
 ; OSWORD sound parameter blocks.
 .sound_block_338e
-    EQUB &01, &00, &FD, &FF, &00, &00, &FF, &00                 ; &338E
-.sound_block_3396
-    EQUB &02, &00, &FD, &FF, &01, &00, &FF, &00                 ; &3396
+    EQUB &01, &00, &FD, &FF, &00, &00, &FF, &00 ; &338E
+.sound_block_10
+    EQUB &02, &00, &FD, &FF, &01, &00, &FF, &00 ; &3396
 .queue_player_movement_sound_a
     LDX #<sound_block_33a5
     LDY #>sound_block_33a5
@@ -5309,7 +5310,7 @@ ORG &0A00
 
 ; OSWORD sound parameter block.
 .sound_block_33a5
-    EQUB &00, &00, &F1, &FF, &05, &00, &01, &00                 ; &33A5  ........
+    EQUB &00, &00, &F1, &FF, &05, &00, &01, &00 ; &33A5  ........
 .queue_player_movement_sound_b
     LDX #<sound_block_33b4
     LDY #>sound_block_33b4
@@ -5317,10 +5318,10 @@ ORG &0A00
 
 ; OSWORD sound and envelope parameter blocks.
 .sound_block_33b4
-    EQUB &00, &00, &F1, &FF, &06, &00, &01, &00                 ; &33B4
+    EQUB &00, &00, &F1, &FF, &06, &00, &01, &00 ; &33B4
 .envelope_33bc
-    EQUB &01, &01, &00, &00, &00, &00, &00, &00, &7E, &F9, &3C, &FC ; &33BC
-    EQUB &C8, &64                                         ; &33C8
+    EQUB &01, &01, &00, &00, &00, &00, &00, &00, "~", &F9, "<", &FC ; &33BC
+    EQUB &C8, "d"                                                   ; &33C8
 .define_game_sound_envelope
     LDX #<envelope_33bc
     LDY #>envelope_33bc
@@ -5336,72 +5337,72 @@ ORG &0A00
 
 ; Sound parameter block and unclassified game data.
 .sound_block_33da
-    EQUB &03, &00, &01, &00, &C8, &00, &01, &00                 ; &33DA
+    EQUB &03, &00, &01, &00, &C8, &00, &01, &00 ; &33DA
 .level4_effect_0_bitmap
 ; Level 4 effect 0: 24x16 pixels, &33E2.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &00, &00, &01, &02, &00, &00, &00     ; |...............11.......|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &09, &00, &00, &00     ; |................21......|
-    EQUB &00, &00, &01, &00, &00, &00, &00, &01, &09, &00, &00, &00     ; |.....1.........121......|
-    EQUB &00, &00, &03, &00, &00, &00, &00, &00, &06, &02, &00, &00     ; |....11..........121.....|
-    EQUB &00, &01, &09, &00, &00, &01, &00, &01, &09, &00, &00, &00     ; |...121.....1...121......|
-    EQUB &00, &00, &06, &02, &00, &03, &00, &06, &08, &00, &00, &00     ; |....121...11..122.......|
-    EQUB &00, &00, &04, &03, &00, &01, &00, &01, &09, &00, &00, &00     ; |.....211...1...121......|
-    EQUB &00, &00, &06, &02, &00, &06, &02, &00, &04, &09, &00, &00     ; |....121...121....221....|
-    EQUB &00, &01, &0C, &00, &01, &09, &00, &00, &03, &02, &00, &00     ; |...122...121....111.....|
-    EQUB &00, &00, &06, &02, &00, &06, &02, &00, &01, &09, &00, &00     ; |....121...121....121....|
-    EQUB &00, &00, &04, &09, &00, &01, &09, &00, &06, &02, &00, &00     ; |.....221...121..121.....|
-    EQUB &00, &01, &0C, &00, &00, &06, &02, &01, &06, &02, &00, &00     ; |...122....121..1121.....|
-    EQUB &00, &00, &06, &02, &01, &09, &00, &00, &0C, &02, &00, &00     ; |....121..121....221.....|
-    EQUB &00, &01, &0C, &00, &01, &0C, &02, &01, &0C, &02, &00, &00     ; |...122...1221..1221.....|
-    EQUB &00, &01, &0C, &09, &03, &06, &03, &03, &06, &0C, &02, &00     ; |...122211112111112221...|
-    EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00     ; |..12221111211111221221..|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &01, &02, &00, &00, &00 ; |...............11.......|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &09, &00, &00, &00 ; |................21......|
+    EQUB &00, &00, &01, &00, &00, &00, &00, &01, &09, &00, &00, &00 ; |.....1.........121......|
+    EQUB &00, &00, &03, &00, &00, &00, &00, &00, &06, &02, &00, &00 ; |....11..........121.....|
+    EQUB &00, &01, &09, &00, &00, &01, &00, &01, &09, &00, &00, &00 ; |...121.....1...121......|
+    EQUB &00, &00, &06, &02, &00, &03, &00, &06, &08, &00, &00, &00 ; |....121...11..122.......|
+    EQUB &00, &00, &04, &03, &00, &01, &00, &01, &09, &00, &00, &00 ; |.....211...1...121......|
+    EQUB &00, &00, &06, &02, &00, &06, &02, &00, &04, &09, &00, &00 ; |....121...121....221....|
+    EQUB &00, &01, &0C, &00, &01, &09, &00, &00, &03, &02, &00, &00 ; |...122...121....111.....|
+    EQUB &00, &00, &06, &02, &00, &06, &02, &00, &01, &09, &00, &00 ; |....121...121....121....|
+    EQUB &00, &00, &04, &09, &00, &01, &09, &00, &06, &02, &00, &00 ; |.....221...121..121.....|
+    EQUB &00, &01, &0C, &00, &00, &06, &02, &01, &06, &02, &00, &00 ; |...122....121..1121.....|
+    EQUB &00, &00, &06, &02, &01, &09, &00, &00, &0C, &02, &00, &00 ; |....121..121....221.....|
+    EQUB &00, &01, &0C, &00, &01, &0C, &02, &01, &0C, &02, &00, &00 ; |...122...1221..1221.....|
+    EQUB &00, &01, &0C, &09, &03, &06, &03, &03, &06, &0C, &02, &00 ; |...122211112111112221...|
+    EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00 ; |..12221111211111221221..|
     END_SPRITE sprite_address, 12, 16
 }
 ; Level 4 effect 1: 24x16 pixels, &34A2.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &00, &01, &00, &00, &00, &00, &00     ; |.............1..........|
-    EQUB &00, &00, &00, &00, &00, &00, &01, &00, &00, &00, &00, &00     ; |.............1..........|
-    EQUB &00, &02, &00, &00, &00, &00, &04, &02, &00, &00, &00, &00     ; |..1..........21.........|
-    EQUB &00, &02, &00, &01, &00, &00, &00, &09, &00, &00, &00, &00     ; |..1....1......21........|
-    EQUB &00, &09, &00, &01, &02, &00, &00, &09, &00, &00, &00, &00     ; |..21...11.....21........|
-    EQUB &00, &09, &00, &00, &09, &00, &00, &09, &00, &00, &00, &00     ; |..21....21....21........|
-    EQUB &00, &04, &02, &00, &01, &02, &00, &04, &02, &00, &00, &00     ; |...21....11....21.......|
-    EQUB &00, &04, &03, &00, &04, &02, &00, &00, &09, &00, &00, &00     ; |...211...21.....21......|
-    EQUB &00, &00, &0C, &00, &00, &09, &00, &00, &0C, &02, &00, &00     ; |....22....21....221.....|
-    EQUB &00, &00, &06, &02, &00, &0C, &02, &00, &06, &09, &00, &00     ; |....121...221...1221....|
-    EQUB &00, &00, &04, &09, &00, &06, &09, &00, &06, &03, &00, &00     ; |.....221..1221..1211....|
-    EQUB &00, &01, &0C, &00, &00, &06, &02, &01, &06, &02, &00, &00     ; |...122....121..1121.....|
-    EQUB &00, &00, &06, &02, &01, &09, &00, &00, &0C, &02, &00, &00     ; |....121..121....221.....|
-    EQUB &00, &01, &0C, &00, &01, &0C, &02, &01, &0C, &02, &00, &00     ; |...122...1221..1221.....|
-    EQUB &00, &01, &0C, &09, &03, &06, &03, &03, &06, &0C, &02, &00     ; |...122211112111112221...|
-    EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00     ; |..12221111211111221221..|
+    EQUB &00, &00, &00, &00, &00, &00, &01, &00, &00, &00, &00, &00 ; |.............1..........|
+    EQUB &00, &00, &00, &00, &00, &00, &01, &00, &00, &00, &00, &00 ; |.............1..........|
+    EQUB &00, &02, &00, &00, &00, &00, &04, &02, &00, &00, &00, &00 ; |..1..........21.........|
+    EQUB &00, &02, &00, &01, &00, &00, &00, &09, &00, &00, &00, &00 ; |..1....1......21........|
+    EQUB &00, &09, &00, &01, &02, &00, &00, &09, &00, &00, &00, &00 ; |..21...11.....21........|
+    EQUB &00, &09, &00, &00, &09, &00, &00, &09, &00, &00, &00, &00 ; |..21....21....21........|
+    EQUB &00, &04, &02, &00, &01, &02, &00, &04, &02, &00, &00, &00 ; |...21....11....21.......|
+    EQUB &00, &04, &03, &00, &04, &02, &00, &00, &09, &00, &00, &00 ; |...211...21.....21......|
+    EQUB &00, &00, &0C, &00, &00, &09, &00, &00, &0C, &02, &00, &00 ; |....22....21....221.....|
+    EQUB &00, &00, &06, &02, &00, &0C, &02, &00, &06, &09, &00, &00 ; |....121...221...1221....|
+    EQUB &00, &00, &04, &09, &00, &06, &09, &00, &06, &03, &00, &00 ; |.....221..1221..1211....|
+    EQUB &00, &01, &0C, &00, &00, &06, &02, &01, &06, &02, &00, &00 ; |...122....121..1121.....|
+    EQUB &00, &00, &06, &02, &01, &09, &00, &00, &0C, &02, &00, &00 ; |....121..121....221.....|
+    EQUB &00, &01, &0C, &00, &01, &0C, &02, &01, &0C, &02, &00, &00 ; |...122...1221..1221.....|
+    EQUB &00, &01, &0C, &09, &03, &06, &03, &03, &06, &0C, &02, &00 ; |...122211112111112221...|
+    EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00 ; |..12221111211111221221..|
     END_SPRITE sprite_address, 12, 16
 }
 ; Level 4 effect 2: 24x16 pixels, &3562.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00     ; |........................|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00     ; |........................|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00     ; |........................|
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00     ; |........................|
-    EQUB &00, &00, &00, &00, &03, &00, &00, &03, &00, &01, &00, &00     ; |........11....11...1....|
-    EQUB &00, &00, &00, &01, &02, &00, &01, &08, &00, &03, &00, &00     ; |.......11....12...11....|
-    EQUB &00, &00, &00, &06, &08, &01, &0C, &00, &00, &03, &00, &00     ; |......122..122....11....|
-    EQUB &00, &00, &01, &06, &00, &00, &06, &02, &01, &0C, &00, &00     ; |.....112....121..122....|
-    EQUB &00, &00, &01, &0C, &00, &01, &08, &00, &01, &08, &00, &00     ; |.....122...12....12.....|
-    EQUB &00, &00, &06, &08, &00, &06, &08, &00, &06, &08, &00, &00     ; |....122...122...122.....|
-    EQUB &00, &00, &06, &02, &00, &06, &09, &00, &06, &02, &00, &00     ; |....121...1221..121.....|
-    EQUB &00, &01, &0C, &00, &00, &06, &02, &01, &06, &02, &00, &00     ; |...122....121..1121.....|
-    EQUB &00, &00, &06, &02, &01, &09, &00, &01, &0C, &02, &00, &00     ; |....121..121...1221.....|
-    EQUB &00, &01, &0C, &00, &01, &0C, &02, &01, &0C, &02, &00, &00     ; |...122...1221..1221.....|
-    EQUB &00, &01, &0C, &09, &03, &06, &03, &03, &06, &0C, &02, &00     ; |...122211112111112221...|
-    EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00     ; |..12221111211111221221..|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; |........................|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; |........................|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; |........................|
+    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; |........................|
+    EQUB &00, &00, &00, &00, &03, &00, &00, &03, &00, &01, &00, &00 ; |........11....11...1....|
+    EQUB &00, &00, &00, &01, &02, &00, &01, &08, &00, &03, &00, &00 ; |.......11....12...11....|
+    EQUB &00, &00, &00, &06, &08, &01, &0C, &00, &00, &03, &00, &00 ; |......122..122....11....|
+    EQUB &00, &00, &01, &06, &00, &00, &06, &02, &01, &0C, &00, &00 ; |.....112....121..122....|
+    EQUB &00, &00, &01, &0C, &00, &01, &08, &00, &01, &08, &00, &00 ; |.....122...12....12.....|
+    EQUB &00, &00, &06, &08, &00, &06, &08, &00, &06, &08, &00, &00 ; |....122...122...122.....|
+    EQUB &00, &00, &06, &02, &00, &06, &09, &00, &06, &02, &00, &00 ; |....121...1221..121.....|
+    EQUB &00, &01, &0C, &00, &00, &06, &02, &01, &06, &02, &00, &00 ; |...122....121..1121.....|
+    EQUB &00, &00, &06, &02, &01, &09, &00, &01, &0C, &02, &00, &00 ; |....121..121...1221.....|
+    EQUB &00, &01, &0C, &00, &01, &0C, &02, &01, &0C, &02, &00, &00 ; |...122...1221..1221.....|
+    EQUB &00, &01, &0C, &09, &03, &06, &03, &03, &06, &0C, &02, &00 ; |...122211112111112221...|
+    EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00 ; |..12221111211111221221..|
     END_SPRITE sprite_address, 12, 16
 }
 
@@ -5475,10 +5476,10 @@ ORG &0A00
 
 ; Lookup table.
 .level4_effect_frame_patterns
-    EQUB &00, &30, &60, &30                                 ; &3679  .0`0
+    EQUB &00, "0`0" ; &3679  .0`0
 .level4_effect_x_positions
-    EQUB &0A, &3C, &64, &78, &2A, &46, &5A, &6E, &50, &37, &14, &28 ; &367D  .<dx*FZnP7.(
-    EQUB &FF                                             ; &3689  .
+    EQUB &0A, "<dx*FZnP7", &14, "(" ; &367D  .<dx*FZnP7.(
+    EQUB &FF                        ; &3689  .
 
 ; Entry: no arguments.
 ; Exit: initializes the level-4 effect position and timer.
@@ -5543,35 +5544,35 @@ ORG &0A00
     STY scratch_ptr + 1
     LDY #<screen_base
     STY scratch_ptr
-.apd1
+.apd10
     LDA (scratch_ptr), Y
     TAX
     AND #&05
-    BEQ apd2
+    BEQ apd20
     TXA
     AND #&AF
     TAX
-.apd2
+.apd20
     TXA
     AND #&0A
-    BEQ apd3
+    BEQ apd30
     TXA
     AND #&5F
     TAX
-.apd3
+.apd30
     TXA
     STA (scratch_ptr), Y
     INY
-    BNE apd1
+    BNE apd10
     INC scratch_ptr + 1
-    BPL apd1
+    BPL apd10
     LDX #&0F
-.apd4
+.apd40
     LDA player_death_palette, X
     STA video_ula_palette
     DEX
-    BPL apd4
-.apd5
+    BPL apd40
+.apd50
     LDA player_x
     STA previous_player_x
     LDA player_y
@@ -5582,14 +5583,14 @@ ORG &0A00
     JSR draw_player_sprite
     LDX #&00
     LDY #&14
-.apd6
+.apd60
     DEX
-    BNE apd6
+    BNE apd60
     DEY
-    BNE apd6
+    BNE apd60
     LDA player_y
     CMP #&C8
-    BCC apd5
+    BCC apd50
     RTS
 .draw_16x48_sprite
     JSR calculate_screen_address
@@ -5810,70 +5811,70 @@ ORG &0A00
 
 ; Level 3 sprite pointer offsets selected by the four-frame animation phase.
 .level3_object_animation_offsets
-    EQUB &00, &60, &C0, &60                                 ; &3883
+    EQUB &00, "`", &C0, "`" ; &3883
 .level3_object_sprite_bitmap
 ; Level 3 object: 24x16 pixels, &3887.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &00, &00, &00, &00, &00, &0A, &00, &00, &00, &00, &00, &00     ; |..........3.............|
-    EQUB &00, &00, &00, &00, &05, &0F, &00, &00, &00, &00, &00, &00     ; |.........333............|
-    EQUB &00, &00, &00, &00, &0F, &0F, &0A, &00, &00, &00, &00, &00     ; |........33333...........|
-    EQUB &00, &00, &00, &05, &00, &00, &05, &00, &00, &00, &00, &00     ; |.......3.....3..........|
-    EQUB &05, &00, &00, &0A, &0C, &04, &08, &0A, &00, &05, &00, &00     ; |.3....3.22.22.3....3....|
-    EQUB &0A, &0A, &00, &0A, &0C, &04, &08, &0A, &00, &0A, &0A, &00     ; |3.3...3.22.22.3...3.3...|
-    EQUB &0A, &05, &00, &0A, &00, &00, &00, &0A, &05, &00, &0A, &00     ; |3..3..3.......3..3..3...|
-    EQUB &0A, &05, &00, &0A, &00, &00, &00, &0A, &05, &00, &0A, &00     ; |3..3..3.......3..3..3...|
-    EQUB &0A, &05, &0F, &0F, &00, &00, &05, &0F, &0F, &00, &0A, &00     ; |3..33333.....33333..3...|
-    EQUB &0A, &05, &0F, &0F, &0A, &00, &0F, &0F, &0F, &00, &0A, &00     ; |3..333333...333333..3...|
-    EQUB &0A, &05, &0F, &0F, &0F, &05, &0F, &0F, &0F, &00, &0A, &00     ; |3..3333333.3333333..3...|
-    EQUB &0A, &05, &0F, &0F, &0F, &05, &0F, &0F, &0F, &00, &0A, &00     ; |3..3333333.3333333..3...|
-    EQUB &0A, &05, &0F, &0F, &0F, &05, &0F, &0F, &0F, &00, &0A, &00     ; |3..3333333.3333333..3...|
-    EQUB &0A, &05, &0F, &05, &0F, &05, &0F, &05, &0F, &00, &0A, &00     ; |3..333.333.333.333..3...|
-    EQUB &0A, &05, &0A, &05, &0F, &0F, &0F, &00, &0F, &00, &0A, &00     ; |3..33..3333333..33..3...|
-    EQUB &0A, &05, &00, &05, &0F, &0F, &0F, &00, &05, &00, &0A, &00     ; |3..3...3333333...3..3...|
+    EQUB &00, &00, &00, &00, &00, &0A, &00, &00, &00, &00, &00, &00 ; |..........3.............|
+    EQUB &00, &00, &00, &00, &05, &0F, &00, &00, &00, &00, &00, &00 ; |.........333............|
+    EQUB &00, &00, &00, &00, &0F, &0F, &0A, &00, &00, &00, &00, &00 ; |........33333...........|
+    EQUB &00, &00, &00, &05, &00, &00, &05, &00, &00, &00, &00, &00 ; |.......3.....3..........|
+    EQUB &05, &00, &00, &0A, &0C, &04, &08, &0A, &00, &05, &00, &00 ; |.3....3.22.22.3....3....|
+    EQUB &0A, &0A, &00, &0A, &0C, &04, &08, &0A, &00, &0A, &0A, &00 ; |3.3...3.22.22.3...3.3...|
+    EQUB &0A, &05, &00, &0A, &00, &00, &00, &0A, &05, &00, &0A, &00 ; |3..3..3.......3..3..3...|
+    EQUB &0A, &05, &00, &0A, &00, &00, &00, &0A, &05, &00, &0A, &00 ; |3..3..3.......3..3..3...|
+    EQUB &0A, &05, &0F, &0F, &00, &00, &05, &0F, &0F, &00, &0A, &00 ; |3..33333.....33333..3...|
+    EQUB &0A, &05, &0F, &0F, &0A, &00, &0F, &0F, &0F, &00, &0A, &00 ; |3..333333...333333..3...|
+    EQUB &0A, &05, &0F, &0F, &0F, &05, &0F, &0F, &0F, &00, &0A, &00 ; |3..3333333.3333333..3...|
+    EQUB &0A, &05, &0F, &0F, &0F, &05, &0F, &0F, &0F, &00, &0A, &00 ; |3..3333333.3333333..3...|
+    EQUB &0A, &05, &0F, &0F, &0F, &05, &0F, &0F, &0F, &00, &0A, &00 ; |3..3333333.3333333..3...|
+    EQUB &0A, &05, &0F, &05, &0F, &05, &0F, &05, &0F, &00, &0A, &00 ; |3..333.333.333.333..3...|
+    EQUB &0A, &05, &0A, &05, &0F, &0F, &0F, &00, &0F, &00, &0A, &00 ; |3..33..3333333..33..3...|
+    EQUB &0A, &05, &00, &05, &0F, &0F, &0F, &00, &05, &00, &0A, &00 ; |3..3...3333333...3..3...|
     END_SPRITE sprite_address, 12, 16
 }
 ; Level 3 animation 0: 24x8 pixels, &3947.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &0F, &0F, &00, &05, &0F, &0F, &0F, &00, &05, &0F, &0A, &00     ; |3333...3333333...3333...|
-    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00     ; |.33....3333333....33....|
-    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00     ; |.33....3333333....33....|
-    EQUB &05, &00, &00, &05, &0F, &0F, &0F, &00, &00, &05, &00, &00     ; |.3.....3333333.....3....|
-    EQUB &0A, &00, &00, &05, &00, &0A, &05, &00, &00, &0A, &00, &00     ; |3......3..3..3....3.....|
-    EQUB &0A, &00, &00, &05, &00, &0A, &05, &00, &00, &0A, &00, &00     ; |3......3..3..3....3.....|
-    EQUB &00, &00, &00, &0A, &05, &00, &0A, &00, &00, &00, &00, &00     ; |......3..3..3...........|
-    EQUB &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00, &00, &00     ; |.....3..3..3............|
+    EQUB &0F, &0F, &00, &05, &0F, &0F, &0F, &00, &05, &0F, &0A, &00 ; |3333...3333333...3333...|
+    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00 ; |.33....3333333....33....|
+    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00 ; |.33....3333333....33....|
+    EQUB &05, &00, &00, &05, &0F, &0F, &0F, &00, &00, &05, &00, &00 ; |.3.....3333333.....3....|
+    EQUB &0A, &00, &00, &05, &00, &0A, &05, &00, &00, &0A, &00, &00 ; |3......3..3..3....3.....|
+    EQUB &0A, &00, &00, &05, &00, &0A, &05, &00, &00, &0A, &00, &00 ; |3......3..3..3....3.....|
+    EQUB &00, &00, &00, &0A, &05, &00, &0A, &00, &00, &00, &00, &00 ; |......3..3..3...........|
+    EQUB &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00, &00, &00 ; |.....3..3..3............|
     END_SPRITE sprite_address, 12, 8
 }
 ; Level 3 animation 1: 24x8 pixels, &39A7.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &0F, &0F, &00, &05, &0F, &0F, &0F, &00, &05, &0F, &0A, &00     ; |3333...3333333...3333...|
-    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00     ; |.33....3333333....33....|
-    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00     ; |.33....3333333....33....|
-    EQUB &05, &00, &00, &05, &0F, &0F, &0F, &00, &00, &05, &00, &00     ; |.3.....3333333.....3....|
-    EQUB &05, &00, &00, &05, &00, &0A, &05, &00, &00, &05, &00, &00     ; |.3.....3..3..3.....3....|
-    EQUB &05, &00, &00, &05, &00, &0A, &05, &00, &00, &05, &00, &00     ; |.3.....3..3..3.....3....|
-    EQUB &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00, &00     ; |.......3..3..3..........|
-    EQUB &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00, &00     ; |.......3..3..3..........|
+    EQUB &0F, &0F, &00, &05, &0F, &0F, &0F, &00, &05, &0F, &0A, &00 ; |3333...3333333...3333...|
+    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00 ; |.33....3333333....33....|
+    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00 ; |.33....3333333....33....|
+    EQUB &05, &00, &00, &05, &0F, &0F, &0F, &00, &00, &05, &00, &00 ; |.3.....3333333.....3....|
+    EQUB &05, &00, &00, &05, &00, &0A, &05, &00, &00, &05, &00, &00 ; |.3.....3..3..3.....3....|
+    EQUB &05, &00, &00, &05, &00, &0A, &05, &00, &00, &05, &00, &00 ; |.3.....3..3..3.....3....|
+    EQUB &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00, &00 ; |.......3..3..3..........|
+    EQUB &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00, &00 ; |.......3..3..3..........|
     END_SPRITE sprite_address, 12, 8
 }
 ; Level 3 animation 2: 24x8 pixels, &3A07.
 {
     sprite_address = P%
     ORG sprite_workspace
-    EQUB &0F, &0F, &00, &05, &0F, &0F, &0F, &00, &05, &0F, &0A, &00     ; |3333...3333333...3333...|
-    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00     ; |.33....3333333....33....|
-    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00     ; |.33....3333333....33....|
-    EQUB &05, &00, &00, &05, &0F, &0F, &0F, &00, &00, &05, &00, &00     ; |.3.....3333333.....3....|
-    EQUB &00, &0A, &00, &05, &00, &0A, &05, &00, &00, &00, &0A, &00     ; |..3....3..3..3......3...|
-    EQUB &00, &0A, &00, &05, &00, &0A, &05, &00, &00, &00, &0A, &00     ; |..3....3..3..3......3...|
-    EQUB &00, &00, &00, &00, &0A, &05, &00, &0A, &00, &00, &00, &00     ; |........3..3..3.........|
-    EQUB &00, &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00     ; |.........3..3..3........|
+    EQUB &0F, &0F, &00, &05, &0F, &0F, &0F, &00, &05, &0F, &0A, &00 ; |3333...3333333...3333...|
+    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00 ; |.33....3333333....33....|
+    EQUB &05, &0A, &00, &05, &0F, &0F, &0F, &00, &00, &0F, &00, &00 ; |.33....3333333....33....|
+    EQUB &05, &00, &00, &05, &0F, &0F, &0F, &00, &00, &05, &00, &00 ; |.3.....3333333.....3....|
+    EQUB &00, &0A, &00, &05, &00, &0A, &05, &00, &00, &00, &0A, &00 ; |..3....3..3..3......3...|
+    EQUB &00, &0A, &00, &05, &00, &0A, &05, &00, &00, &00, &0A, &00 ; |..3....3..3..3......3...|
+    EQUB &00, &00, &00, &00, &0A, &05, &00, &0A, &00, &00, &00, &00 ; |........3..3..3.........|
+    EQUB &00, &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00 ; |.........3..3..3........|
     END_SPRITE sprite_address, 12, 8
 }
 ; Entry: work_x/work_y identify the screen position.
@@ -5900,7 +5901,7 @@ ORG &0A00
     TAX
     JSR calculate_screen_address
     LDY #&00
-.dsis1
+.dsis10
     LDA object_sprite_table, X
     JSR shift_a_left_four
     AND (screen_ptr), Y
@@ -5910,7 +5911,7 @@ ORG &0A00
     INX
     INY
     CPY #&20
-    BCC dsis1
+    BCC dsis10
     RTS
 
 ; Entry: current_level selects the item records.
@@ -5923,22 +5924,22 @@ ORG &0A00
     ASL A
     ASL A
     TAX
-    JSR dsi1
+    JSR dsi10
 
 ; Entry: X is an item-record offset.
 ; Exit: draws that item when present and advances X to the next record.
-.dsi1
+.dsi10
     TXA
     PHA
     LDY level_item_y_positions, X
-    BEQ dsi2
+    BEQ dsi20
     LDA level_item_sprite_ids, X
     PHA
     LDA level_item_x_positions, X
     TAX
     PLA
     JSR draw_level_item_sprite
-.dsi2
+.dsi20
     PLA
     CLC
     ADC #&04
@@ -5947,15 +5948,15 @@ ORG &0A00
 
 ; Game data.
 .level_item_x_positions
-    EQUB &8C                                             ; &3AC2  .
+    EQUB &8C ; &3AC2  .
 .level_item_y_positions
-    EQUB &30                                             ; &3AC3  0
+    EQUB "0" ; &3AC3  0
 .level_item_sprite_ids
-    EQUB &01                                             ; &3AC4  .
+    EQUB &01 ; &3AC4  .
 .level_item_interaction_data
-    EQUB &01, &00, &00, &00, &00, &08, &30, &00, &02, &6E, &30, &02 ; &3AC5  ......0..n0.
-    EQUB &05, &08, &68, &04, &02, &90, &68, &04, &05, &90, &38, &03 ; &3AD1  ..h...h...8.
-    EQUB &00, &00, &00, &00, &00                             ; &3ADD  .....
+    EQUB &01, &00, &00, &00, &00, &08, "0", &00, &02, "n0", &02     ; &3AC5  ......0..n0.
+    EQUB &05, &08, "h", &04, &02, &90, "h", &04, &05, &90, "8", &03 ; &3AD1  ..h...h...8.
+    EQUB &00, &00, &00, &00, &00                                    ; &3ADD  .....
 ; Entry: X/Y are the pixel coordinates.
 ; Exit: plots the indicator pixel and restores X/Y.
 .plot_indicator_pixel
@@ -5970,10 +5971,10 @@ ORG &0A00
     STA plot_pixel_value
     LDA #&50
     LDX screen_x_low_bit
-    BEQ pip1
+    BEQ pip10
     ASL A
     LSR plot_pixel_value
-.pip1
+.pip10
     ORA #&0F
     STA plot_pixel_mask
     LDY #&00
@@ -5994,16 +5995,16 @@ ORG &0A00
     STA scratch_ptr
     LDA #&02
     STA scratch_ptr + 1
-.drpc1
+.drpc10
     LDA #&48
     SEC
     SBC scratch_ptr + 1
     TAY
-.drpc2
+.drpc20
     JSR plot_indicator_pixel
     INY
     CPY #&48
-    BCC drpc2
+    BCC drpc20
     INC scratch_ptr + 1
     INC scratch_ptr + 1
     TXA
@@ -6011,7 +6012,7 @@ ORG &0A00
     ADC plot_row_x_step
     TAX
     DEC scratch_ptr
-    BNE drpc1
+    BNE drpc10
     RTS
 ; Entry: no arguments.
 ; Exit: clears the indicator area and draws the level-4 item marker.
@@ -6047,45 +6048,45 @@ ORG &0A00
     STA screen_ptr + 1
     LDX lives_remaining
     CPX #&05
-    BCC dlr1
+    BCC dlr10
     LDX #&04
-.dlr1
+.dlr10
     LDY #&0F
-.dlr2
+.dlr20
     LDA lives_icon_bitmap, Y
     STA (screen_ptr), Y
     DEY
-    BPL dlr2
+    BPL dlr20
     LDA current_level
     CMP #&04
-    BEQ dlr3
+    BEQ dlr30
     JSR advance_screen_character_row
-    JMP dlr4
-.dlr3
+    JMP dlr40
+.dlr30
     LDA screen_ptr
     CLC
     ADC #&10
     STA screen_ptr
-    BCC dlr4
+    BCC dlr40
     INC screen_ptr + 1
-.dlr4
+.dlr40
     DEX
-    BNE dlr1
+    BNE dlr10
     RTS
 .frame_timer_irq
     LDA user_via_interrupt_flags
     AND #&40
-    BEQ fti2
+    BEQ fti20
     DEC frame_timer_reloads_left
-    BPL fti1
+    BPL fti10
     STA user_via_interrupt_enable
     STA frame_timer_done
-    BEQ fti2
-.fti1
+    BEQ fti20
+.fti10
     LDA #&FF
     STA user_via_timer1_counter_low
     STA user_via_timer1_counter_high
-.fti2
+.fti20
     JMP (saved_irq1v)
 ; Entry: timer period and reload count are set.
 ; Exit: arms the VIA timer and clears frame_timer_done.
@@ -6109,31 +6110,31 @@ ORG &0A00
     DEY
     STY level_exit_target
     LDA player_collision_mask
-    BNE cps2
+    BNE cps20
     LDA player_y
     CMP #&3C
-    BCS cps1
+    BCS cps10
     JSR check_level_exit
     CMP #&01
-    BEQ cps3
+    BEQ cps30
     CMP #&02
-    BEQ cps3
+    BEQ cps30
     CMP #&03
-    BEQ cps2
-.cps1
+    BEQ cps20
+.cps10
     LDA #&00
     JSR get_player_environment_at_y_offset
     CMP #&01
-    BEQ cps2
+    BEQ cps20
     LDA current_level
     CMP #&04
-    BEQ cps3
+    BEQ cps30
     LDA player_background_pixels
-    BNE cps3
-.cps2
+    BNE cps30
+.cps20
     LDA #&FF
     STA player_dead
-.cps3
+.cps30
     RTS
 
 ; Entry: player position and current_level are set.
@@ -6147,30 +6148,30 @@ ORG &0A00
     ASL A
     TAX
     LDY #&02
-.pno1
+.pno10
     LDA level_item_x_positions, X
     SEC
     SBC player_x
     CLC
     ADC #&04
     CMP #&08
-    BCS pno2
+    BCS pno20
     LDA level_item_y_positions, X
     SEC
     SBC player_y
     CLC
     ADC #&06
     CMP #&0A
-    BCS pno2
+    BCS pno20
     LDA level_item_interaction_data, X
-    JMP pno3
-.pno2
+    JMP pno30
+.pno20
     INX
     INX
     INX
     INX
     DEY
-    BNE pno1
+    BNE pno10
     CLC
     RTS
 
@@ -6183,15 +6184,15 @@ ORG &0A00
     STA work_y
     JSR calculate_screen_address
     LDY #&1F
-.csis1
+.csis10
     LDA (screen_ptr), Y
     AND #&0F
     STA (screen_ptr), Y
     DEY
-    BPL csis1
+    BPL csis10
     RTS
 
-.pno3
+.pno30
     PHA
     JSR clear_level_item_sprite
     LDX #&00
@@ -6199,9 +6200,9 @@ ORG &0A00
     PLA
     LDX current_level
     CPX #&04
-    BNE pno4
+    BNE pno40
     LDA level_object_state_flags
-    BMI pno8
+    BMI pno80
     JSR draw_level4_item_indicator
     LDA #&FF
     STA level_object_state_flags
@@ -6211,15 +6212,15 @@ ORG &0A00
     JSR add_score_repeated
     SEC
     RTS
-.pno4
+.pno40
     LDY #&FF
-.pno5
+.pno50
     LSR A
     INY
-    BCC pno7
+    BCC pno70
     PHA
     LDA level_object_state_flags, Y
-    BMI pno6
+    BMI pno60
     ORA #&80
     STA level_object_state_flags, Y
     LDA level_object_x_positions, Y
@@ -6237,16 +6238,16 @@ ORG &0A00
     TAY
     LDA #&FF
     STA item_collected
-.pno6
+.pno60
     PLA
-.pno7
+.pno70
     TAX
-    BNE pno5
-.pno8
+    BNE pno50
+.pno80
     LDA item_collected
-    BEQ pno9
+    BEQ pno90
     JSR play_item_collected_sound
-.pno9
+.pno90
     SEC
     RTS
 
@@ -6256,49 +6257,49 @@ ORG &0A00
 .check_level_exit
     LDA player_y
     CMP #&3C
-    BCS cse4
+    BCS cse40
     LDA current_level
     CMP #&04
-    BNE cse1
+    BNE cse10
     LDA player_x
     SEC
     SBC #&3E
     CMP #&19
-    BCS cse4
+    BCS cse40
     LDY #&00
     LDA level_object_state_flags
-    BMI cse5
-    BPL cse4
-.cse1
+    BMI cse50
+    BPL cse40
+.cse10
     LDY #&02
-.cse2
+.cse20
     LDA level_object_x_positions, Y
     CMP #&FF
-    BEQ cse3
+    BEQ cse30
     LDA player_x
     SEC
     SBC level_object_x_positions, Y
     CLC
     ADC #&02
     CMP #&0E
-    BCS cse3
+    BCS cse30
     LDA level_object_state_flags, Y
-    BMI cse5
-    BPL cse6
-.cse3
+    BMI cse50
+    BPL cse60
+.cse30
     DEY
-    BPL cse2
-.cse4
+    BPL cse20
+.cse40
     LDA #&01
     RTS
-.cse5
+.cse50
     LDA level_object_state_flags, Y
     AND #&7F
     STA level_exit_target
     INY
     LDA #&02
     RTS
-.cse6
+.cse60
     INY
     LDA #&03
     RTS
@@ -6306,16 +6307,16 @@ ORG &0A00
 ; Padding at the end of the relocated image.
     EQUB &00, &00, &00, &00, &00
 
-ASSERT P% = &3D00
+    ASSERT P% = &3D00
 
 ; Loader executes at its original load-time address, not at &3D00.
-ORG &4D00
-ASSERT <game_entry = <load_address
+    ORG &4D00
+    ASSERT < game_entry = <load_address
 .loader_entry
     LDA #&8C
     LDX #&00
     LDY #&00
-    JSR OSBYTE ; &8C: select tape filing system, default speed
+    JSR OSBYTE       ; &8C: select tape filing system, default speed
     LDA #<game_entry ; Both addresses are page-aligned.
     STA loader_dest_ptr
     STA loader_src_ptr
@@ -6324,16 +6325,16 @@ ASSERT <game_entry = <load_address
     LDA #>load_address
     STA loader_src_ptr + 1
     LDY #&00
-.le1
+.le10
     LDA (loader_src_ptr), Y
     STA (loader_dest_ptr), Y
     INY
-    BNE le1
+    BNE le10
     INC loader_dest_ptr + 1
     INC loader_src_ptr + 1
     LDA loader_src_ptr + 1
     CMP #&4D
-    BNE le1
+    BNE le10
     LDA #&E1
     LDX #&00
     JSR OSBYTE ; &E1: set function/cursor key interpretation
@@ -6342,6 +6343,6 @@ ASSERT <game_entry = <load_address
 ; Padding at the end of the load file; not copied by the loader.
     EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &4D34  ............
 
-ASSERT P% = &4D40
-COPYBLOCK &4D00, &4D40, &3D00
-SAVE &0A00, &3D40, &4D00, &1A00
+    ASSERT P% = &4D40
+    COPYBLOCK &4D00, &4D40, &3D00
+    SAVE &0A00, &3D40, &4D00, &1A00

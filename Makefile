@@ -11,6 +11,7 @@ SSD_IMAGE := out/MrMephisto.ssd
 all: verify
 
 test: verify
+	python3 -m unittest discover -s tests -p 'test_*.py'
 	sh tests/check_high_bit_string.sh "$(BEEBASM)"
 	sh tests/check_print_inline.sh "$(BEEBASM)"
 	sh tests/check_sprite_rows.sh "$(BEEBASM)"
