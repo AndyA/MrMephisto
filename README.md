@@ -15,12 +15,16 @@ Install [BeebAsm](https://github.com/stardot/beebasm) at
 make                            # build out/Mephis and verify SHA-256
 make test                       # verify the binary and run macro tests
 make BEEBASM=/path/to/beebasm test
+make ssd                        # build out/Disc013-MrMephistoSTT.ssd
 ```
 
 The checked-in `ref/beebasm` is a macOS ARM64 executable. On a compatible
 machine it can be used with `make BEEBASM="$PWD/ref/beebasm" test`. `out/` is
 generated and ignored by Git. The tests exercise inline text encoding,
 high-bit-terminated strings and graphics transposition, including invalid input.
+The `ssd` target uses `dfsimage` (override with `DFSIMAGE=/path/to/dfsimage`)
+to build a single-sided 80-track disk using the assembled `out/Mephis` program
+and the supporting files in `ref/files`.
 
 The reference file's SHA-256 is
 `434c3fa6ea0ef0bf025d0543f98505eade5482317b484da9edcf49ea322edbbf`.
