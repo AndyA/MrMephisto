@@ -91,10 +91,10 @@ staircase_step_lookup_buffer = &05E4 ; Three 3-byte step descriptors
 object_script_address_table = &05ED ; Six 16-bit script addresses
 saved_irq1v = &05F9 ; Saved two-byte IRQ vector
 ; Eight bytes are copied here; the final two extend beyond page &05.
-stage_layout_metadata_buffer = &05FB
+level_layout_metadata_buffer = &05FB
 ; First three metadata bytes are positions; next three are state flags.
-stage_object_x_positions = &05FB
-stage_object_state_flags = &05FE
+level_object_x_positions = &05FB
+level_object_state_flags = &05FE
 
 ; Shared workspace: coordinates, screen address, scratch bytes and pointer.
 work_x = &00
@@ -111,8 +111,8 @@ scratch_ptr = &08
 staircase_step_draw_base = &0A
 staircase_step_width = &0C
 staircase_step_index = &0D
-stage2_effect_offset = &0E
-stage2_effect_direction = &0F
+level2_effect_offset = &0E
+level2_effect_direction = &0F
 staircase_step_count = &10
 staircase_step_initial_y = &11
 high_score_ptr = &12
@@ -146,8 +146,8 @@ control_quit = &40
 
 player_x = &23
 player_y = &24
-stage_animation_phase = &25
-current_stage = &27
+level_animation_phase = &25
+current_level = &27
 
 ; Six interleaved script pointers and bit-reader states, followed by
 ; six-element arrays for each scripted object's position and action.
@@ -160,22 +160,22 @@ object_script_counter = &4C
 object_environment_flag = &52
 object_script_action = &53
 
-stage1_object_x = &59
+level1_object_x = &59
 sound_enabled = &5A
-stage_set_index = &5B
+level_set_index = &5B
 player_animation_offset = &5C
 previous_player_x = &5D
 previous_player_y = &5E
-stage4_effect_ticks = &5F
-stage4_effect_x = &60
-stage4_effect_x_index = &61
+level4_effect_ticks = &5F
+level4_effect_x = &60
+level4_effect_x_index = &61
 player_environment_type = &62
 player_collision_mask = &63
 player_sprite_data = &64
-stage4_object_x = &66
-stage4_object_y = &67
-stage3_object_x = &68
-stage3_object_phase = &69
+level4_object_x = &66
+level4_object_y = &67
+level3_object_x = &68
+level3_object_phase = &69
 plot_pixel_value = &6A
 plot_pixel_mask = &6B         ;   800 mask=FNZP(1)
 plot_row_x_step = &6C         ;   810 dir =FNZP(1)
@@ -196,7 +196,7 @@ player_background_pixels = &76
 movement_start_environment = &77
 player_dead = &78
 item_collected = &79
-stage_exit_target = &7A
+level_exit_target = &7A
 joystick_x_high = &7B
 joystick_y_high = &7C
 
@@ -554,6 +554,7 @@ ORG &0A00
     JMP show_main_menu
 .smm6
     JMP start_game
+
 ; Entry: no arguments.
 ; Exit: carry set means timeout; otherwise A identifies keyboard or
 ;         joystick input.
@@ -724,6 +725,7 @@ ORG &0A00
     HBS "f9"
     HBS CHR$(&5C)
     HBS "Right"
+    
 ; Entry: no arguments.
 ; Exit: copies the default high-score records into the live table.
 .initialise_high_scores
@@ -1044,7 +1046,7 @@ ORG &0A00
     LDA #&03
     STA lives_remaining
     LDY #&00
-    STY stage_set_index
+    STY level_set_index
     STY score_bcd_0
     STY score_bcd_1
     STY score_bcd_2
@@ -1052,31 +1054,31 @@ ORG &0A00
     DEY
     STY sound_enabled
     STY player_animation_offset
-    JSR queue_stage_start_sound_effects
-; Start again at stage 1 after completing a set of stages.
+    JSR queue_level_start_sound_effects
+; Start again at level 1 after completing a set of levels.
 .sg1
     LDA #&01
-    STA current_stage
-; Initialise the current stage and its scripted objects.
+    STA current_level
+; Initialise the current level and its scripted objects.
 .sg2
-    JSR initialise_stage
+    JSR initialise_level
     JSR handle_controls
     JSR update_player
     JSR initialise_object_scripts
     LDY #&00
-    STY stage_animation_phase
+    STY level_animation_phase
     DEY
     STY player_animation_offset
 ; Main game loop: arm the frame timer, update the world and player, then
-; check for collisions or a stage exit.
+; check for collisions or a level exit.
 .game_loop
     JSR start_frame_timer ; Start the timer for this iteration
-    JSR update_stage ; Update stage and countdown
+    JSR update_level ; Update level and countdown
     JSR update_scripted_objects ; Update scripted objects
     JSR handle_controls ; Read controls and handle game options
     JSR update_player ; Update the player
     JSR process_nearby_objects ; Handle nearby interactive objects
-    JSR check_player_status ; Check for a collision or stage exit
+    JSR check_player_status ; Check for a collision or level exit
     LDA player_dead
     BEQ gl2
 
@@ -1094,9 +1096,9 @@ ORG &0A00
     BEQ gl1
     LDA frame_timer_done
     BEQ gl2
-    LDA stage_exit_target ; Negative means no stage exit
+    LDA level_exit_target ; Negative means no level exit
     BMI game_loop
-    STA current_stage
+    STA current_level
     SED ; Add the remaining BCD countdown to the score
     CLC
     LDA countdown_bcd_0
@@ -1109,26 +1111,26 @@ ORG &0A00
     ADC score_bcd_2
     STA score_bcd_2
     CLD
-    INC stage_exit_target ; &7F marks the end of a stage set
+    INC level_exit_target ; &7F marks the end of a level set
     BPL sg2
     LDA #&FA ; Award a life, subject to the limit
     CMP lives_remaining
     LDA #&00
     ADC lives_remaining
     STA lives_remaining
-    LDA frame_timer_period_low ; Adjust the timer for the next stage set
+    LDA frame_timer_period_low ; Adjust the timer for the next level set
     SEC
     SBC #&28
     STA frame_timer_period_low
     BCS gl3
     DEC frame_timer_reload_count
 .gl3
-    INC stage_set_index
-    LDA stage_set_index
+    INC level_set_index
+    LDA level_set_index
     CMP #&04
     BCC gl4
     LDA #&00
-    STA stage_set_index
+    STA level_set_index
 .gl4
     JMP sg1
 ; Restore the original IRQ handler, then process the score and return to menu.
@@ -1259,8 +1261,8 @@ ORG &0A00
     EQUB &00, &30, &30, &20                                     ; |..44444.|
     END_SPRITE sprite_address, 4, 8
 }
-.stage4_object_sprite_a
-; Stage 4 sprite: 16x48 pixels, &1195.
+.level4_object_sprite_a
+; Level 4 sprite: 16x48 pixels, &1195.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -1314,8 +1316,8 @@ ORG &0A00
     EQUB &03, &03, &03, &03, &03, &03, &02, &00                     ; |1111111111111...|
     END_SPRITE sprite_address, 8, 48
 }
-.stage4_object_sprite_b
-; Stage 4 sprite: 16x48 pixels, &1315.
+.level4_object_sprite_b
+; Level 4 sprite: 16x48 pixels, &1315.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -1955,8 +1957,8 @@ ORG &0A00
 ; |......8.|
     EQUB &00, &0F, &AA, &AA, &00, &00, &00, &00, &FF, &FC, &FF, &FC, &0A, &FC, &00, &0A
 
-.stage2_effect_bitmap
-; Stage 2 effect: 16x16 pixels, &16A5.
+.level2_effect_bitmap
+; Level 2 effect: 16x16 pixels, &16A5.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -1984,7 +1986,7 @@ ORG &0A00
     EQUB &C5, &D6, &E2, &F3
 
 .staircase_step_background_tile
-; Stage background tile: 4x8 pixels, &1735.
+; Level background tile: 4x8 pixels, &1735.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2000,7 +2002,7 @@ ORG &0A00
 }
 
 .staircase_step_end_tile
-; Stage background tile 0: 4x8 pixels, &1745.
+; Level background tile 0: 4x8 pixels, &1745.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2014,7 +2016,7 @@ ORG &0A00
     EQUB &30, &30                                             ; |4444|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-; Stage background tile 1: 4x8 pixels, &1755.
+; Level background tile 1: 4x8 pixels, &1755.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2028,7 +2030,7 @@ ORG &0A00
     EQUB &00, &10                                             ; |...4|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-; Stage background tile 2: 4x8 pixels, &1765.
+; Level background tile 2: 4x8 pixels, &1765.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2042,8 +2044,8 @@ ORG &0A00
     EQUB &20, &00                                             ; |4...|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.stage_background_wide_tile_a
-; Stage background tile: 8x8 pixels, &1775.
+.level_background_wide_tile_a
+; Level background tile: 8x8 pixels, &1775.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2057,8 +2059,8 @@ ORG &0A00
     EQUB &00, &00, &00, &00                                     ; |........|
     END_SCREEN_BITMAP sprite_address, 4, 8
 }
-.stage_background_wide_tile_b
-; Stage background tile: 8x8 pixels, &1795.
+.level_background_wide_tile_b
+; Level background tile: 8x8 pixels, &1795.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2072,8 +2074,8 @@ ORG &0A00
     EQUB &00, &00, &00, &00                                     ; |........|
     END_SCREEN_BITMAP sprite_address, 4, 8
 }
-.stage_background_narrow_tile
-; Stage background tile: 4x8 pixels, &17B5.
+.level_background_narrow_tile
+; Level background tile: 4x8 pixels, &17B5.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2087,8 +2089,8 @@ ORG &0A00
     EQUB &50, &A0                                             ; |.CC.|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.stage_background_narrow_tile_a
-; Stage background tile: 4x8 pixels, &17C5.
+.level_background_narrow_tile_a
+; Level background tile: 4x8 pixels, &17C5.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2102,8 +2104,8 @@ ORG &0A00
     EQUB &00, &00                                             ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.stage_background_narrow_tile_b
-; Stage background tile: 4x8 pixels, &17D5.
+.level_background_narrow_tile_b
+; Level background tile: 4x8 pixels, &17D5.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2288,8 +2290,8 @@ ORG &0A00
     EQUB &00, &00                                             ; |....|
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
-.stage_background_feature_bitmap
-; Stage background bitmap: 16x8 pixels, &1985.
+.level_background_feature_bitmap
+; Level background bitmap: 16x8 pixels, &1985.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2634,8 +2636,8 @@ ORG &0A00
     EQUB &03, &00, &01, &00                                     ; |11...1..|
     END_SPRITE sprite_address, 4, 16
 }
-.stage4_background_bitmap_a
-; Stage 4 background bitmap: 16x24 pixels, &1D85.
+.level4_background_bitmap_a
+; Level 4 background bitmap: 16x24 pixels, &1D85.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2665,8 +2667,8 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
     END_SCREEN_BITMAP sprite_address, 8, 24
 }
-.stage4_background_bitmap_b
-; Stage 4 background bitmap: 16x24 pixels, &1E45.
+.level4_background_bitmap_b
+; Level 4 background bitmap: 16x24 pixels, &1E45.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2696,8 +2698,8 @@ ORG &0A00
     EQUB &00, &00, &00, &00, &00, &00, &00, &00                     ; |................|
     END_SCREEN_BITMAP sprite_address, 8, 24
 }
-.stage4_background_bitmap_c
-; Stage 4 background bitmap: 24x24 pixels, &1F05.
+.level4_background_bitmap_c
+; Level 4 background bitmap: 24x24 pixels, &1F05.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -2727,8 +2729,8 @@ ORG &0A00
     EQUB &00, &40, &00, &00, &00, &40, &80, &00, &00, &00, &80, &00     ; |...8.......88.......8...|
     END_SCREEN_BITMAP sprite_address, 12, 24
 }
-.stage4_background_tile
-; Stage 4 background tile, repeated vertically: 16x8 pixels, &2025.
+.level4_background_tile
+; Level 4 background tile, repeated vertically: 16x8 pixels, &2025.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -3033,54 +3035,54 @@ ORG &0A00
     BCC dass4
     RTS
 
-; Entry: stage state is initialized.
-; Exit: advances the stage animation/timers and updates its objects and
+; Entry: level state is initialized.
+; Exit: advances the level animation/timers and updates its objects and
 ;         staircase steps.
-.update_stage
-    INC stage_animation_phase
-    LDA stage_animation_phase
+.update_level
+    INC level_animation_phase
+    LDA level_animation_phase
     CMP #&04
     BNE us1
     LDA #&00
-    STA stage_animation_phase
+    STA level_animation_phase
 .us1
-    LDA current_stage
+    LDA current_level
     CMP #&02
     BNE us2
     LDA #&2C
     STA work_x
     LDA #&7C
     STA work_y
-    JSR update_stage2_effect
+    JSR update_level2_effect
 .us2
-    LDA current_stage
+    LDA current_level
     CMP #&01
     BNE us3
     LDA frame_count
     AND #&03
     BNE us3
-    LDA stage_animation_phase
+    LDA level_animation_phase
     PHA
     LDA frame_count
     LSR A
     LSR A
     AND #&03
-    STA stage_animation_phase
-    JSR update_stage1_object
+    STA level_animation_phase
+    JSR update_level1_object
     PLA
-    STA stage_animation_phase
+    STA level_animation_phase
 .us3
-    LDA current_stage
+    LDA current_level
     CMP #&04
     BNE us4
-    JSR update_stage4_effect
-    JSR update_stage4_object
+    JSR update_level4_effect
+    JSR update_level4_object
     JMP us5
 .us4
-    LDA current_stage
+    LDA current_level
     CMP #&03
     BNE us5
-    JSR update_stage3_object
+    JSR update_level3_object
 .us5
     JSR unpack_staircase_step_frames
     LDX #&00
@@ -3102,7 +3104,7 @@ ORG &0A00
     CPX #&14
     BCC us6
     INC frame_count
-    LDA current_stage
+    LDA current_level
     CMP #&04
     BNE us10
     LDX #&13
@@ -3149,10 +3151,10 @@ ORG &0A00
 
 ; Levels 1 and 4 share this stairs layout stream. It contains 16 rows of
 ; three staircase descriptors per row; each descriptor is type, X, width.
-; The six-byte trailer is copied to stage_object_x_positions and
-; stage_object_state_flags; two further bytes are copied to &0601-&0602,
-; overlapping the next stream's first record (or code after stage 3).
-; For stages 1-3, the source's first three bytes are also consumed as
+; The six-byte trailer is copied to level_object_x_positions and
+; level_object_state_flags; two further bytes are copied to &0601-&0602,
+; overlapping the next stream's first record (or code after level 3).
+; For levels 1-3, the source's first three bytes are also consumed as
 ; background-feature IDs before the copy; the copied fields feed exit/item
 ; logic.
 .stairs_layout_level1_and_4
@@ -3202,17 +3204,17 @@ ORG &0A00
     EQUB &00, &00, &00, &04, &00, &4C, &00, &00, &00, &00, &00, &00 ; &24A5  .....L......
     EQUB &10, &38, &80, &04, &02, &01                         ; &24B1  .8....
 
-; Entry: stage-1 object state is initialized.
+; Entry: level-1 object state is initialized.
 ; Exit: advances and redraws the object for the current frame.
-.update_stage1_object
+.update_level1_object
     LDA #&3A
     STA work_y
-    LDA stage1_object_x
+    LDA level1_object_x
     CMP #&10
     BCS us1o1
     LDA #&08
     STA work_x
-    LDA stage1_object_x
+    LDA level1_object_x
     EOR #&0F
     SEC
     ADC #&00
@@ -3239,13 +3241,13 @@ ORG &0A00
     STX work_x
     JSR draw_scripted_object_with_offset
 .us1o3
-    DEC stage1_object_x
-    DEC stage1_object_x
-    LDA stage1_object_x
+    DEC level1_object_x
+    DEC level1_object_x
+    LDA level1_object_x
     CMP #&FA
     BCC us1o4
     LDA #&B4
-    STA stage1_object_x
+    STA level1_object_x
 .us1o4
     RTS
 
@@ -3286,15 +3288,15 @@ ORG &0A00
     EQUB &00, &0A, &01, &02, &00, &03, &00, &00                     ; |..3..11...11....|
     END_SPRITE sprite_address, 8, 16
 }
-; Entry: work_x/work_y and stage-2 effect state identify the effect
+; Entry: work_x/work_y and level-2 effect state identify the effect
 ;         position/frame.
 ; Exit: draws the effect sprite.
-.draw_stage2_effect
-    LDA #<stage2_effect_bitmap
+.draw_level2_effect
+    LDA #<level2_effect_bitmap
     STA scratch_ptr
-    LDA #>stage2_effect_bitmap
+    LDA #>level2_effect_bitmap
     STA scratch_ptr+1
-    LDA stage2_effect_offset
+    LDA level2_effect_offset
 ; A specifies how many scanlines to blank at the top of each sprite column.
 .draw_offset_16x16_sprite
     STA scratch_b
@@ -3345,24 +3347,24 @@ ORG &0A00
     JSR next_screen_column_after_16_scanlines
 .dos16s8
     RTS
-; Entry: stage-2 effect position and animation state are set.
+; Entry: level-2 effect position and animation state are set.
 ; Exit: advances the effect frame/direction and draws it.
-.update_stage2_effect
+.update_level2_effect
     JSR calculate_screen_address
-    JSR draw_stage2_effect
-    LDA stage2_effect_direction
+    JSR draw_level2_effect
+    LDA level2_effect_direction
     CLC
-    ADC stage2_effect_offset
-    STA stage2_effect_offset
+    ADC level2_effect_offset
+    STA level2_effect_offset
     BEQ us2e1
     CMP #&0F
     BNE dos16s8
     LDA #&FF
-    STA stage2_effect_direction
+    STA level2_effect_direction
     RTS
 .us2e1
     LDA #&01
-    STA stage2_effect_direction
+    STA level2_effect_direction
     RTS
 ; Entry: work_x/work_y identify the screen position.
 ; Exit: clears the low nibble for 16 scanlines and restores X.
@@ -3578,7 +3580,7 @@ ORG &0A00
     STA staircase_step_widths, X
     LDY #&01
     LDA #&04
-    CMP current_stage
+    CMP current_level
     BNE pss2
     DEY
     DEY
@@ -3592,7 +3594,7 @@ ORG &0A00
 ; Entry: no arguments.
 ; Exit: sets the game palette/display and initializes staircase drawing
 ;         state.
-.prepare_stage_display
+.prepare_level_display
     LDX #&0F
 .psd1
     TXA
@@ -3663,15 +3665,15 @@ ORG &0A00
     BPL copy_bytes_to_screen
     RTS
 
-; Entry: stage background data is selected.
-; Exit: draws the standard tiled stage background.
-.draw_standard_stage_background
+; Entry: level background data is selected.
+; Exit: draws the standard tiled level background.
+.draw_standard_level_background
     LDX #&05
     LDY #&40
 .dssb1
-    LDA #<stage_background_wide_tile_a
+    LDA #<level_background_wide_tile_a
     STA scratch_ptr
-    LDA #>stage_background_wide_tile_a
+    LDA #>level_background_wide_tile_a
     STA scratch_ptr+1
     TXA
     PHA
@@ -3679,9 +3681,9 @@ ORG &0A00
     PHA
     LDX #&13
     JSR repeat_32_byte_tile_on_screen_row
-    LDA #<stage_background_narrow_tile
+    LDA #<level_background_narrow_tile
     STA scratch_ptr
-    LDA #>stage_background_narrow_tile
+    LDA #>level_background_narrow_tile
     STA scratch_ptr+1
     JSR copy_16_bytes_to_screen
     PLA
@@ -3692,42 +3694,42 @@ ORG &0A00
     TAX
     DEX
     BNE dssb1
-    LDA #<stage_background_wide_tile_b
+    LDA #<level_background_wide_tile_b
     STA scratch_ptr
-    LDA #>stage_background_wide_tile_b
+    LDA #>level_background_wide_tile_b
     STA scratch_ptr+1
     TYA
     LDX #&13
     JSR repeat_32_byte_tile_on_screen_row
-    LDA #<stage_background_narrow_tile
+    LDA #<level_background_narrow_tile
     STA scratch_ptr
-    LDA #>stage_background_narrow_tile
+    LDA #>level_background_narrow_tile
     STA scratch_ptr+1
     JSR copy_16_bytes_to_screen
     LDY #&0F
 .dssb2
-    LDA stage_background_narrow_tile_a, Y
+    LDA level_background_narrow_tile_a, Y
     STA screen_base + 9 * screen_row_bytes - 16, Y
-    LDA stage_background_narrow_tile_b, Y
+    LDA level_background_narrow_tile_b, Y
     STA screen_base + 3 * screen_row_bytes + 16, Y
     DEY
     BPL dssb2
     RTS
 
-; Entry: current_stage and stage_set_index identify the level.
-; Exit: initializes stage/player state and draws its initial score
+; Entry: current_level and level_set_index identify the level.
+; Exit: initializes level/player state and draws its initial score
 ;         display.
-.initialise_stage
+.initialise_level
     LDA #&0F
     LDX #&00
     STX countdown_bcd_0
     STX countdown_bcd_2
     LDY #&00
     JSR OSBYTE ; &0F: flush all buffers
-    JSR queue_stage_start_sound_effects
-    LDA current_stage
+    JSR queue_level_start_sound_effects
+    LDA current_level
     CLC
-    ADC stage_set_index
+    ADC level_set_index
     JSR shift_a_left_four
     STA countdown_bcd_1
     LDA #&FF
@@ -3737,25 +3739,25 @@ ORG &0A00
     LDA #&B4
     STA player_y
     LDA #&A0
-    STA stage1_object_x
-    LDA current_stage
+    STA level1_object_x
+    LDA current_level
     ORA #&30
     TAY
     JSR speak_character_if_enabled
-    LDA current_stage
+    LDA current_level
     ASL A
     TAY
     LDA stairs_layout_pointers-2, Y
     STA scratch_ptr
     LDA stairs_layout_pointers-1, Y
     STA scratch_ptr+1
-    JSR prepare_stage_display
+    JSR prepare_level_display
     LDA #&C0
     STA staircase_step_initial_y
     LDA #&01
-    STA stage2_effect_direction
+    STA level2_effect_direction
     LDA #&00
-    STA stage2_effect_offset
+    STA level2_effect_offset
     LDX #&10
 .is1
     TXA
@@ -3773,14 +3775,14 @@ ORG &0A00
     PHA
     LDA scratch_ptr+1
     PHA
-    LDA current_stage
+    LDA current_level
     CMP #&04
     BNE is2
     LDA #&30
-    JSR draw_stage4_background
+    JSR draw_level4_background
     JMP is3
 .is2
-    JSR draw_standard_stage_background
+    JSR draw_standard_level_background
 .is3
     JSR draw_status_panel_bitmaps
     PLA
@@ -3790,17 +3792,17 @@ ORG &0A00
     LDY #&07
 .is4
     LDA (scratch_ptr), Y
-    STA stage_layout_metadata_buffer, Y
+    STA level_layout_metadata_buffer, Y
     DEY
     BPL is4
-    LDA current_stage
+    LDA current_level
     CMP #&04
     BEQ is5
-    JSR draw_stage_background_feature_if_present
-    JSR draw_stage_background_feature_if_present
-    JSR draw_stage_background_feature_if_present
+    JSR draw_level_background_feature_if_present
+    JSR draw_level_background_feature_if_present
+    JSR draw_level_background_feature_if_present
 .is5
-    LDX current_stage
+    LDX current_level
     DEX
     BNE is6
 .is6
@@ -3809,14 +3811,14 @@ ORG &0A00
 .is7
     DEX
     BNE is8
-    JSR initialise_stage3_object
+    JSR initialise_level3_object
 .is8
     DEX
     BNE is9
-    JSR initialise_stage4_effect
-    JSR reset_stage4_object_if_due
+    JSR initialise_level4_effect
+    JSR reset_level4_object_if_due
 .is9
-    JSR draw_stage_items
+    JSR draw_level_items
     JSR draw_lives_remaining
     JSR set_game_palette
     LDA #&00
@@ -3825,11 +3827,11 @@ ORG &0A00
 ; Entry: scratch_ptr addresses the next feature byte.
 ; Exit: consumes it and draws the feature unless it is the
 ;         absent-feature marker.
-.draw_stage_background_feature_if_present
+.draw_level_background_feature_if_present
     JSR read_next_scratch_byte
     CMP #&FF
     BEQ dsbfip1
-    JMP draw_stage_background_feature
+    JMP draw_level_background_feature
 .dsbfip1
     RTS
 ; Entry: A is the BCD increment and X is the repetition count.
@@ -3944,14 +3946,14 @@ ORG &0A00
     JSR draw_bcd_byte
     LDA countdown_bcd_0
     JMP draw_bcd_byte
-.draw_stage_background_feature
+.draw_level_background_feature
     STA work_x
     LDA #&28
     STA work_y
     JSR calculate_screen_address
     LDY #&3F
 .dsbf1
-    LDA stage_background_feature_bitmap, Y
+    LDA level_background_feature_bitmap, Y
     STA (screen_ptr), Y
     DEY
     BPL dsbf1
@@ -3960,7 +3962,7 @@ ORG &0A00
     JSR advance_screen_character_row
     LDY #&00
 .dsbf3
-    LDA stage_background_narrow_tile, Y
+    LDA level_background_narrow_tile, Y
     STA (screen_ptr), Y
     INY
     CPY #&10
@@ -4058,7 +4060,7 @@ ORG &0A00
     LDX #&00
     LDY #&00
     JSR OSBYTE ; &D2: enable sound
-    JMP queue_stage_start_sound_effects
+    JMP queue_level_start_sound_effects
 .hc3
     LDA #control_sound_off
     BIT control_state
@@ -4116,7 +4118,7 @@ ORG &0A00
     ADC #&04
     STA scratch_a
     STY scratch_b
-    LDA current_stage
+    LDA current_level
     ASL A
     TAY
     LDA stairs_layout_pointers-2, Y
@@ -4432,6 +4434,7 @@ ORG &0A00
     EQUB &02                                             ; &2C40  .
     EQUB &00                                             ; &2C41  .
     EQUB &01                                             ; &2C42  .
+
 .player_animation_sequences
     EQUB &09, &02, &00, &00, &0A, &02, &00, &02, &09, &02, &00, &00 ; &2C43  ............
     EQUB &0B, &00, &00, &FF, &FF, &FE, &00, &01, &0C, &FE, &00, &00 ; &2C4F  ............
@@ -4445,21 +4448,22 @@ ORG &0A00
     EQUB &FF, &02, &03, &01, &01, &02, &02, &01, &02, &02, &03, &00 ; &2CAF  ............
     EQUB &03, &00, &00, &FF, &FF, &FE, &03, &01, &06, &FE, &02, &01 ; &2CBB  ............
     EQUB &07, &FE, &03, &00, &08, &00, &00, &FF, &FF             ; &2CC7  .........
+
 ; Entry: A is the starting screen row.
-; Exit: draws the stage-4 background from its bitmap data.
-.draw_stage4_background
+; Exit: draws the level-4 background from its bitmap data.
+.draw_level4_background
     STA work_y
     LDA #&00
     STA work_x
     JSR calculate_screen_address
-    JSR draw_stage4_24x24_background
-    JSR draw_stage4_24x24_background
-    JSR draw_stage4_repeated_background_tile
-    JSR draw_stage4_16x24_background_a
-    JSR draw_stage4_16x24_background_a
-    JSR draw_stage4_repeated_background_tile
-    JSR draw_stage4_24x24_background
-    JSR draw_stage4_24x24_background
+    JSR draw_level4_24x24_background
+    JSR draw_level4_24x24_background
+    JSR draw_level4_repeated_background_tile
+    JSR draw_level4_16x24_background_a
+    JSR draw_level4_16x24_background_a
+    JSR draw_level4_repeated_background_tile
+    JSR draw_level4_24x24_background
+    JSR draw_level4_24x24_background
     LDA work_y
     SEC
     SBC #&18
@@ -4467,12 +4471,13 @@ ORG &0A00
     LDA #&30
     STA work_x
     JSR calculate_screen_address
-    JSR draw_stage4_16x24_background_b
+    JSR draw_level4_16x24_background_b
     LDA #&60
     STA work_x
     JSR calculate_screen_address
-    JMP draw_stage4_16x24_background_b
+    JMP draw_level4_16x24_background_b
     EQUB &D0, &3A                                         ; &2D0C  .:
+
 ; Entry: scratch_ptr/screen_ptr address source/destination and Y is the
 ;         last byte index.
 ; Exit: copies Y+1 bytes and advances scratch_ptr.
@@ -4492,6 +4497,7 @@ ORG &0A00
     INC scratch_ptr+1
 .cgrts2
     RTS
+
 ; Entry: screen_ptr addresses a screen row.
 ; Exit: advances it by one character row (eight scanlines).
 .advance_screen_character_row
@@ -4503,33 +4509,36 @@ ORG &0A00
     ADC #>screen_row_bytes
     STA screen_ptr+1
     RTS
+
 ; Entry: no arguments.
-; Exit: selects and draws the 24x24 stage-4 background graphic.
-.draw_stage4_24x24_background
-    LDA #<stage4_background_bitmap_c
+; Exit: selects and draws the 24x24 level-4 background graphic.
+.draw_level4_24x24_background
+    LDA #<level4_background_bitmap_c
     STA scratch_ptr
-    LDA #>stage4_background_bitmap_c
+    LDA #>level4_background_bitmap_c
     STA scratch_ptr+1
     LDY #&5F
-    BNE draw_stage4_bitmap_rows
+    BNE draw_level4_bitmap_rows
+
 ; Entry: no arguments.
-; Exit: selects and draws stage-4 background graphic A.
-.draw_stage4_16x24_background_a
-    LDA #<stage4_background_bitmap_a
+; Exit: selects and draws level-4 background graphic A.
+.draw_level4_16x24_background_a
+    LDA #<level4_background_bitmap_a
     STA scratch_ptr
-    LDA #>stage4_background_bitmap_a
+    LDA #>level4_background_bitmap_a
     STA scratch_ptr+1
     LDY #&3F
-    BNE draw_stage4_bitmap_rows
+    BNE draw_level4_bitmap_rows
+
 ; Entry: no arguments.
-; Exit: selects and draws stage-4 background graphic B.
-.draw_stage4_16x24_background_b
-    LDA #<stage4_background_bitmap_b
+; Exit: selects and draws level-4 background graphic B.
+.draw_level4_16x24_background_b
+    LDA #<level4_background_bitmap_b
     STA scratch_ptr
-    LDA #>stage4_background_bitmap_b
+    LDA #>level4_background_bitmap_b
     STA scratch_ptr+1
     LDY #&3F
-.draw_stage4_bitmap_rows
+.draw_level4_bitmap_rows
     TYA
     PHA
     LDX #&03
@@ -4541,24 +4550,25 @@ ORG &0A00
     JSR advance_screen_character_row
     DEX
     BNE ds4br1
-    BEQ advance_stage4_bitmap_position
+    BEQ advance_level4_bitmap_position
+
 ; Entry: screen_ptr and work_x identify the tile row/position.
 ; Exit: repeats the background tile over the configured rows.
-.draw_stage4_repeated_background_tile
+.draw_level4_repeated_background_tile
     LDX #&03
     LDA #&3F
     PHA
 .ds4rbt1
-    LDA #<stage4_background_tile
+    LDA #<level4_background_tile
     STA scratch_ptr
-    LDA #>stage4_background_tile
+    LDA #>level4_background_tile
     STA scratch_ptr+1
     LDY #&3F
     JSR copy_graphics_row_to_screen
     JSR advance_screen_character_row
     DEX
     BNE ds4rbt1
-.advance_stage4_bitmap_position
+.advance_level4_bitmap_position
     PLA
     CLC
     ADC #&01
@@ -4574,8 +4584,8 @@ ORG &0A00
     RTS
 
 ; Graphics data.
-.stage_graphic_tile_table
-; Stage graphic tile 0: 8x8 pixels, &2D90.
+.level_graphic_tile_table
+; Level graphic tile 0: 8x8 pixels, &2D90.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4589,7 +4599,7 @@ ORG &0A00
     EQUB &00, &0A, &00, &01                                     ; |..3....1|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 1: 8x8 pixels, &2DB0.
+; Level graphic tile 1: 8x8 pixels, &2DB0.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4603,7 +4613,7 @@ ORG &0A00
     EQUB &01, &03, &03, &03                                     ; |.1111111|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 2: 8x8 pixels, &2DD0.
+; Level graphic tile 2: 8x8 pixels, &2DD0.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4617,7 +4627,7 @@ ORG &0A00
     EQUB &00, &0A, &00, &00                                     ; |..3.....|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 3: 8x8 pixels, &2DF0.
+; Level graphic tile 3: 8x8 pixels, &2DF0.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4631,7 +4641,7 @@ ORG &0A00
     EQUB &01, &02, &01, &02                                     ; |.11..11.|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 4: 8x8 pixels, &2E10.
+; Level graphic tile 4: 8x8 pixels, &2E10.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4645,7 +4655,7 @@ ORG &0A00
     EQUB &01, &03, &03, &03                                     ; |.1111111|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 5: 8x8 pixels, &2E30.
+; Level graphic tile 5: 8x8 pixels, &2E30.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4659,7 +4669,7 @@ ORG &0A00
     EQUB &00, &01, &03, &00                                     ; |...111..|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 6: 8x8 pixels, &2E50.
+; Level graphic tile 6: 8x8 pixels, &2E50.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4673,7 +4683,7 @@ ORG &0A00
     EQUB &03, &03, &03, &02                                     ; |1111111.|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 7: 8x8 pixels, &2E70.
+; Level graphic tile 7: 8x8 pixels, &2E70.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4687,7 +4697,7 @@ ORG &0A00
     EQUB &02, &00, &05, &00                                     ; |1....3..|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 8: 8x8 pixels, &2E90.
+; Level graphic tile 8: 8x8 pixels, &2E90.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4701,7 +4711,7 @@ ORG &0A00
     EQUB &01, &02, &01, &02                                     ; |.11..11.|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 9: 8x8 pixels, &2EB0.
+; Level graphic tile 9: 8x8 pixels, &2EB0.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4715,7 +4725,7 @@ ORG &0A00
     EQUB &00, &00, &05, &00                                     ; |.....3..|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 10: 8x8 pixels, &2ED0.
+; Level graphic tile 10: 8x8 pixels, &2ED0.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4729,7 +4739,7 @@ ORG &0A00
     EQUB &00, &03, &02, &00                                     ; |..111...|
     END_SPRITE sprite_address, 4, 8
 }
-; Stage graphic tile 11: 8x8 pixels, &2EF0.
+; Level graphic tile 11: 8x8 pixels, &2EF0.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4743,10 +4753,11 @@ ORG &0A00
     EQUB &03, &03, &03, &02                                     ; |1111111.|
     END_SPRITE sprite_address, 4, 8
 }
+
 ; Draw the tile selected by A as four columns of eight scanlines.
 ; Entry: A selects the tile and screen_ptr is its destination.
 ; Exit: draws the tile graphic.
-.draw_stage_graphic_tile
+.draw_level_graphic_tile
     LDX #&00
     STX scratch_b
     ASL A
@@ -4756,9 +4767,9 @@ ORG &0A00
     ASL A
     ROL scratch_b
     CLC
-    ADC #<stage_graphic_tile_table
+    ADC #<level_graphic_tile_table
     STA scratch_ptr
-    LDA #>stage_graphic_tile_table
+    LDA #>level_graphic_tile_table
     ADC scratch_b
     STA scratch_ptr+1
     JSR dsgt1
@@ -4790,6 +4801,7 @@ ORG &0A00
     INC scratch_ptr+1
 .dsgt4
     RTS
+
 ; Entry: screen_ptr is after eight tile columns.
 ; Exit: moves it to the next tile row.
 .advance_tile_row_after_8_columns
@@ -4801,6 +4813,7 @@ ORG &0A00
     ADC #>(screen_row_bytes - &40)
     STA screen_ptr+1
     RTS
+
 ; Entry: X/Y are the object position.
 ; Exit: draws the scripted object using left-facing graphics.
 .draw_scripted_object_facing_left
@@ -4808,31 +4821,32 @@ ORG &0A00
     STY work_y
     JSR calculate_screen_address
     LDA #&00
-    JSR draw_stage_graphic_tile
-    LDX stage_animation_phase
+    JSR draw_level_graphic_tile
+    LDX level_animation_phase
     LDA scripted_object_left_top_tiles, X
-    JSR draw_stage_graphic_tile
+    JSR draw_level_graphic_tile
     JSR advance_tile_row_after_8_columns
     LDA #&02
-    JSR draw_stage_graphic_tile
-    LDX stage_animation_phase
+    JSR draw_level_graphic_tile
+    LDX level_animation_phase
     LDA scripted_object_left_bottom_tiles, X
-    JMP draw_stage_graphic_tile
+    JMP draw_level_graphic_tile
+
 .draw_scripted_object_facing_right
     STX work_x
     STY work_y
     JSR calculate_screen_address
-    LDX stage_animation_phase
+    LDX level_animation_phase
     LDA scripted_object_right_top_tiles, X
-    JSR draw_stage_graphic_tile
+    JSR draw_level_graphic_tile
     LDA #&07
-    JSR draw_stage_graphic_tile
+    JSR draw_level_graphic_tile
     JSR advance_tile_row_after_8_columns
-    LDX stage_animation_phase
+    LDX level_animation_phase
     LDA scripted_object_right_bottom_tiles, X
-    JSR draw_stage_graphic_tile
+    JSR draw_level_graphic_tile
     LDA #&09
-    JMP draw_stage_graphic_tile
+    JMP draw_level_graphic_tile
 
 ; Graphics selection tables.
 .scripted_object_left_top_tiles
@@ -4843,6 +4857,7 @@ ORG &0A00
     EQUB &06, &06, &0B, &0B                                 ; &2FAB  ....
 .scripted_object_right_bottom_tiles
     EQUB &08, &0A, &08, &0A                                 ; &2FAF  ....
+
 ; Entry: X is the object slot.
 ; Exit: returns the next script bit in A bit 0 and preserves X.
 .read_script_bit
@@ -4869,6 +4884,7 @@ ORG &0A00
     PLA
     ROL A
     RTS
+
 ; Entry: X is the object slot and Y is the bit count.
 ; Exit: returns the assembled bits in A.
 .read_script_bits
@@ -4878,6 +4894,7 @@ ORG &0A00
     DEY
     BNE rsbs1
     RTS
+
 ; Entry: X is the object slot.
 ; Exit: advances its script/state and applies its current action.
 .update_scripted_object
@@ -5133,15 +5150,15 @@ ORG &0A00
 .psie1
     RTS
 
-; Entry: current_stage and stage_set_index identify the scripts.
+; Entry: current_level and level_set_index identify the scripts.
 ; Exit: initializes the six object script pointers and states.
 .initialise_object_scripts
-    LDY current_stage
+    LDY current_level
     DEY
     TYA
     ASL A
     ASL A
-    ORA stage_set_index
+    ORA level_set_index
     ASL A
     ASL A
     STA scratch_ptr
@@ -5188,6 +5205,7 @@ ORG &0A00
     DEX
     BPL ios5
     RTS
+
 ; Entry: X is the object slot.
 ; Exit: resets its bit reader, initial position/action, and script
 ;         timer.
@@ -5260,9 +5278,10 @@ ORG &0A00
     EQUB &FB, &80, &08, &3C, &00, &F5, &11, &90, &54, &46, &01, &90 ; &335D  ...<....TF..
     EQUB &78, &22, &C0, &3A, &A1, &92, &0A, &82, &00, &61, &0F, &01 ; &3369  x".:.....a..
     EQUB &FB, &80                                         ; &3375  ..
+
 ; Entry: no arguments.
-; Exit: queues the two stage-start sound effects.
-.queue_stage_start_sound_effects
+; Exit: queues the two level-start sound effects.
+.queue_level_start_sound_effects
     LDA #&0F
     LDX #&00
     LDY #&00
@@ -5313,8 +5332,8 @@ ORG &0A00
 ; Sound parameter block and unclassified game data.
 .sound_block_33da
     EQUB &03, &00, &01, &00, &C8, &00, &01, &00                 ; &33DA
-.stage4_effect_0_bitmap
-; Stage 4 effect 0: 24x16 pixels, &33E2.
+.level4_effect_0_bitmap
+; Level 4 effect 0: 24x16 pixels, &33E2.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -5336,7 +5355,7 @@ ORG &0A00
     EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00     ; |..12221111211111221221..|
     END_SPRITE sprite_address, 12, 16
 }
-; Stage 4 effect 1: 24x16 pixels, &34A2.
+; Level 4 effect 1: 24x16 pixels, &34A2.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -5358,7 +5377,7 @@ ORG &0A00
     EQUB &00, &06, &0C, &03, &03, &09, &03, &03, &0C, &06, &09, &00     ; |..12221111211111221221..|
     END_SPRITE sprite_address, 12, 16
 }
-; Stage 4 effect 2: 24x16 pixels, &3562.
+; Level 4 effect 2: 24x16 pixels, &3562.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -5382,7 +5401,7 @@ ORG &0A00
 }
 ; Entry: A selects the effect/frame and work_x/work_y its position.
 ; Exit: sets the source and screen pointers for drawing.
-.prepare_stage4_effect_sprite
+.prepare_level4_effect_sprite
     LDY #&00
     STY scratch_ptr+1
     ASL A
@@ -5392,22 +5411,22 @@ ORG &0A00
     STA scratch_ptr
     CLC
     LDA scratch_ptr
-    ADC #<stage4_effect_0_bitmap
+    ADC #<level4_effect_0_bitmap
     STA scratch_ptr
     LDA scratch_ptr+1
-    ADC #>stage4_effect_0_bitmap
+    ADC #>level4_effect_0_bitmap
     STA scratch_ptr+1
     JMP calculate_screen_address
 ; Entry: A selects the effect/clear mode and X is its horizontal
 ;         position.
-; Exit: draws or clears the effect at its stage position.
-.draw_or_clear_stage4_effect
+; Exit: draws or clears the effect at its level position.
+.draw_or_clear_level4_effect
     STX work_x
     LDX #&3C
     STX work_y
     CMP #&64
     PHP
-    JSR prepare_stage4_effect_sprite
+    JSR prepare_level4_effect_sprite
     PLP
     JSR docs4e1
     JSR docs4e1
@@ -5448,53 +5467,53 @@ ORG &0A00
     RTS
 
 ; Lookup table.
-.stage4_effect_frame_patterns
+.level4_effect_frame_patterns
     EQUB &00, &30, &60, &30                                 ; &3679  .0`0
-.stage4_effect_x_positions
+.level4_effect_x_positions
     EQUB &0A, &3C, &64, &78, &2A, &46, &5A, &6E, &50, &37, &14, &28 ; &367D  .<dx*FZnP7.(
     EQUB &FF                                             ; &3689  .
 ; Entry: no arguments.
-; Exit: initializes the stage-4 effect position and timer.
-.initialise_stage4_effect
+; Exit: initializes the level-4 effect position and timer.
+.initialise_level4_effect
     LDA #&00
-    STA stage4_effect_x_index
-    STA stage4_effect_ticks
-.select_next_stage4_effect_position
-    INC stage4_effect_x_index
-    LDX stage4_effect_x_index
-    LDA stage4_effect_x_positions, X
+    STA level4_effect_x_index
+    STA level4_effect_ticks
+.select_next_level4_effect_position
+    INC level4_effect_x_index
+    LDX level4_effect_x_index
+    LDA level4_effect_x_positions, X
     CMP #&FF
     BNE is4e2
     LDA #&00
-    STA stage4_effect_x_index
-    LDA stage4_effect_x_positions
+    STA level4_effect_x_index
+    LDA level4_effect_x_positions
 .is4e2
-    STA stage4_effect_x
-; Entry: stage-4 effect state is initialized.
+    STA level4_effect_x
+; Entry: level-4 effect state is initialized.
 ; Exit: advances its timing/frame state and draws or clears the effect.
-.update_stage4_effect
-    INC stage4_effect_ticks
-    LDA stage4_effect_ticks
+.update_level4_effect
+    INC level4_effect_ticks
+    LDA level4_effect_ticks
     CMP #&10
     BEQ us4e1
     BCS us4e2
     AND #&03
     TAX
-    LDA stage4_effect_frame_patterns, X
-    LDX stage4_effect_x
-    JSR draw_or_clear_stage4_effect
+    LDA level4_effect_frame_patterns, X
+    LDX level4_effect_x
+    JSR draw_or_clear_level4_effect
     JMP us4e2
 .us4e1
     LDA #&80
-    LDX stage4_effect_x
-    JSR draw_or_clear_stage4_effect
+    LDX level4_effect_x
+    JSR draw_or_clear_level4_effect
 .us4e2
-    LDA stage4_effect_ticks
+    LDA level4_effect_ticks
     CMP #&3C
     BCC us4e3
     LDA #&00
-    STA stage4_effect_ticks
-    BEQ select_next_stage4_effect_position
+    STA level4_effect_ticks
+    BEQ select_next_level4_effect_position
 .us4e3
     RTS
 ; Entry: player death state is active.
@@ -5598,50 +5617,50 @@ ORG &0A00
     SBC #>(6 * screen_row_bytes - &08)
     STA screen_ptr+1
     RTS
-; Entry: stage-4 object state is initialized.
+; Entry: level-4 object state is initialized.
 ; Exit: advances and draws the object, resetting it when required.
-.update_stage4_object
-    LDA stage4_object_x
+.update_level4_object
+    LDA level4_object_x
     CMP #&4A
     BCC us4o1
-    DEC stage4_object_x
-    LDA stage4_object_x
+    DEC level4_object_x
+    LDA level4_object_x
     LSR A
-    BCS stage4_object_done
-    LDA #<stage4_object_sprite_a
+    BCS level4_object_done
+    LDA #<level4_object_sprite_a
     STA scratch_ptr
-    LDA #>stage4_object_sprite_a
+    LDA #>level4_object_sprite_a
     STA scratch_ptr+1
-    JMP draw_stage4_object
+    JMP draw_level4_object
 .us4o1
-    LDA stage4_object_y
+    LDA level4_object_y
     CMP #&C8
-    BCS reset_stage4_object_if_due
-    INC stage4_object_y
-    LDA #<stage4_object_sprite_b
+    BCS reset_level4_object_if_due
+    INC level4_object_y
+    LDA #<level4_object_sprite_b
     STA scratch_ptr
-    LDA #>stage4_object_sprite_b
+    LDA #>level4_object_sprite_b
     STA scratch_ptr+1
-    JMP draw_stage4_object
-; Entry: stage-4 object state and frame_count are current.
+    JMP draw_level4_object
+; Entry: level-4 object state and frame_count are current.
 ; Exit: resets its position when the reset frame is due.
-.reset_stage4_object_if_due
+.reset_level4_object_if_due
     LDA #&C8
-    STA stage4_object_y
+    STA level4_object_y
     LDA frame_count
     AND #&0F
     CMP #&07
-    BNE stage4_object_done
+    BNE level4_object_done
     LDA #&90
-    STA stage4_object_x
+    STA level4_object_x
     LDA #&1C
-    STA stage4_object_y
-.stage4_object_done
+    STA level4_object_y
+.level4_object_done
     RTS
-.draw_stage4_object
-    LDA stage4_object_x
+.draw_level4_object
+    LDA level4_object_x
     STA work_x
-    LDA stage4_object_y
+    LDA level4_object_y
     STA work_y
     JMP draw_16x48_sprite
 ; Entry: screen_ptr and scratch_ptr address destination/source data.
@@ -5676,22 +5695,22 @@ ORG &0A00
     BNE d24x16s4
     JSR next_screen_column_after_16_scanlines
     RTS
-.draw_stage3_object
-    LDA stage3_object_phase
+.draw_level3_object
+    LDA level3_object_phase
     LSR A
     LSR A
     AND #&03
     TAX
-    LDA stage3_object_animation_offsets, X
+    LDA level3_object_animation_offsets, X
     PHA
-    LDA stage3_object_x
+    LDA level3_object_x
     STA work_x
     LDA #&34
     STA work_y
     JSR calculate_screen_address
-    LDA #<stage3_object_sprite_bitmap
+    LDA #<level3_object_sprite_bitmap
     STA scratch_ptr
-    LDA #>stage3_object_sprite_bitmap
+    LDA #>level3_object_sprite_bitmap
     STA scratch_ptr+1
     JSR draw_24x16_sprite
     PLA
@@ -5701,22 +5720,22 @@ ORG &0A00
     BCC ds3o1
     INC scratch_ptr+1
 .ds3o1
-    LDA stage3_object_x
+    LDA level3_object_x
     STA work_x
     LDA #&44
     STA work_y
     JSR calculate_screen_address
     JSR ds3o2
     JSR ds3o2
-; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
+; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
 .ds3o2
     JSR ds3o3
-; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
+; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
 .ds3o3
     JSR ds3o4
-; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
+; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
 .ds3o4
     LDX #&08
@@ -5735,9 +5754,9 @@ ORG &0A00
     BNE ds3o5
     JSR next_screen_column_after_8_scanlines
     RTS
-; Entry: stage-3 object state is initialized.
+; Entry: level-3 object state is initialized.
 ; Exit: advances its animation/position and draws the object.
-.update_stage3_object
+.update_level3_object
     LDA frame_count
     LSR A
     BCC us3o2
@@ -5746,44 +5765,44 @@ ORG &0A00
     BCS us3o2
     SEC
     LDA player_x
-    SBC stage3_object_x
+    SBC level3_object_x
     BCC us3o1
     CMP #&10
     BCC us3o2
-    LDA stage3_object_x
+    LDA level3_object_x
     STA work_x
     LDA #&34
     STA work_y
     JSR clear_low_nibble_24_scanlines
-    INC stage3_object_x
-    INC stage3_object_phase
-    JMP draw_stage3_object
+    INC level3_object_x
+    INC level3_object_phase
+    JMP draw_level3_object
 .us3o1
-    LDA stage3_object_x
+    LDA level3_object_x
     CLC
     ADC #&16
     STA work_x
     LDA #&34
     STA work_y
     JSR clear_low_nibble_24_scanlines
-    DEC stage3_object_x
-    INC stage3_object_phase
+    DEC level3_object_x
+    INC level3_object_phase
 .us3o2
-    JMP draw_stage3_object
+    JMP draw_level3_object
 ; Entry: no arguments.
-; Exit: sets the initial stage-3 object position/phase and draws it.
-.initialise_stage3_object
+; Exit: sets the initial level-3 object position/phase and draws it.
+.initialise_level3_object
     LDA #&01
-    STA stage3_object_phase
+    STA level3_object_phase
     LDA #&48
-    STA stage3_object_x
-    JMP draw_stage3_object
+    STA level3_object_x
+    JMP draw_level3_object
 
-; Stage 3 sprite pointer offsets selected by the four-frame animation phase.
-.stage3_object_animation_offsets
+; Level 3 sprite pointer offsets selected by the four-frame animation phase.
+.level3_object_animation_offsets
     EQUB &00, &60, &C0, &60                                 ; &3883
-.stage3_object_sprite_bitmap
-; Stage 3 object: 24x16 pixels, &3887.
+.level3_object_sprite_bitmap
+; Level 3 object: 24x16 pixels, &3887.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -5805,7 +5824,7 @@ ORG &0A00
     EQUB &0A, &05, &00, &05, &0F, &0F, &0F, &00, &05, &00, &0A, &00     ; |3..3...3333333...3..3...|
     END_SPRITE sprite_address, 12, 16
 }
-; Stage 3 animation 0: 24x8 pixels, &3947.
+; Level 3 animation 0: 24x8 pixels, &3947.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -5819,7 +5838,7 @@ ORG &0A00
     EQUB &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00, &00, &00     ; |.....3..3..3............|
     END_SPRITE sprite_address, 12, 8
 }
-; Stage 3 animation 1: 24x8 pixels, &39A7.
+; Level 3 animation 1: 24x8 pixels, &39A7.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -5833,7 +5852,7 @@ ORG &0A00
     EQUB &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00, &00     ; |.......3..3..3..........|
     END_SPRITE sprite_address, 12, 8
 }
-; Stage 3 animation 2: 24x8 pixels, &3A07.
+; Level 3 animation 2: 24x8 pixels, &3A07.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -5864,7 +5883,7 @@ ORG &0A00
 
 ; Entry: A is the item sprite ID, X/Y are its coordinates.
 ; Exit: draws the 32-byte item sprite.
-.draw_stage_item_sprite
+.draw_level_item_sprite
     STX work_x
     STY work_y
     JSR shift_a_left_five
@@ -5884,10 +5903,10 @@ ORG &0A00
     BCC dsis1
     RTS
 
-; Entry: current_stage selects the item records.
-; Exit: draws the stage items with visible positions.
-.draw_stage_items
-    LDX current_stage
+; Entry: current_level selects the item records.
+; Exit: draws the level items with visible positions.
+.draw_level_items
+    LDX current_level
     DEX
     TXA
     ASL A
@@ -5901,14 +5920,14 @@ ORG &0A00
 .dsi1
     TXA
     PHA
-    LDY stage_item_y_positions, X
+    LDY level_item_y_positions, X
     BEQ dsi2
-    LDA stage_item_sprite_ids, X
+    LDA level_item_sprite_ids, X
     PHA
-    LDA stage_item_x_positions, X
+    LDA level_item_x_positions, X
     TAX
     PLA
-    JSR draw_stage_item_sprite
+    JSR draw_level_item_sprite
 .dsi2
     PLA
     CLC
@@ -5917,13 +5936,13 @@ ORG &0A00
     RTS
 
 ; Game data.
-.stage_item_x_positions
+.level_item_x_positions
     EQUB &8C                                             ; &3AC2  .
-.stage_item_y_positions
+.level_item_y_positions
     EQUB &30                                             ; &3AC3  0
-.stage_item_sprite_ids
+.level_item_sprite_ids
     EQUB &01                                             ; &3AC4  .
-.stage_item_interaction_data
+.level_item_interaction_data
     EQUB &01, &00, &00, &00, &00, &08, &30, &00, &02, &6E, &30, &02 ; &3AC5  ......0..n0.
     EQUB &05, &08, &68, &04, &02, &90, &68, &04, &05, &90, &38, &03 ; &3AD1  ..h...h...8.
     EQUB &00, &00, &00, &00, &00                             ; &3ADD  .....
@@ -5985,8 +6004,8 @@ ORG &0A00
     BNE drpc1
     RTS
 ; Entry: no arguments.
-; Exit: clears the indicator area and draws the stage-4 item marker.
-.draw_stage4_item_indicator
+; Exit: clears the indicator area and draws the level-4 item marker.
+.draw_level4_item_indicator
     LDA #<(screen_base + 6 * screen_row_bytes + 256)
     STA screen_ptr
     LDA #>(screen_base + 6 * screen_row_bytes + 256)
@@ -6009,7 +6028,7 @@ ORG &0A00
     LDX #&5B
     LDA #&FF
     JMP draw_rising_pixel_columns
-; Entry: lives_remaining and current_stage are set.
+; Entry: lives_remaining and current_level are set.
 ; Exit: draws the available life icons.
 .draw_lives_remaining
     LDA #<(screen_base + 4 * screen_row_bytes)
@@ -6027,7 +6046,7 @@ ORG &0A00
     STA (screen_ptr), Y
     DEY
     BPL dlr2
-    LDA current_stage
+    LDA current_level
     CMP #&04
     BEQ dlr3
     JSR advance_screen_character_row
@@ -6073,18 +6092,18 @@ ORG &0A00
     STA frame_timer_done
     RTS
 ; Entry: player position/collision state are current.
-; Exit: updates player_dead and stage_exit_target.
+; Exit: updates player_dead and level_exit_target.
 .check_player_status
     LDY #&00
     STY player_dead
     DEY
-    STY stage_exit_target
+    STY level_exit_target
     LDA player_collision_mask
     BNE cps2
     LDA player_y
     CMP #&3C
     BCS cps1
-    JSR check_stage_exit
+    JSR check_level_exit
     CMP #&01
     BEQ cps3
     CMP #&02
@@ -6096,7 +6115,7 @@ ORG &0A00
     JSR get_player_environment_at_y_offset
     CMP #&01
     BEQ cps2
-    LDA current_stage
+    LDA current_level
     CMP #&04
     BEQ cps3
     LDA player_background_pixels
@@ -6107,10 +6126,10 @@ ORG &0A00
 .cps3
     RTS
 
-; Entry: player position and current_stage are set.
+; Entry: player position and current_level are set.
 ; Exit: processes nearby items; carry is clear when none is found.
 .process_nearby_objects
-    LDX current_stage
+    LDX current_level
     DEX
     TXA
     ASL A
@@ -6119,21 +6138,21 @@ ORG &0A00
     TAX
     LDY #&02
 .pno1
-    LDA stage_item_x_positions, X
+    LDA level_item_x_positions, X
     SEC
     SBC player_x
     CLC
     ADC #&04
     CMP #&08
     BCS pno2
-    LDA stage_item_y_positions, X
+    LDA level_item_y_positions, X
     SEC
     SBC player_y
     CLC
     ADC #&06
     CMP #&0A
     BCS pno2
-    LDA stage_item_interaction_data, X
+    LDA level_item_interaction_data, X
     JMP pno3
 .pno2
     INX
@@ -6147,10 +6166,10 @@ ORG &0A00
 
 ; Entry: X is the item-record offset.
 ; Exit: clears that item sprite from the screen.
-.clear_stage_item_sprite
-    LDA stage_item_x_positions, X
+.clear_level_item_sprite
+    LDA level_item_x_positions, X
     STA work_x
-    LDA stage_item_y_positions, X
+    LDA level_item_y_positions, X
     STA work_y
     JSR calculate_screen_address
     LDY #&1F
@@ -6164,18 +6183,18 @@ ORG &0A00
 
 .pno3
     PHA
-    JSR clear_stage_item_sprite
+    JSR clear_level_item_sprite
     LDX #&00
     STX item_collected
     PLA
-    LDX current_stage
+    LDX current_level
     CPX #&04
     BNE pno4
-    LDA stage_object_state_flags
+    LDA level_object_state_flags
     BMI pno8
-    JSR draw_stage4_item_indicator
+    JSR draw_level4_item_indicator
     LDA #&FF
-    STA stage_object_state_flags
+    STA level_object_state_flags
     JSR play_item_collected_sound
     LDX #&64
     LDA #&0A
@@ -6189,11 +6208,11 @@ ORG &0A00
     INY
     BCC pno7
     PHA
-    LDA stage_object_state_flags, Y
+    LDA level_object_state_flags, Y
     BMI pno6
     ORA #&80
-    STA stage_object_state_flags, Y
-    LDA stage_object_x_positions, Y
+    STA level_object_state_flags, Y
+    LDA level_object_x_positions, Y
     CLC
     ADC #&04
     TAX
@@ -6221,14 +6240,14 @@ ORG &0A00
     SEC
     RTS
 
-; Entry: player position and stage-exit data are current.
+; Entry: player position and level-exit data are current.
 ; Exit: A is 1 for no exit, 2 for an available target, or 3 for a
 ;       matching exit whose objective is incomplete.
-.check_stage_exit
+.check_level_exit
     LDA player_y
     CMP #&3C
     BCS cse4
-    LDA current_stage
+    LDA current_level
     CMP #&04
     BNE cse1
     LDA player_x
@@ -6237,23 +6256,23 @@ ORG &0A00
     CMP #&19
     BCS cse4
     LDY #&00
-    LDA stage_object_state_flags
+    LDA level_object_state_flags
     BMI cse5
     BPL cse4
 .cse1
     LDY #&02
 .cse2
-    LDA stage_object_x_positions, Y
+    LDA level_object_x_positions, Y
     CMP #&FF
     BEQ cse3
     LDA player_x
     SEC
-    SBC stage_object_x_positions, Y
+    SBC level_object_x_positions, Y
     CLC
     ADC #&02
     CMP #&0E
     BCS cse3
-    LDA stage_object_state_flags, Y
+    LDA level_object_state_flags, Y
     BMI cse5
     BPL cse6
 .cse3
@@ -6263,9 +6282,9 @@ ORG &0A00
     LDA #&01
     RTS
 .cse5
-    LDA stage_object_state_flags, Y
+    LDA level_object_state_flags, Y
     AND #&7F
-    STA stage_exit_target
+    STA level_exit_target
     INY
     LDA #&02
     RTS
