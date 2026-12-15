@@ -282,11 +282,11 @@ ENDMACRO
 
 ORG &0A00
 .game_entry
-    JMP initialise_machine       ; &0A00
+    JMP initialise_machine
 .record_high_score_and_show_menu
-    JSR insert_high_score        ; &0A03
+    JSR insert_high_score
 .return_to_main_menu
-    JMP show_main_menu           ; &0A06
+    JMP show_main_menu
 
 ; Initial key codes and settings.
 .initial_control_key_settings
@@ -295,301 +295,301 @@ ORG &0A00
 ; Exit: carry is set if it is down and not a configured control key;
 ;         registers are restored.
 .test_available_key
-    CPX #&FE                     ; &0A11
-    BCS tak1                     ; &0A13
-    CPX #&F6                     ; &0A15
-    BCS tak2                     ; &0A17
+    CPX #&FE
+    BCS tak1
+    CPX #&F6
+    BCS tak2
 .tak1
-    PHA                          ; &0A19
-    TYA                          ; &0A1A
-    PHA                          ; &0A1B
-    TXA                          ; &0A1C
-    PHA                          ; &0A1D
-    LDA #&81                     ; &0A1E
-    LDY #&FF                     ; &0A20
-    JSR OSBYTE                   ; &0A22  &81: test a particular key
-    TYA                          ; &0A25
-    ASL A                        ; &0A26
-    PLA                          ; &0A27
-    TAX                          ; &0A28
-    PLA                          ; &0A29
-    TAY                          ; &0A2A
-    PLA                          ; &0A2B
-    BCC tak2                     ; &0A2C
-    CPX key_up                   ; &0A2E
-    BEQ tak2                     ; &0A30
-    CPX key_down                 ; &0A32
-    BEQ tak2                     ; &0A34
-    CPX key_left                 ; &0A36
-    BEQ tak2                     ; &0A38
-    CPX key_right                ; &0A3A
-    BEQ tak2                     ; &0A3C
-    SEC                          ; &0A3E
-    RTS                          ; &0A3F
+    PHA
+    TYA
+    PHA
+    TXA
+    PHA
+    LDA #&81
+    LDY #&FF
+    JSR OSBYTE ; &81: test a particular key
+    TYA
+    ASL A
+    PLA
+    TAX
+    PLA
+    TAY
+    PLA
+    BCC tak2
+    CPX key_up
+    BEQ tak2
+    CPX key_down
+    BEQ tak2
+    CPX key_left
+    BEQ tak2
+    CPX key_right
+    BEQ tak2
+    SEC
+    RTS
 .tak2
-    CLC                          ; &0A40
-    RTS                          ; &0A41
+    CLC
+    RTS
 ; Entry: no arguments.
 ; Exit: waits for a key and returns its code in X.
 .select_control_key
-    LDX #&FF                     ; &0A42
-    LDY #&00                     ; &0A44
+    LDX #&FF
+    LDY #&00
 .sck1
-    JSR test_available_key       ; &0A46
-    BCC sck4                     ; &0A49
+    JSR test_available_key
+    BCC sck4
 .sck2
-    LDA control_key_name_table, Y ; &0A4B
-    INY                          ; &0A4E
-    PHA                          ; &0A4F
-    AND #&7F                     ; &0A50
-    JSR OSWRCH                   ; &0A52
-    PLA                          ; &0A55
-    BPL sck2                     ; &0A56
+    LDA control_key_name_table, Y
+    INY
+    PHA
+    AND #&7F
+    JSR OSWRCH
+    PLA
+    BPL sck2
 .sck3
-    JSR test_available_key       ; &0A58
-    BCS sck3                     ; &0A5B
-    RTS                          ; &0A5D
+    JSR test_available_key
+    BCS sck3
+    RTS
 .sck4
-    INY                          ; &0A5E
-    LDA control_key_name_table-1, Y ; &0A5F
-    BPL sck4                     ; &0A62
-    DEX                          ; &0A64
-    CPX #&85                     ; &0A65
-    BNE sck1                     ; &0A67
-    JMP select_control_key       ; &0A69
+    INY
+    LDA control_key_name_table-1, Y
+    BPL sck4
+    DEX
+    CPX #&85
+    BNE sck1
+    JMP select_control_key
 ; Entry: no arguments.
 ; Exit: prompts for and stores all control keys, then restores the
 ;         control-key display.
 .redefine_controls
     PR MODE$ + TELETEXT$ ; &0A6C
-    LDA #&E5                     ; &0A72
-    LDX #&01                     ; &0A74
-    JSR OSBYTE                   ; &0A76  &E5: read/write Escape key interpretation
-    LDA #&00                     ; &0A79
-    STA key_up                   ; &0A7B
-    STA key_down                 ; &0A7D
-    STA key_left                 ; &0A7F
-    STA key_right                ; &0A81
-    LDX #&B9                     ; &0A83
+    LDA #&E5
+    LDX #&01
+    JSR OSBYTE ; &E5: read/write Escape key interpretation
+    LDA #&00
+    STA key_up
+    STA key_down
+    STA key_left
+    STA key_right
+    LDX #&B9
 .rdc1
-    JSR test_available_key       ; &0A85
-    BCS rdc1                     ; &0A88
-    JSR play_default_tone        ; &0A8A
-    LDX #&02                     ; &0A8D
+    JSR test_available_key
+    BCS rdc1
+    JSR play_default_tone
+    LDX #&02
 .rdc2
-    TXA                          ; &0A8F
-    PHA                          ; &0A90
+    TXA
+    PHA
     PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CR$ ; &0A91
-    PLA                          ; &0AA6
-    TAX                          ; &0AA7
-    DEX                          ; &0AA8
-    BNE rdc2                     ; &0AA9
+    PLA
+    TAX
+    DEX
+    BNE rdc2
     PR CR$ + CR$ + CR$ + CHR$(&81) + "  Press key for" + CR$ + CR$ + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
-    JSR select_control_key       ; &0ACA
-    STX key_up                   ; &0ACD
+    JSR select_control_key
+    STX key_up
     PR CR$ + CR$ + CHR$(&83) + "    Down  :" + CHR$(&88) ; &0ACF
-    JSR select_control_key       ; &0ADE
-    STX key_down                 ; &0AE1
+    JSR select_control_key
+    STX key_down
     PR CR$ + CR$ + CHR$(&83) + "    Left  :" + CHR$(&88) ; &0AE3
-    JSR select_control_key       ; &0AF2
-    STX key_left                 ; &0AF5
+    JSR select_control_key
+    STX key_left
     PR CR$ + CR$ + CHR$(&83) + "    Right :" + CHR$(&88) ; &0AF7
-    JSR select_control_key       ; &0B07
-    STX key_right                ; &0B0A
-    LDA #&0F                     ; &0B0C
-    LDX #&01                     ; &0B0E
-    JSR OSBYTE                   ; &0B10  &0F: flush current input buffer
-    LDA #&E5                     ; &0B13
-    LDX #&00                     ; &0B15
-    JSR OSBYTE                   ; &0B17  &E5: read/write Escape key interpretation
-    RTS                          ; &0B1A
+    JSR select_control_key
+    STX key_right
+    LDA #&0F
+    LDX #&01
+    JSR OSBYTE ; &0F: flush current input buffer
+    LDA #&E5
+    LDX #&00
+    JSR OSBYTE ; &E5: read/write Escape key interpretation
+    RTS
 .break_interceptor
-    LDA #&F7                     ; &0B1B
-    LDX #&00                     ; &0B1D
-    LDY #&00                     ; &0B1F
-    JSR OSBYTE                   ; &0B21  &F7: set BREAK interception flag
-    LDA #&C8                     ; &0B24
-    LDX #&03                     ; &0B26
-    LDY #&00                     ; &0B28
-    JSR OSBYTE                   ; &0B2A  &C8: set BREAK/Escape actions
-    JMP (&FFFC)                  ; &0B2D
+    LDA #&F7
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &F7: set BREAK interception flag
+    LDA #&C8
+    LDX #&03
+    LDY #&00
+    JSR OSBYTE ; &C8: set BREAK/Escape actions
+    JMP (&FFFC)
 
 ; BRK error block: error number and zero-terminated Escape message.
 .err_escape
-    BRK                          ; &0B30
+    BRK
     EQUB &11, "Escape", 0
 .display_error_and_wait_for_key
-    LDA #&7E                     ; &0B39
-    JSR OSBYTE                   ; &0B3B  &7E: acknowledge Escape
-    JSR OSNEWL                   ; &0B3E
-    LDY #&01                     ; &0B41
-    LDA #&81                     ; &0B43
-    JSR OSWRCH                   ; &0B45
+    LDA #&7E
+    JSR OSBYTE ; &7E: acknowledge Escape
+    JSR OSNEWL
+    LDY #&01
+    LDA #&81
+    JSR OSWRCH
 .deawfk1
-    LDA (mos_error_pointer), Y    ; &0B48
-    BEQ deawfk2                  ; &0B4A
-    JSR OSWRCH                   ; &0B4C
-    INY                          ; &0B4F
-    BNE deawfk1                  ; &0B50
+    LDA (mos_error_pointer), Y
+    BEQ deawfk2
+    JSR OSWRCH
+    INY
+    BNE deawfk1
 .deawfk2
-    JSR OSRDCH                   ; &0B52
-    BCS err_escape               ; &0B55
-    JSR OSNEWL                   ; &0B57
-    JMP initialise_game_defaults ; &0B5A
+    JSR OSRDCH
+    BCS err_escape
+    JSR OSNEWL
+    JMP initialise_game_defaults
 .initialise_machine
-    CLD                          ; &0B5D
-    LDA #&C8                     ; &0B5E
-    LDX #&02                     ; &0B60
-    LDY #&00                     ; &0B62
-    JSR OSBYTE                   ; &0B64  &C8: set BREAK/Escape actions
-    LDA &FFB7                    ; &0B67
-    STA default_vector_ptr       ; &0B6A
-    LDA &FFB8                    ; &0B6C
-    STA default_vector_ptr+1     ; &0B6F
-    LDY &FFB6                    ; &0B71
-    DEY                          ; &0B74
-    SEI                          ; &0B75
+    CLD
+    LDA #&C8
+    LDX #&02
+    LDY #&00
+    JSR OSBYTE ; &C8: set BREAK/Escape actions
+    LDA &FFB7
+    STA default_vector_ptr
+    LDA &FFB8
+    STA default_vector_ptr+1
+    LDY &FFB6
+    DEY
+    SEI
 .im1
-    LDA (default_vector_ptr), Y   ; &0B76
-    STA USERV, Y                  ; &0B78  Restore the MOS default vector table
-    DEY                          ; &0B7B
-    BPL im1                      ; &0B7C
-    CLI                          ; &0B7E
-    LDA #&F7                     ; &0B7F
-    LDX #&00                     ; &0B81
-    LDY #&00                     ; &0B83
-    JSR OSBYTE                   ; &0B85  &F7: set BREAK interception flag
-    LDA #&F8                     ; &0B88
-    LDX #<break_interceptor      ; &0B8A
-    LDY #&00                     ; &0B8C
-    JSR OSBYTE                   ; &0B8E  &F8: set low byte of BREAK interceptor address
-    LDA #&F9                     ; &0B91
-    LDX #>break_interceptor      ; &0B93
-    LDY #&00                     ; &0B95
-    JSR OSBYTE                   ; &0B97  &F9: set high byte of BREAK interceptor address
-    LDA #&8C                     ; &0B9A
-    LDX #&00                     ; &0B9C
-    LDY #&00                     ; &0B9E
-    JSR OSBYTE                   ; &0BA0  &8C: select tape filing system, default speed
+    LDA (default_vector_ptr), Y
+    STA USERV, Y ; Restore the MOS default vector table
+    DEY
+    BPL im1
+    CLI
+    LDA #&F7
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &F7: set BREAK interception flag
+    LDA #&F8
+    LDX #<break_interceptor
+    LDY #&00
+    JSR OSBYTE ; &F8: set low byte of BREAK interceptor address
+    LDA #&F9
+    LDX #>break_interceptor
+    LDY #&00
+    JSR OSBYTE ; &F9: set high byte of BREAK interceptor address
+    LDA #&8C
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &8C: select tape filing system, default speed
 .initialise_game_defaults
-    JSR define_envelope          ; &0BA3
-    JSR initialise_high_scores   ; &0BA6
-    LDA #<display_error_and_wait_for_key ; &0BA9
-    STA BRKV                     ; &0BAB
-    LDA #>display_error_and_wait_for_key ; &0BAE
-    STA BRKV+1                   ; &0BB0
-    LDX #&07                     ; &0BB3
+    JSR define_envelope
+    JSR initialise_high_scores
+    LDA #<display_error_and_wait_for_key
+    STA BRKV
+    LDA #>display_error_and_wait_for_key
+    STA BRKV+1
+    LDX #&07
 .igd1
-    LDA initial_control_key_settings, X ; &0BB5
-    STA key_up, X                 ; &0BB8  Also initialises &18-&1B
-    DEX                          ; &0BBA
-    BPL igd1                     ; &0BBB
+    LDA initial_control_key_settings, X
+    STA key_up, X ; Also initialises &18-&1B
+    DEX
+    BPL igd1
 .show_main_menu
-    LDA #&0F                     ; &0BBD
-    LDX #&00                     ; &0BBF
-    JSR OSBYTE                   ; &0BC1  &0F: flush all buffers
-    JSR display_high_scores      ; &0BC4
+    LDA #&0F
+    LDX #&00
+    JSR OSBYTE ; &0F: flush all buffers
+    JSR display_high_scores
     PR CR$ + CR$ + "     Press" + CHR$(&88) + "SPACE" + CHR$(&89) + "for another game" + CR$ + CHR$(&88) + "K" + CHR$(&89) + "to define keys," + CHR$(&88) + "          Hi Scores" ; &0BC7
 .smm1
 {
     inline_text_literal_spaces = TRUE
     PR TAB$ + PROMPT_POS$ + "L" + CHR$(&89) + "to load" + TAB$ + INPUT_POS$ ; &0C08
 }
-    LDA #&00                     ; &0C1B
-    STA control_selection        ; &0C1D
-    JSR poll_menu_input          ; &0C1F
-    BCC smm2                     ; &0C22
+    LDA #&00
+    STA control_selection
+    JSR poll_menu_input
+    BCC smm2
 {
     inline_text_literal_spaces = TRUE
     PR TAB$ + PROMPT_POS$ + "S" + CHR$(&89) + "to save" + TAB$ + INPUT_POS$ ; &0C24
 }
-    JSR poll_menu_input          ; &0C37
-    BCS smm1                     ; &0C3A
+    JSR poll_menu_input
+    BCS smm1
 .smm2
-    CMP #&02                     ; &0C3C
-    BEQ smm3                     ; &0C3E
-    TXA                          ; &0C40
-    CMP #&20                     ; &0C41
-    BEQ smm6                     ; &0C43
-    AND #&DF                     ; &0C45
-    CMP #&53                     ; &0C47
-    BEQ smm4                     ; &0C49
-    CMP #&4C                     ; &0C4B
-    BEQ smm5                     ; &0C4D
-    CMP #&4B                     ; &0C4F
-    BNE smm1                     ; &0C51
-    JSR redefine_controls        ; &0C53
-    JMP show_main_menu           ; &0C56
+    CMP #&02
+    BEQ smm3
+    TXA
+    CMP #&20
+    BEQ smm6
+    AND #&DF
+    CMP #&53
+    BEQ smm4
+    CMP #&4C
+    BEQ smm5
+    CMP #&4B
+    BNE smm1
+    JSR redefine_controls
+    JMP show_main_menu
 .smm3
-    STX control_selection        ; &0C59
-    JMP smm6                     ; &0C5B
+    STX control_selection
+    JMP smm6
 .smm4
-    LDA #&00                     ; &0C5E
-    JSR transfer_high_scores     ; &0C60
-    JMP show_main_menu           ; &0C63
+    LDA #&00
+    JSR transfer_high_scores
+    JMP show_main_menu
 .smm5
-    LDA #&FF                     ; &0C66
-    JSR transfer_high_scores     ; &0C68
-    JMP show_main_menu           ; &0C6B
+    LDA #&FF
+    JSR transfer_high_scores
+    JMP show_main_menu
 .smm6
-    JMP start_game               ; &0C6E
+    JMP start_game
 ; Entry: no arguments.
 ; Exit: carry set means timeout; otherwise A identifies keyboard or
 ;         joystick input.
 .poll_menu_input
-    LDX #&14                     ; &0C71
+    LDX #&14
 .pmi1
-    TXA                          ; &0C73
-    PHA                          ; &0C74
-    LDA #&81                     ; &0C75
-    LDX #&0A                     ; &0C77
-    LDY #&00                     ; &0C79
-    JSR OSBYTE                   ; &0C7B  &81: read a key with a 10-centisecond timeout
-    BCC pmi3                     ; &0C7E
-    CPY #&1B                     ; &0C80
-    BNE pmi2                     ; &0C82
-    LDA #&7E                     ; &0C84
-    JSR OSBYTE                   ; &0C86  &7E: acknowledge Escape
+    TXA
+    PHA
+    LDA #&81
+    LDX #&0A
+    LDY #&00
+    JSR OSBYTE ; &81: read a key with a 10-centisecond timeout
+    BCC pmi3
+    CPY #&1B
+    BNE pmi2
+    LDA #&7E
+    JSR OSBYTE ; &7E: acknowledge Escape
 .pmi2
-    LDA #&80                     ; &0C89
-    LDX #&00                     ; &0C8B
-    LDY #&00                     ; &0C8D
-    JSR OSBYTE                   ; &0C8F  &80: read joystick buttons and ADC status
-    TXA                          ; &0C92
-    BNE pmi4                     ; &0C93
-    PLA                          ; &0C95
-    TAX                          ; &0C96
-    DEX                          ; &0C97
-    BNE pmi1                     ; &0C98
-    SEC                          ; &0C9A
-    RTS                          ; &0C9B
+    LDA #&80
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &80: read joystick buttons and ADC status
+    TXA
+    BNE pmi4
+    PLA
+    TAX
+    DEX
+    BNE pmi1
+    SEC
+    RTS
 .pmi3
-    PLA                          ; &0C9C
-    CLC                          ; &0C9D
-    LDA #&01                     ; &0C9E
-    RTS                          ; &0CA0
+    PLA
+    CLC
+    LDA #&01
+    RTS
 .pmi4
-    PLA                          ; &0CA1
-    CLC                          ; &0CA2
-    LDA #&02                     ; &0CA3
-    RTS                          ; &0CA5
+    PLA
+    CLC
+    LDA #&02
+    RTS
 
 ; Entry: A is the OSFILE operation.
 ; Exit: passes the high-score file block to OSFILE; status follows
 ;         OSFILE.
 .transfer_high_scores
-    PHA                          ; &0CA6
+    PHA
     PR TX_WINDOW$ + BOUNDS$ + CLS$ ; &0CA7
-    LDX #&12                     ; &0CB1
+    LDX #&12
 .ths1
-    LDA score_file_control_block, X ; &0CB3
-    STA &0500, X                  ; &0CB6
-    DEX                          ; &0CB9
-    BPL ths1                     ; &0CBA
-    INX                          ; &0CBC
-    LDY #&05                     ; &0CBD
-    PLA                          ; &0CBF
-    JMP OSFILE                   ; &0CC0
+    LDA score_file_control_block, X
+    STA &0500, X
+    DEX
+    BPL ths1
+    INX
+    LDY #&05
+    PLA
+    JMP OSFILE
 
 ; Filename "SCORE<CR>"
 .score_filename
@@ -706,19 +706,19 @@ ORG &0A00
 ; Entry: no arguments.
 ; Exit: copies the default high-score records into the live table.
 .initialise_high_scores
-    LDX #&00                     ; &0D9A
+    LDX #&00
 .ihs1
-    LDY #&00                     ; &0D9C
+    LDY #&00
 .ihs2
-    LDA initial_high_score_entry, Y ; &0D9E
-    STA high_scores, X             ; &0DA1
-    INX                          ; &0DA4
-    INY                          ; &0DA5
-    CPY #high_score_entry_size   ; &0DA6
-    BCC ihs2                     ; &0DA8
-    TXA                          ; &0DAA
-    BNE ihs1                     ; &0DAB
-    RTS                          ; &0DAD
+    LDA initial_high_score_entry, Y
+    STA high_scores, X
+    INX
+    INY
+    CPY #high_score_entry_size
+    BCC ihs2
+    TXA
+    BNE ihs1
+    RTS
 
 ; Initial high-score entry, copied to high_scores.
 .initial_high_score_entry
@@ -728,206 +728,206 @@ ORG &0A00
 ; Entry: current score is set.
 ; Exit: inserts qualifying scores and obtains a name when required.
 .insert_high_score
-    LDA #&0F                     ; &0DCE
-    LDX #&00                     ; &0DD0
-    JSR OSBYTE                   ; &0DD2  &0F: flush all buffers
-    LDY #>high_scores            ; &0DD5
-    STY high_score_ptr+1         ; &0DD7
-    LDY #<high_scores            ; &0DD9
-    STY high_score_ptr           ; &0DDB
+    LDA #&0F
+    LDX #&00
+    JSR OSBYTE ; &0F: flush all buffers
+    LDY #>high_scores
+    STY high_score_ptr+1
+    LDY #<high_scores
+    STY high_score_ptr
 .ins1
-    SEC                          ; &0DDD
-    LDX #&03                     ; &0DDE
-    LDY #&00                     ; &0DE0
+    SEC
+    LDX #&03
+    LDY #&00
 .ins2
-    LDA score_bcd_0, Y            ; &0DE2
-    SBC (high_score_ptr), Y       ; &0DE5
-    INY                          ; &0DE7
-    DEX                          ; &0DE8
-    BNE ins2                     ; &0DE9
-    BCS ins3                     ; &0DEB
-    JMP ins11                    ; &0DED
+    LDA score_bcd_0, Y
+    SBC (high_score_ptr), Y
+    INY
+    DEX
+    BNE ins2
+    BCS ins3
+    JMP ins11
 .ins3
-    LDX #&E0                     ; &0DF0
+    LDX #&E0
 .ins4
-    LDA high_scores, X             ; &0DF2
-    STA high_scores + high_score_entry_size, X ; &0DF5
-    DEX                          ; &0DF8
-    CPX high_score_ptr           ; &0DF9
-    BNE ins4                     ; &0DFB
-    LDA high_scores, X             ; &0DFD
-    STA high_scores + high_score_entry_size, X ; &0E00
-    LDY #(high_score_entry_size - 1) ; &0E03
-    LDA #&00                     ; &0E05
+    LDA high_scores, X
+    STA high_scores + high_score_entry_size, X
+    DEX
+    CPX high_score_ptr
+    BNE ins4
+    LDA high_scores, X
+    STA high_scores + high_score_entry_size, X
+    LDY #(high_score_entry_size - 1)
+    LDA #&00
 .ins5
-    STA (high_score_ptr), Y       ; &0E07
-    DEY                          ; &0E09
-    BPL ins5                     ; &0E0A
-    LDY #&03                     ; &0E0C
+    STA (high_score_ptr), Y
+    DEY
+    BPL ins5
+    LDY #&03
 .ins6
-    LDA score_bcd_0, Y            ; &0E0E
-    STA (high_score_ptr), Y       ; &0E11
-    DEY                          ; &0E13
-    BPL ins6                     ; &0E14
-    LDA high_score_ptr           ; &0E16
-    PHA                          ; &0E18
-    JSR display_high_scores      ; &0E19
-    LDA #>high_scores            ; &0E1C
-    STA high_score_ptr+1         ; &0E1E
-    PLA                          ; &0E20
-    STA high_score_ptr           ; &0E21
-    LDA #&1F                     ; &0E23
-    JSR OSWRCH                   ; &0E25
-    LDA #&09                     ; &0E28
-    JSR OSWRCH                   ; &0E2A
-    LDA high_score_ptr           ; &0E2D
-    LSR A                        ; &0E2F
-    LSR A                        ; &0E30
-    LSR A                        ; &0E31
-    LSR A                        ; &0E32
-    CLC                          ; &0E33
-    ADC #&05                     ; &0E34
-    JSR OSWRCH                   ; &0E36
-    LDA #&88                     ; &0E39
-    JSR OSWRCH                   ; &0E3B
-    LDY #&04                     ; &0E3E
+    LDA score_bcd_0, Y
+    STA (high_score_ptr), Y
+    DEY
+    BPL ins6
+    LDA high_score_ptr
+    PHA
+    JSR display_high_scores
+    LDA #>high_scores
+    STA high_score_ptr+1
+    PLA
+    STA high_score_ptr
+    LDA #&1F
+    JSR OSWRCH
+    LDA #&09
+    JSR OSWRCH
+    LDA high_score_ptr
+    LSR A
+    LSR A
+    LSR A
+    LSR A
+    CLC
+    ADC #&05
+    JSR OSWRCH
+    LDA #&88
+    JSR OSWRCH
+    LDY #&04
 .ins7
-    JSR OSRDCH                   ; &0E40
-    BCC ins8                     ; &0E43
-    TYA                          ; &0E45
-    PHA                          ; &0E46
-    LDA #&7E                     ; &0E47
-    JSR OSBYTE                   ; &0E49  &7E: acknowledge Escape
-    PLA                          ; &0E4C
-    TAY                          ; &0E4D
-    BNE ins7                     ; &0E4E
+    JSR OSRDCH
+    BCC ins8
+    TYA
+    PHA
+    LDA #&7E
+    JSR OSBYTE ; &7E: acknowledge Escape
+    PLA
+    TAY
+    BNE ins7
 .ins8
-    CMP #&0D                     ; &0E50
-    BEQ ins10                    ; &0E52
-    CMP #&7F                     ; &0E54
-    BNE ins9                     ; &0E56
-    CPY #&04                     ; &0E58
-    BEQ ins7                     ; &0E5A
-    JSR OSWRCH                   ; &0E5C
-    LDA #&00                     ; &0E5F
-    DEY                          ; &0E61
-    STA (high_score_ptr), Y       ; &0E62
-    BNE ins7                     ; &0E64
+    CMP #&0D
+    BEQ ins10
+    CMP #&7F
+    BNE ins9
+    CPY #&04
+    BEQ ins7
+    JSR OSWRCH
+    LDA #&00
+    DEY
+    STA (high_score_ptr), Y
+    BNE ins7
 .ins9
-    CPY #high_score_entry_size   ; &0E66
-    BCS ins7                     ; &0E68
-    CMP #&20                     ; &0E6A
-    BCC ins7                     ; &0E6C
-    CMP #&7E                     ; &0E6E
-    BCS ins7                     ; &0E70
-    STA (high_score_ptr), Y       ; &0E72
-    JSR OSWRCH                   ; &0E74
-    INY                          ; &0E77
-    BNE ins7                     ; &0E78
+    CPY #high_score_entry_size
+    BCS ins7
+    CMP #&20
+    BCC ins7
+    CMP #&7E
+    BCS ins7
+    STA (high_score_ptr), Y
+    JSR OSWRCH
+    INY
+    BNE ins7
 .ins10
-    RTS                          ; &0E7A
+    RTS
 .ins11
-    LDA high_score_ptr           ; &0E7B
-    CLC                          ; &0E7D
-    ADC #high_score_entry_size   ; &0E7E
-    STA high_score_ptr           ; &0E80
-    BCS ins12                    ; &0E82
-    JMP ins1                     ; &0E84
+    LDA high_score_ptr
+    CLC
+    ADC #high_score_entry_size
+    STA high_score_ptr
+    BCS ins12
+    JMP ins1
 .ins12
-    RTS                          ; &0E87
+    RTS
 
 ; Entry: A is a packed BCD byte.
 ; Exit: prints its two digits, suppressing leading zeroes as configured.
 .print_bcd_byte
-    PHA                          ; &0E88
-    LSR A                        ; &0E89
-    LSR A                        ; &0E8A
-    LSR A                        ; &0E8B
-    LSR A                        ; &0E8C
-    JSR pbb1                     ; &0E8D
-    PLA                          ; &0E90
+    PHA
+    LSR A
+    LSR A
+    LSR A
+    LSR A
+    JSR pbb1
+    PLA
 ; Entry: A contains a digit nibble.
 ; Exit: prints the digit or configured leading character via OSWRCH.
 .pbb1
-    AND #&0F                     ; &0E91
-    BNE pbb2                     ; &0E93
-    LDA score_leading_char       ; &0E95
-    BNE pbb3                     ; &0E97
+    AND #&0F
+    BNE pbb2
+    LDA score_leading_char
+    BNE pbb3
 .pbb2
-    PHA                          ; &0E99
-    LDA #&30                     ; &0E9A
-    STA score_leading_char       ; &0E9C
-    PLA                          ; &0E9E
-    ORA #&30                     ; &0E9F
+    PHA
+    LDA #&30
+    STA score_leading_char
+    PLA
+    ORA #&30
 .pbb3
-    JMP OSWRCH                   ; &0EA1
+    JMP OSWRCH
 
 ; Entry: X is a high-score record offset.
 ; Exit: prints its four score bytes and leaves X at the name field.
 .print_high_score_value
-    LDA #&20                     ; &0EA4
-    STA score_leading_char       ; &0EA6
-    LDY #&04                     ; &0EA8
-    TXA                          ; &0EAA
-    ORA #&03                     ; &0EAB
-    TAX                          ; &0EAD
+    LDA #&20
+    STA score_leading_char
+    LDY #&04
+    TXA
+    ORA #&03
+    TAX
 .phsv1
-    LDA high_scores, X             ; &0EAE
-    JSR print_bcd_byte           ; &0EB1
-    DEX                          ; &0EB4
-    DEY                          ; &0EB5
-    BNE phsv1                    ; &0EB6
-    INX                          ; &0EB8
-    INX                          ; &0EB9
-    INX                          ; &0EBA
-    INX                          ; &0EBB
-    INX                          ; &0EBC
-    RTS                          ; &0EBD
+    LDA high_scores, X
+    JSR print_bcd_byte
+    DEX
+    DEY
+    BNE phsv1
+    INX
+    INX
+    INX
+    INX
+    INX
+    RTS
 
 ; Entry: no arguments.
 ; Exit: prints the high-score table and its names.
 .display_high_scores
     PR MODE$ + TELETEXT$ ; &0EBE
-    JSR play_default_tone        ; &0EC4
-    LDX #&02                     ; &0EC7
+    JSR play_default_tone
+    LDX #&02
 .dhs1
-    TXA                          ; &0EC9
-    PHA                          ; &0ECA
+    TXA
+    PHA
     PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "         Hi Score Table" + CR$ ; &0ECB
-    PLA                          ; &0EE3
-    TAX                          ; &0EE4
-    DEX                          ; &0EE5
-    BNE dhs1                     ; &0EE6
+    PLA
+    TAX
+    DEX
+    BNE dhs1
     PR CR$ + CR$ + CR$ ; &0EE8
-    LDX #&00                     ; &0EEF
+    LDX #&00
 .dhs2
-    JSR print_high_score_value   ; &0EF1
-    LDA #&20                     ; &0EF4
-    JSR OSWRCH                   ; &0EF6
-    TXA                          ; &0EF9
-    LSR A                        ; &0EFA
-    LSR A                        ; &0EFB
-    LSR A                        ; &0EFC
-    LSR A                        ; &0EFD
-    LSR A                        ; &0EFE
-    AND #&03                     ; &0EFF
-    TAY                          ; &0F01
-    LDA teletext_colour_codes, Y  ; &0F02
-    JSR OSWRCH                   ; &0F05
-    LDY #&1C                     ; &0F08
+    JSR print_high_score_value
+    LDA #&20
+    JSR OSWRCH
+    TXA
+    LSR A
+    LSR A
+    LSR A
+    LSR A
+    LSR A
+    AND #&03
+    TAY
+    LDA teletext_colour_codes, Y
+    JSR OSWRCH
+    LDY #&1C
 .dhs3
-    LDA high_scores, X             ; &0F0A
-    JSR OSWRCH                   ; &0F0D
-    INX                          ; &0F10
-    DEY                          ; &0F11
-    BNE dhs3                     ; &0F12
-    JSR OSNEWL                   ; &0F14
-    JSR OSNEWL                   ; &0F17
-    TXA                          ; &0F1A
-    AND #&E0                     ; &0F1B
-    TAX                          ; &0F1D
-    BNE dhs2                     ; &0F1E
-    RTS                          ; &0F20
+    LDA high_scores, X
+    JSR OSWRCH
+    INX
+    DEY
+    BNE dhs3
+    JSR OSNEWL
+    JSR OSNEWL
+    TXA
+    AND #&E0
+    TAX
+    BNE dhs2
+    RTS
 
 ; Teletext colour lookup table.
 .teletext_colour_codes
@@ -936,36 +936,36 @@ ORG &0A00
 ;         and high bytes encode spaces.
 ; Exit: prints text and returns after the terminator.
 .print_inline
-    PLA                          ; &0F25
-    STA inline_text_ptr          ; &0F26
-    PLA                          ; &0F28
-    STA inline_text_ptr+1        ; &0F29
-    LDY #&00                     ; &0F2B
+    PLA
+    STA inline_text_ptr
+    PLA
+    STA inline_text_ptr+1
+    LDY #&00
 .pi1
-    INC inline_text_ptr          ; &0F2D
-    BNE pi2                      ; &0F2F
-    INC inline_text_ptr+1        ; &0F31
+    INC inline_text_ptr
+    BNE pi2
+    INC inline_text_ptr+1
 .pi2
-    LDA (inline_text_ptr), Y      ; &0F33
-    BEQ pi5                      ; &0F35
-    CMP #&A0                     ; &0F37
-    BCC pi4                      ; &0F39
-    TAX                          ; &0F3B
-    LDA #&20                     ; &0F3C
+    LDA (inline_text_ptr), Y
+    BEQ pi5
+    CMP #&A0
+    BCC pi4
+    TAX
+    LDA #&20
 .pi3
-    JSR OSWRCH                   ; &0F3E
-    INX                          ; &0F41
-    BNE pi3                      ; &0F42
-    BEQ pi1                      ; &0F44
+    JSR OSWRCH
+    INX
+    BNE pi3
+    BEQ pi1
 .pi4
-    JSR OSASCI                   ; &0F46
-    BNE pi1                      ; &0F49
+    JSR OSASCI
+    BNE pi1
 .pi5
-    LDA inline_text_ptr+1        ; &0F4B
-    PHA                          ; &0F4D
-    LDA inline_text_ptr          ; &0F4E
-    PHA                          ; &0F50
-    RTS                          ; &0F51
+    LDA inline_text_ptr+1
+    PHA
+    LDA inline_text_ptr
+    PHA
+    RTS
 
 ; OSWORD sound/envelope parameter blocks.
 .envelope_0f52
@@ -974,33 +974,33 @@ ORG &0A00
 ; Entry: no arguments.
 ; Exit: submits the game envelope definition to OSWORD.
 .define_envelope
-    LDX #<envelope_0f52          ; &0F60
-    LDY #>envelope_0f52          ; &0F62
-    LDA #&08                     ; &0F64
-    JMP OSWORD                   ; &0F66  &08: define a sound envelope
+    LDX #<envelope_0f52
+    LDY #>envelope_0f52
+    LDA #&08
+    JMP OSWORD ; &08: define a sound envelope
 
 ; OSWORD sound parameter block.
 .sound_parameter_template
     EQUB &01, &00, &01, &00, &00, &00, &06, &00                 ; &0F69  ........
 
 .play_tone
-    LDX #&07                     ; &0F71
+    LDX #&07
 .pt1
-    LDA sound_parameter_template, X ; &0F73
-    STA sound_parameter_buffer, X ; &0F76
-    DEX                          ; &0F79
-    BPL pt1                      ; &0F7A
-    STY sound_parameter_buffer+4  ; &0F7C
-    LDX #<sound_parameter_buffer ; &0F7F
-    LDY #>sound_parameter_buffer ; &0F81
-    LDA #&07                     ; &0F83
-    JMP OSWORD                   ; &0F85  &07: queue a sound
+    LDA sound_parameter_template, X
+    STA sound_parameter_buffer, X
+    DEX
+    BPL pt1
+    STY sound_parameter_buffer+4
+    LDX #<sound_parameter_buffer
+    LDY #>sound_parameter_buffer
+    LDA #&07
+    JMP OSWORD ; &07: queue a sound
 
 ; Entry: no arguments.
 ; Exit: submits the default tone block to OSWORD.
 .play_default_tone
-    LDY #&64                     ; &0F88
-    JMP play_tone                ; &0F8A
+    LDY #&64
+    JMP play_tone
 
 ; Unclassified bytes, including text resembling tokenised BASIC.
     EQUB &20, &6D, &61, &73, &6B, &3D, &A4, &5A, &50, &28, &31, &29 ; &0F8D   mask=.ZP(1)
@@ -1015,135 +1015,135 @@ ORG &0A00
     EQUB &4D, &44, &20, &3D, &A4, &5A, &50                     ; &0FF9  MD =.ZP
 ; Start a game: install the timer IRQ, initialise lives and score.
 .start_game
-    JSR install_game_irq         ; &1000
-    LDA #&03                     ; &1003
-    STA lives_remaining          ; &1005
-    LDY #&00                     ; &1007
-    STY stage_set_index          ; &1009
-    STY score_bcd_0              ; &100B
-    STY score_bcd_1              ; &100D
-    STY score_bcd_2              ; &100F
-    STY score_bcd_3              ; &1011
-    DEY                          ; &1013
-    STY sound_enabled            ; &1014
-    STY player_animation_offset  ; &1016
-    JSR queue_stage_start_sound_effects ; &1018
+    JSR install_game_irq
+    LDA #&03
+    STA lives_remaining
+    LDY #&00
+    STY stage_set_index
+    STY score_bcd_0
+    STY score_bcd_1
+    STY score_bcd_2
+    STY score_bcd_3
+    DEY
+    STY sound_enabled
+    STY player_animation_offset
+    JSR queue_stage_start_sound_effects
 ; Start again at stage 1 after completing a set of stages.
 .sg1
-    LDA #&01                     ; &101B
-    STA current_stage            ; &101D
+    LDA #&01
+    STA current_stage
 ; Initialise the current stage and its scripted objects.
 .sg2
-    JSR initialise_stage         ; &101F
-    JSR handle_controls          ; &1022
-    JSR update_player            ; &1025
-    JSR initialise_object_scripts ; &1028
-    LDY #&00                     ; &102B
-    STY stage_animation_phase    ; &102D
-    DEY                          ; &102F
-    STY player_animation_offset  ; &1030
+    JSR initialise_stage
+    JSR handle_controls
+    JSR update_player
+    JSR initialise_object_scripts
+    LDY #&00
+    STY stage_animation_phase
+    DEY
+    STY player_animation_offset
 ; Main game loop: arm the frame timer, update the world and player, then
 ; check for collisions or a stage exit.
 .game_loop
-    JSR start_frame_timer        ; &1032  Start the timer for this iteration
-    JSR update_stage             ; &1035  Update stage and countdown
-    JSR update_scripted_objects  ; &1038  Update scripted objects
-    JSR handle_controls          ; &103B  Read controls and handle game options
-    JSR update_player            ; &103E  Update the player
-    JSR process_nearby_objects   ; &1041  Handle nearby interactive objects
-    JSR check_player_status      ; &1044  Check for a collision or stage exit
-    LDA player_dead              ; &1047
-    BEQ gl2                      ; &1049
+    JSR start_frame_timer ; Start the timer for this iteration
+    JSR update_stage ; Update stage and countdown
+    JSR update_scripted_objects ; Update scripted objects
+    JSR handle_controls ; Read controls and handle game options
+    JSR update_player ; Update the player
+    JSR process_nearby_objects ; Handle nearby interactive objects
+    JSR check_player_status ; Check for a collision or stage exit
+    LDA player_dead
+    BEQ gl2
 
 ; A collision or an exhausted countdown costs a life; restart or end.
 .gl1
-    JSR animate_player_death     ; &104B
-    DEC lives_remaining          ; &104E
-    BNE sg2                      ; &1050
-    JMP gl5                      ; &1052
+    JSR animate_player_death
+    DEC lives_remaining
+    BNE sg2
+    JMP gl5
 ; Wait for the timer IRQ unless the countdown has reached zero.
 .gl2
-    LDA countdown_bcd_0          ; &1055
-    ORA countdown_bcd_1          ; &1057
-    ORA countdown_bcd_2          ; &1059
-    BEQ gl1                      ; &105B
-    LDA frame_timer_done         ; &105D
-    BEQ gl2                      ; &105F
-    LDA stage_exit_target        ; &1061  Negative means no stage exit
-    BMI game_loop                ; &1063
-    STA current_stage            ; &1065
-    SED                          ; &1067  Add the remaining BCD countdown to the score
-    CLC                          ; &1068
-    LDA countdown_bcd_0          ; &1069
-    ADC score_bcd_0              ; &106B
-    STA score_bcd_0              ; &106D
-    LDA countdown_bcd_1          ; &106F
-    ADC score_bcd_1              ; &1071
-    STA score_bcd_1              ; &1073
-    LDA countdown_bcd_2          ; &1075
-    ADC score_bcd_2              ; &1077
-    STA score_bcd_2              ; &1079
-    CLD                          ; &107B
-    INC stage_exit_target        ; &107C  &7F marks the end of a stage set
-    BPL sg2                      ; &107E
-    LDA #&FA                     ; &1080  Award a life, subject to the limit
-    CMP lives_remaining          ; &1082
-    LDA #&00                     ; &1084
-    ADC lives_remaining          ; &1086
-    STA lives_remaining          ; &1088
-    LDA frame_timer_period_low   ; &108A  Adjust the timer for the next stage set
-    SEC                          ; &108C
-    SBC #&28                     ; &108D
-    STA frame_timer_period_low   ; &108F
-    BCS gl3                      ; &1091
-    DEC frame_timer_reload_count ; &1093
+    LDA countdown_bcd_0
+    ORA countdown_bcd_1
+    ORA countdown_bcd_2
+    BEQ gl1
+    LDA frame_timer_done
+    BEQ gl2
+    LDA stage_exit_target ; Negative means no stage exit
+    BMI game_loop
+    STA current_stage
+    SED ; Add the remaining BCD countdown to the score
+    CLC
+    LDA countdown_bcd_0
+    ADC score_bcd_0
+    STA score_bcd_0
+    LDA countdown_bcd_1
+    ADC score_bcd_1
+    STA score_bcd_1
+    LDA countdown_bcd_2
+    ADC score_bcd_2
+    STA score_bcd_2
+    CLD
+    INC stage_exit_target ; &7F marks the end of a stage set
+    BPL sg2
+    LDA #&FA ; Award a life, subject to the limit
+    CMP lives_remaining
+    LDA #&00
+    ADC lives_remaining
+    STA lives_remaining
+    LDA frame_timer_period_low ; Adjust the timer for the next stage set
+    SEC
+    SBC #&28
+    STA frame_timer_period_low
+    BCS gl3
+    DEC frame_timer_reload_count
 .gl3
-    INC stage_set_index          ; &1095
-    LDA stage_set_index          ; &1097
-    CMP #&04                     ; &1099
-    BCC gl4                      ; &109B
-    LDA #&00                     ; &109D
-    STA stage_set_index          ; &109F
+    INC stage_set_index
+    LDA stage_set_index
+    CMP #&04
+    BCC gl4
+    LDA #&00
+    STA stage_set_index
 .gl4
-    JMP sg1                      ; &10A1
+    JMP sg1
 ; Restore the original IRQ handler, then process the score and return to menu.
 .gl5
-    JSR restore_system_irq       ; &10A4
-    JMP record_high_score_and_show_menu ; &10A7
+    JSR restore_system_irq
+    JMP record_high_score_and_show_menu
 ; Entry: no arguments.
 ; Exit: saves and replaces the IRQ vector with the game handler.
 .install_game_irq
-    PHP                          ; &10AA
-    SEI                          ; &10AB
-    LDA IRQ1V                    ; &10AC
-    STA saved_irq1v              ; &10AF
-    LDA IRQ1V+1                  ; &10B2
-    STA saved_irq1v+1            ; &10B5
-    LDA #<frame_timer_irq        ; &10B8
-    STA IRQ1V                    ; &10BA
-    LDA #>frame_timer_irq        ; &10BD
-    STA IRQ1V+1                  ; &10BF
-    LDA #&90                     ; &10C2
-    STA frame_timer_period_low   ; &10C4
-    LDA #&5F                     ; &10C6
-    STA frame_timer_period_high  ; &10C8
-    LDA #&01                     ; &10CA
-    STA frame_timer_reload_count ; &10CC
-    PLP                          ; &10CE
-    RTS                          ; &10CF
+    PHP
+    SEI
+    LDA IRQ1V
+    STA saved_irq1v
+    LDA IRQ1V+1
+    STA saved_irq1v+1
+    LDA #<frame_timer_irq
+    STA IRQ1V
+    LDA #>frame_timer_irq
+    STA IRQ1V+1
+    LDA #&90
+    STA frame_timer_period_low
+    LDA #&5F
+    STA frame_timer_period_high
+    LDA #&01
+    STA frame_timer_reload_count
+    PLP
+    RTS
 ; Entry: no arguments.
 ; Exit: restores the saved system IRQ vector.
 .restore_system_irq
-    PHP                          ; &10D0
-    SEI                          ; &10D1
-    LDA #&40                     ; &10D2
-    STA user_via_interrupt_enable ; &10D4
-    LDA saved_irq1v              ; &10D7
-    STA IRQ1V                    ; &10DA
-    LDA saved_irq1v+1            ; &10DD
-    STA IRQ1V+1                  ; &10E0
-    PLP                          ; &10E3
-    RTS                          ; &10E4
+    PHP
+    SEI
+    LDA #&40
+    STA user_via_interrupt_enable
+    LDA saved_irq1v
+    STA IRQ1V
+    LDA saved_irq1v+1
+    STA IRQ1V+1
+    PLP
+    RTS
 
 ; Game data: graphics and tables; subregions not fully classified.
 .lives_icon_bitmap
@@ -1344,9 +1344,11 @@ ORG &0A00
     EQUB &03, &03, &00, &00, &00, &00, &03, &03                     ; |1111........1111|
     END_SPRITE sprite_address, 8, 48
 }
+
 .player_death_palette
     EQUB &07, &16, &22, &33, &41, &51, &61, &71, &80, &90, &A0, &B0 ; &1495  .."3AQaq....
     EQUB &C5, &D5, &E5, &F5                                 ; &14A1  ....
+
 ; Packed staircase-step animation: 16 frames per table, 16 bytes per frame.
 ; unpack_four_staircase_step_scanlines expands each byte into four consecutive scanlines.
 .staircase_step_animation_frames_a
@@ -1950,9 +1952,11 @@ ORG &0A00
     EQUB &00, &00, &0C, &0C, &0C, &08, &00, &00                     ; |....2222222.....|
     END_SPRITE sprite_address, 8, 16
 }
+
 .game_palette_values
     EQUB &07, &16, &22, &33, &41, &56, &62, &73, &80, &96, &A2, &B3 ; &1725  .."3AVbs....
     EQUB &C5, &D6, &E2, &F3                                 ; &1731  ....
+
 .staircase_step_background_tile
 ; Stage background tile: 4x8 pixels, &1735.
 {
@@ -2721,84 +2725,84 @@ ORG &0A00
 ; Exit: screen_ptr addresses the pixel byte and screen_x_low_bit records
 ;         its horizontal position.
 .calculate_screen_address
-    LDA #&00                     ; &209D
-    STA scratch_a                ; &209F
-    STA screen_x_low_bit         ; &20A1
-    STA screen_ptr+1             ; &20A3
-    LSR work_x                   ; &20A5
-    ROL screen_x_low_bit         ; &20A7
-    LDA work_x                   ; &20A9
-    ASL A                        ; &20AB
-    ASL A                        ; &20AC
-    ROL screen_ptr+1             ; &20AD
-    ASL A                        ; &20AF
-    ROL screen_ptr+1             ; &20B0
-    STA screen_ptr               ; &20B2
-    LDA work_y                   ; &20B4
-    AND #&07                     ; &20B6
-    ORA screen_ptr               ; &20B8
-    STA screen_ptr               ; &20BA
-    LDA work_y                   ; &20BC
-    AND #&F8                     ; &20BE
-    LSR A                        ; &20C0
-    LSR A                        ; &20C1
-    STA scratch_b                ; &20C2
-    ADC screen_ptr+1             ; &20C4
-    STA screen_ptr+1             ; &20C6
-    LSR scratch_b                ; &20C8
-    LSR scratch_b                ; &20CA
-    ROR scratch_a                ; &20CC
-    LDA screen_ptr               ; &20CE
-    ADC scratch_a                ; &20D0
-    STA screen_ptr               ; &20D2
-    LDA screen_ptr+1             ; &20D4
-    ADC scratch_b                ; &20D6
-    ADC #>screen_base            ; &20D8
-    STA screen_ptr+1             ; &20DA
-    RTS                          ; &20DC
+    LDA #&00
+    STA scratch_a
+    STA screen_x_low_bit
+    STA screen_ptr+1
+    LSR work_x
+    ROL screen_x_low_bit
+    LDA work_x
+    ASL A
+    ASL A
+    ROL screen_ptr+1
+    ASL A
+    ROL screen_ptr+1
+    STA screen_ptr
+    LDA work_y
+    AND #&07
+    ORA screen_ptr
+    STA screen_ptr
+    LDA work_y
+    AND #&F8
+    LSR A
+    LSR A
+    STA scratch_b
+    ADC screen_ptr+1
+    STA screen_ptr+1
+    LSR scratch_b
+    LSR scratch_b
+    ROR scratch_a
+    LDA screen_ptr
+    ADC scratch_a
+    STA screen_ptr
+    LDA screen_ptr+1
+    ADC scratch_b
+    ADC #>screen_base
+    STA screen_ptr+1
+    RTS
 ; Entry: A is the value to scale.
 ; Exit: A is shifted left six bits; carry is the last bit shifted out.
 .shift_a_left_six
-    ASL A                        ; &20DD
+    ASL A
 ; Entry: A is the value to scale.
 ; Exit: A is shifted left five bits; carry is the last bit shifted out.
 .shift_a_left_five
-    ASL A                        ; &20DE
+    ASL A
 ; Entry: A is the value to scale.
 ; Exit: A is shifted left four bits; carry is the last bit shifted out.
 .shift_a_left_four
-    ASL A                        ; &20DF
-    ASL A                        ; &20E0
-    ASL A                        ; &20E1
-    ASL A                        ; &20E2
-    RTS                          ; &20E3
+    ASL A
+    ASL A
+    ASL A
+    ASL A
+    RTS
 ; Configure the display and clear screen memory from &4280 to &7FFF.
 ; Entry: no arguments.
 ; Exit: configures the display and clears the playfield memory.
 .configure_display_and_clear_playfield
-    LDX #&0D                     ; &20E4
+    LDX #&0D
 .cdcp1
-    LDA crtc_register_values, X   ; &20E6
-    STX crtc_register_select     ; &20E9
-    STA crtc_register_data       ; &20EC
-    DEX                          ; &20EF
-    BPL cdcp1                    ; &20F0
-    LDA #&9A                     ; &20F2
-    LDX #&14                     ; &20F4
-    JSR OSBYTE                   ; &20F6  &9A: write video ULA control register
-    LDY #<(screen_base + screen_row_bytes) ; &20F9
-    STY screen_ptr               ; &20FB
-    LDA #>(screen_base + screen_row_bytes) ; &20FD
-    STA screen_ptr+1             ; &20FF
-    LDY #&00                     ; &2101
-    TYA                          ; &2103
+    LDA crtc_register_values, X
+    STX crtc_register_select
+    STA crtc_register_data
+    DEX
+    BPL cdcp1
+    LDA #&9A
+    LDX #&14
+    JSR OSBYTE ; &9A: write video ULA control register
+    LDY #<(screen_base + screen_row_bytes)
+    STY screen_ptr
+    LDA #>(screen_base + screen_row_bytes)
+    STA screen_ptr+1
+    LDY #&00
+    TYA
 .cdcp2
-    STA (screen_ptr), Y           ; &2104
-    DEY                          ; &2106
-    BNE cdcp2                    ; &2107
-    INC screen_ptr+1             ; &2109
-    BPL cdcp2                    ; &210B
-    RTS                          ; &210D
+    STA (screen_ptr), Y
+    DEY
+    BNE cdcp2
+    INC screen_ptr+1
+    BPL cdcp2
+    RTS
 
 ; Fourteen CRTC register values.
 .crtc_register_values
@@ -2807,305 +2811,305 @@ ORG &0A00
 ; Entry: frame_count selects the compressed frame.
 ; Exit: expands its staircase data into the working buffers.
 .unpack_staircase_step_frames
-    LDA #>&0500                  ; &211C
-    STA scratch_ptr+1            ; &211E
-    LDY #&00                     ; &2120
-    LDA frame_count              ; &2122
-    ASL A                        ; &2124
-    ASL A                        ; &2125
-    ASL A                        ; &2126
-    ASL A                        ; &2127
-    TAX                          ; &2128
+    LDA #>&0500
+    STA scratch_ptr+1
+    LDY #&00
+    LDA frame_count
+    ASL A
+    ASL A
+    ASL A
+    ASL A
+    TAX
 .ussf1
-    LDA #<&0500                  ; &2129
-    STA scratch_ptr              ; &212B
-    TYA                          ; &212D
-    PHA                          ; &212E
-    LDA staircase_step_animation_frames_a, X ; &212F
-    JSR unpack_four_staircase_step_scanlines ; &2132
-    PLA                          ; &2135
-    TAY                          ; &2136
-    LDA #<&0540                  ; &2137
-    STA scratch_ptr              ; &2139
-    LDA staircase_step_animation_frames_b, X ; &213B
-    JSR unpack_four_staircase_step_scanlines ; &213E
-    INX                          ; &2141
-    CPY #&40                     ; &2142
-    BCC ussf1                    ; &2144
-    RTS                          ; &2146
+    LDA #<&0500
+    STA scratch_ptr
+    TYA
+    PHA
+    LDA staircase_step_animation_frames_a, X
+    JSR unpack_four_staircase_step_scanlines
+    PLA
+    TAY
+    LDA #<&0540
+    STA scratch_ptr
+    LDA staircase_step_animation_frames_b, X
+    JSR unpack_four_staircase_step_scanlines
+    INX
+    CPY #&40
+    BCC ussf1
+    RTS
 ; Entry: A is packed scanline data; X and Y identify source and
 ;         destination positions.
 ; Exit: writes four expanded scanlines and advances Y.
 .unpack_four_staircase_step_scanlines
-    STA scratch_a                ; &2147
-    TXA                          ; &2149
-    PHA                          ; &214A
-    LDX #&04                     ; &214B
+    STA scratch_a
+    TXA
+    PHA
+    LDX #&04
 .ufsss1
-    ASL scratch_a                ; &214D
-    ROL A                        ; &214F
-    ASL scratch_a                ; &2150
-    ROL A                        ; &2152
-    JSR shift_a_left_six         ; &2153
-    STA (scratch_ptr), Y          ; &2156
-    INY                          ; &2158
-    DEX                          ; &2159
-    BNE ufsss1                   ; &215A
-    PLA                          ; &215C
-    TAX                          ; &215D
-    RTS                          ; &215E
+    ASL scratch_a
+    ROL A
+    ASL scratch_a
+    ROL A
+    JSR shift_a_left_six
+    STA (scratch_ptr), Y
+    INY
+    DEX
+    BNE ufsss1
+    PLA
+    TAX
+    RTS
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
 ; Exit: draws the right end using the right-end buffer.
 .draw_staircase_step_right_end
-    LDA #<&0540                  ; &215F
-    STA scratch_ptr              ; &2161
-    LDA #>&0540                  ; &2163
-    STA scratch_ptr+1            ; &2165
-    BNE draw_staircase_step_end  ; &2167
+    LDA #<&0540
+    STA scratch_ptr
+    LDA #>&0540
+    STA scratch_ptr+1
+    BNE draw_staircase_step_end
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
 ; Exit: draws the left end using the left-end buffer.
 .draw_staircase_step_left_end
-    LDA #<&0500                  ; &2169
-    STA scratch_ptr              ; &216B
-    LDA #>&0500                  ; &216D
-    STA scratch_ptr+1            ; &216F
+    LDA #<&0500
+    STA scratch_ptr
+    LDA #>&0500
+    STA scratch_ptr+1
 .draw_staircase_step_end
-    LDY #&1F                     ; &2171
-    LDX #&02                     ; &2173
+    LDY #&1F
+    LDX #&02
 .dsse1
-    LDA (screen_ptr), Y           ; &2175
-    AND #&3F                     ; &2177
-    ORA (scratch_ptr), Y          ; &2179
-    STA (screen_ptr), Y           ; &217B
-    DEY                          ; &217D
-    BPL dsse1                    ; &217E
-    LDA #&20                     ; &2180
-    CLC                          ; &2182
-    ADC scratch_ptr              ; &2183
-    STA scratch_ptr              ; &2185
-    BCC dsse2                    ; &2187
-    INC scratch_ptr+1            ; &2189
+    LDA (screen_ptr), Y
+    AND #&3F
+    ORA (scratch_ptr), Y
+    STA (screen_ptr), Y
+    DEY
+    BPL dsse1
+    LDA #&20
+    CLC
+    ADC scratch_ptr
+    STA scratch_ptr
+    BCC dsse2
+    INC scratch_ptr+1
 .dsse2
-    JSR advance_screen_character_row ; &218B
-    LDY #&1F                     ; &218E
-    DEX                          ; &2190
-    BNE dsse1                    ; &2191
-    RTS                          ; &2193
+    JSR advance_screen_character_row
+    LDY #&1F
+    DEX
+    BNE dsse1
+    RTS
 ; Entry: A is the high-nibble pattern, X is the column count, and
 ;         screen_ptr is the destination.
 ; Exit: fills the columns and consumes X.
 .fill_screen_high_bits_across_columns
-    STA scratch_a                ; &2194
-    LDY #&00                     ; &2196
+    STA scratch_a
+    LDY #&00
 .fshbac1
-    LDA (screen_ptr), Y           ; &2198
-    AND #&3F                     ; &219A
-    ORA scratch_a                ; &219C
-    STA (screen_ptr), Y           ; &219E
-    CLC                          ; &21A0
-    LDA screen_ptr               ; &21A1
-    ADC #&08                     ; &21A3
-    STA screen_ptr               ; &21A5
-    BCC fshbac2                  ; &21A7
-    INC screen_ptr+1             ; &21A9
+    LDA (screen_ptr), Y
+    AND #&3F
+    ORA scratch_a
+    STA (screen_ptr), Y
+    CLC
+    LDA screen_ptr
+    ADC #&08
+    STA screen_ptr
+    BCC fshbac2
+    INC screen_ptr+1
 .fshbac2
-    DEX                          ; &21AB
-    BNE fshbac1                  ; &21AC
-    RTS                          ; &21AE
+    DEX
+    BNE fshbac1
+    RTS
 ; Entry: staircase step geometry and frame state are set.
 ; Exit: draws the active step and updates its animation state.
 .draw_animated_staircase_step
-    JSR calculate_screen_address ; &21AF
-    LDA screen_ptr               ; &21B2
-    CLC                          ; &21B4
-    ADC #&20                     ; &21B5
-    STA staircase_step_draw_base ; &21B7
-    LDA screen_ptr+1             ; &21B9
-    ADC #&00                     ; &21BB
-    STA staircase_step_draw_base+1 ; &21BD
-    JSR draw_staircase_step_left_end ; &21BF
-    LDA staircase_step_width     ; &21C2
-    STA scratch_a                ; &21C4
-    LDA #&00                     ; &21C6
-    STA scratch_b                ; &21C8
-    LDX #&03                     ; &21CA
+    JSR calculate_screen_address
+    LDA screen_ptr
+    CLC
+    ADC #&20
+    STA staircase_step_draw_base
+    LDA screen_ptr+1
+    ADC #&00
+    STA staircase_step_draw_base+1
+    JSR draw_staircase_step_left_end
+    LDA staircase_step_width
+    STA scratch_a
+    LDA #&00
+    STA scratch_b
+    LDX #&03
 .dass1
-    ASL scratch_a                ; &21CC
-    ROL scratch_b                ; &21CE
-    DEX                          ; &21D0
-    BNE dass1                    ; &21D1
-    LDA staircase_step_draw_base ; &21D3
-    ADC scratch_a                ; &21D5
-    STA screen_ptr               ; &21D7
-    LDA staircase_step_draw_base+1 ; &21D9
-    ADC scratch_b                ; &21DB
-    STA screen_ptr+1             ; &21DD
-    JSR draw_staircase_step_right_end ; &21DF
-    LDA #&06                     ; &21E2
-    JSR set_animated_staircase_step_screen_row ; &21E4
-    LDX staircase_step_width     ; &21E7
-    LDA #&00                     ; &21E9
-    JSR fill_screen_high_bits_across_columns ; &21EB
-    LDA #&0F                     ; &21EE
-    JSR set_animated_staircase_step_screen_row ; &21F0
-    LDX staircase_step_width     ; &21F3
-    LDA #&C0                     ; &21F5
-    JSR fill_screen_high_bits_across_columns ; &21F7
-    LDX staircase_step_index     ; &21FA
-    LDA &05BC, X                  ; &21FC
-    CMP #&01                     ; &21FF
-    BNE dass2                    ; &2201
-    ASL &05BC, X                  ; &2203
-    BCC dass3                    ; &2206
+    ASL scratch_a
+    ROL scratch_b
+    DEX
+    BNE dass1
+    LDA staircase_step_draw_base
+    ADC scratch_a
+    STA screen_ptr
+    LDA staircase_step_draw_base+1
+    ADC scratch_b
+    STA screen_ptr+1
+    JSR draw_staircase_step_right_end
+    LDA #&06
+    JSR set_animated_staircase_step_screen_row
+    LDX staircase_step_width
+    LDA #&00
+    JSR fill_screen_high_bits_across_columns
+    LDA #&0F
+    JSR set_animated_staircase_step_screen_row
+    LDX staircase_step_width
+    LDA #&C0
+    JSR fill_screen_high_bits_across_columns
+    LDX staircase_step_index
+    LDA &05BC, X
+    CMP #&01
+    BNE dass2
+    ASL &05BC, X
+    BCC dass3
 .dass2
-    RTS                          ; &2208
+    RTS
 ; Entry: A is the row phase and staircase-step state is set.
 ; Exit: positions screen_ptr for that animation row.
 .set_animated_staircase_step_screen_row
-    CLC                          ; &2209
-    ADC frame_count              ; &220A
-    AND #&0F                     ; &220C
-    PHA                          ; &220E
-    AND #&07                     ; &220F
-    CLC                          ; &2211
-    ADC staircase_step_draw_base ; &2212
-    STA screen_ptr               ; &2214
-    LDA staircase_step_draw_base+1 ; &2216
-    ADC #&00                     ; &2218
-    STA screen_ptr+1             ; &221A
-    PLA                          ; &221C
-    CMP #&08                     ; &221D
-    BCC sasssr1                  ; &221F
-    JSR advance_screen_character_row ; &2221
+    CLC
+    ADC frame_count
+    AND #&0F
+    PHA
+    AND #&07
+    CLC
+    ADC staircase_step_draw_base
+    STA screen_ptr
+    LDA staircase_step_draw_base+1
+    ADC #&00
+    STA screen_ptr+1
+    PLA
+    CMP #&08
+    BCC sasssr1
+    JSR advance_screen_character_row
 .sasssr1
-    RTS                          ; &2224
+    RTS
 .dass3
-    LDX #&07                     ; &2225
+    LDX #&07
 .dass4
-    TXA                          ; &2227
-    PHA                          ; &2228
-    JSR set_animated_staircase_step_screen_row ; &2229
-    LDX staircase_step_width     ; &222C
-    LDA #&C0                     ; &222E
-    JSR fill_screen_high_bits_across_columns ; &2230
-    PLA                          ; &2233
-    TAX                          ; &2234
-    INX                          ; &2235
-    CPX #&0F                     ; &2236
-    BCC dass4                    ; &2238
-    RTS                          ; &223A
+    TXA
+    PHA
+    JSR set_animated_staircase_step_screen_row
+    LDX staircase_step_width
+    LDA #&C0
+    JSR fill_screen_high_bits_across_columns
+    PLA
+    TAX
+    INX
+    CPX #&0F
+    BCC dass4
+    RTS
 ; Entry: stage state is initialized.
 ; Exit: advances the stage animation/timers and updates its objects and
 ;         staircase steps.
 .update_stage
-    INC stage_animation_phase    ; &223B
-    LDA stage_animation_phase    ; &223D
-    CMP #&04                     ; &223F
-    BNE us1                      ; &2241
-    LDA #&00                     ; &2243
-    STA stage_animation_phase    ; &2245
+    INC stage_animation_phase
+    LDA stage_animation_phase
+    CMP #&04
+    BNE us1
+    LDA #&00
+    STA stage_animation_phase
 .us1
-    LDA current_stage            ; &2247
-    CMP #&02                     ; &2249
-    BNE us2                      ; &224B
-    LDA #&2C                     ; &224D
-    STA work_x                   ; &224F
-    LDA #&7C                     ; &2251
-    STA work_y                   ; &2253
-    JSR update_stage2_effect     ; &2255
+    LDA current_stage
+    CMP #&02
+    BNE us2
+    LDA #&2C
+    STA work_x
+    LDA #&7C
+    STA work_y
+    JSR update_stage2_effect
 .us2
-    LDA current_stage            ; &2258
-    CMP #&01                     ; &225A
-    BNE us3                      ; &225C
-    LDA frame_count              ; &225E
-    AND #&03                     ; &2260
-    BNE us3                      ; &2262
-    LDA stage_animation_phase    ; &2264
-    PHA                          ; &2266
-    LDA frame_count              ; &2267
-    LSR A                        ; &2269
-    LSR A                        ; &226A
-    AND #&03                     ; &226B
-    STA stage_animation_phase    ; &226D
-    JSR update_stage1_object     ; &226F
-    PLA                          ; &2272
-    STA stage_animation_phase    ; &2273
+    LDA current_stage
+    CMP #&01
+    BNE us3
+    LDA frame_count
+    AND #&03
+    BNE us3
+    LDA stage_animation_phase
+    PHA
+    LDA frame_count
+    LSR A
+    LSR A
+    AND #&03
+    STA stage_animation_phase
+    JSR update_stage1_object
+    PLA
+    STA stage_animation_phase
 .us3
-    LDA current_stage            ; &2275
-    CMP #&04                     ; &2277
-    BNE us4                      ; &2279
-    JSR update_stage4_effect     ; &227B
-    JSR update_stage4_object     ; &227E
-    JMP us5                      ; &2281
+    LDA current_stage
+    CMP #&04
+    BNE us4
+    JSR update_stage4_effect
+    JSR update_stage4_object
+    JMP us5
 .us4
-    LDA current_stage            ; &2284
-    CMP #&03                     ; &2286
-    BNE us5                      ; &2288
-    JSR update_stage3_object     ; &228A
+    LDA current_stage
+    CMP #&03
+    BNE us5
+    JSR update_stage3_object
 .us5
-    JSR unpack_staircase_step_frames ; &228D
-    LDX #&00                     ; &2290
-    STX staircase_step_index     ; &2292
+    JSR unpack_staircase_step_frames
+    LDX #&00
+    STX staircase_step_index
 .us6
-    LDA &0580, X                  ; &2294
-    STA work_x                   ; &2297
-    LDA &0594, X                  ; &2299
-    STA work_y                   ; &229C
-    LDA &05A8, X                  ; &229E
-    STA staircase_step_width     ; &22A1
-    LDA &05BC, X                  ; &22A3
-    BEQ us7                      ; &22A6
-    BMI us7                      ; &22A8
-    JSR draw_animated_staircase_step ; &22AA
+    LDA &0580, X
+    STA work_x
+    LDA &0594, X
+    STA work_y
+    LDA &05A8, X
+    STA staircase_step_width
+    LDA &05BC, X
+    BEQ us7
+    BMI us7
+    JSR draw_animated_staircase_step
 .us7
-    INC staircase_step_index     ; &22AD
-    LDX staircase_step_index     ; &22AF
-    CPX #&14                     ; &22B1
-    BCC us6                      ; &22B3
-    INC frame_count              ; &22B5
-    LDA current_stage            ; &22B7
-    CMP #&04                     ; &22B9
-    BNE us10                     ; &22BB
-    LDX #&13                     ; &22BD
+    INC staircase_step_index
+    LDX staircase_step_index
+    CPX #&14
+    BCC us6
+    INC frame_count
+    LDA current_stage
+    CMP #&04
+    BNE us10
+    LDX #&13
 .us8
-    LDA &05BC, X                  ; &22BF
-    BPL us9                      ; &22C2
-    SEC                          ; &22C4
-    LDA &0594, X                  ; &22C5
-    SBC player_y                 ; &22C8
-    CMP #&10                     ; &22CA
-    BCS us9                      ; &22CC
-    LDA #&01                     ; &22CE
-    STA &05BC, X                  ; &22D0
+    LDA &05BC, X
+    BPL us9
+    SEC
+    LDA &0594, X
+    SBC player_y
+    CMP #&10
+    BCS us9
+    LDA #&01
+    STA &05BC, X
 .us9
-    DEX                          ; &22D3
-    BPL us8                      ; &22D4
+    DEX
+    BPL us8
 .us10
-    JMP update_countdown         ; &22D6
+    JMP update_countdown
 ; After advancing 16 scanlines, move to the next column at the original Y.
 ; Entry: screen_ptr follows a 16-scanline run.
 ; Exit: moves it to the next screen column at the corresponding row.
 .next_screen_column_after_16_scanlines
-    SEC                          ; &22D9
-    LDA screen_ptr               ; &22DA
-    SBC #<(2 * screen_row_bytes - &08) ; &22DC
-    STA screen_ptr               ; &22DE
-    LDA screen_ptr+1             ; &22E0
-    SBC #>(2 * screen_row_bytes - &08) ; &22E2
-    STA screen_ptr+1             ; &22E4
-    RTS                          ; &22E6
+    SEC
+    LDA screen_ptr
+    SBC #<(2 * screen_row_bytes - &08)
+    STA screen_ptr
+    LDA screen_ptr+1
+    SBC #>(2 * screen_row_bytes - &08)
+    STA screen_ptr+1
+    RTS
 ; As above, after advancing eight scanlines.
 ; Entry: screen_ptr follows an 8-scanline run.
 ; Exit: moves it to the next screen column at the corresponding row.
 .next_screen_column_after_8_scanlines
-    SEC                          ; &22E7
-    LDA screen_ptr               ; &22E8
-    SBC #<(screen_row_bytes - &08) ; &22EA
-    STA screen_ptr               ; &22EC
-    LDA screen_ptr+1             ; &22EE
-    SBC #>(screen_row_bytes - &08) ; &22F0
-    STA screen_ptr+1             ; &22F2
-    RTS                          ; &22F4
+    SEC
+    LDA screen_ptr
+    SBC #<(screen_row_bytes - &08)
+    STA screen_ptr
+    LDA screen_ptr+1
+    SBC #>(screen_row_bytes - &08)
+    STA screen_ptr+1
+    RTS
 
 ; Levels 1 and 4 share this stairs layout stream. It contains 16 rows of
 ; three staircase descriptors per row; each descriptor is type, X, width.
@@ -3161,61 +3165,61 @@ ORG &0A00
 ; Entry: stage-1 object state is initialized.
 ; Exit: advances and redraws the object for the current frame.
 .update_stage1_object
-    LDA #&3A                     ; &24B7
-    STA work_y                   ; &24B9
-    LDA stage1_object_x          ; &24BB
-    CMP #&10                     ; &24BD
-    BCS us1o1                    ; &24BF
-    LDA #&08                     ; &24C1
-    STA work_x                   ; &24C3
-    LDA stage1_object_x          ; &24C5
-    EOR #&0F                     ; &24C7
-    SEC                          ; &24C9
-    ADC #&00                     ; &24CA
-    JSR draw_scripted_object_with_offset ; &24CC
-    JMP us1o3                    ; &24CF
+    LDA #&3A
+    STA work_y
+    LDA stage1_object_x
+    CMP #&10
+    BCS us1o1
+    LDA #&08
+    STA work_x
+    LDA stage1_object_x
+    EOR #&0F
+    SEC
+    ADC #&00
+    JSR draw_scripted_object_with_offset
+    JMP us1o3
 .us1o1
-    CMP #&90                     ; &24D2
-    BCS us1o2                    ; &24D4
-    SEC                          ; &24D6
-    SBC #&08                     ; &24D7
-    TAX                          ; &24D9
-    CLC                          ; &24DA
-    ADC #&10                     ; &24DB
-    STA work_x                   ; &24DD
-    JSR clear_low_nibble_16_scanlines ; &24DF
-    LDY #&3A                     ; &24E2
-    JSR draw_scripted_object_facing_left ; &24E4
-    JMP us1o3                    ; &24E7
+    CMP #&90
+    BCS us1o2
+    SEC
+    SBC #&08
+    TAX
+    CLC
+    ADC #&10
+    STA work_x
+    JSR clear_low_nibble_16_scanlines
+    LDY #&3A
+    JSR draw_scripted_object_facing_left
+    JMP us1o3
 .us1o2
-    CMP #&A0                     ; &24EA
-    BCS us1o3                    ; &24EC
-    SBC #&8F                     ; &24EE
-    LDX #&88                     ; &24F0
-    STX work_x                   ; &24F2
-    JSR draw_scripted_object_with_offset ; &24F4
+    CMP #&A0
+    BCS us1o3
+    SBC #&8F
+    LDX #&88
+    STX work_x
+    JSR draw_scripted_object_with_offset
 .us1o3
-    DEC stage1_object_x          ; &24F7
-    DEC stage1_object_x          ; &24F9
-    LDA stage1_object_x          ; &24FB
-    CMP #&FA                     ; &24FD
-    BCC us1o4                    ; &24FF
-    LDA #&B4                     ; &2501
-    STA stage1_object_x          ; &2503
+    DEC stage1_object_x
+    DEC stage1_object_x
+    LDA stage1_object_x
+    CMP #&FA
+    BCC us1o4
+    LDA #&B4
+    STA stage1_object_x
 .us1o4
-    RTS                          ; &2505
+    RTS
 ; Entry: A is the vertical drawing offset and work_x/work_y identify the
 ;         object.
 ; Exit: draws the scripted object at that position.
 .draw_scripted_object_with_offset
-    PHA                          ; &2506
-    JSR calculate_screen_address ; &2507
-    LDA #<scripted_object_sprite ; &250A
-    STA scratch_ptr              ; &250C
-    LDA #>scripted_object_sprite ; &250E
-    STA scratch_ptr+1            ; &2510
-    PLA                          ; &2512
-    JMP draw_offset_16x16_sprite ; &2513
+    PHA
+    JSR calculate_screen_address
+    LDA #<scripted_object_sprite
+    STA scratch_ptr
+    LDA #>scripted_object_sprite
+    STA scratch_ptr+1
+    PLA
+    JMP draw_offset_16x16_sprite
 
 ; Graphics data.
 .scripted_object_sprite
@@ -3245,551 +3249,551 @@ ORG &0A00
 ;         position/frame.
 ; Exit: draws the effect sprite.
 .draw_stage2_effect
-    LDA #<stage2_effect_bitmap   ; &2596
-    STA scratch_ptr              ; &2598
-    LDA #>stage2_effect_bitmap   ; &259A
-    STA scratch_ptr+1            ; &259C
-    LDA stage2_effect_offset     ; &259E
+    LDA #<stage2_effect_bitmap
+    STA scratch_ptr
+    LDA #>stage2_effect_bitmap
+    STA scratch_ptr+1
+    LDA stage2_effect_offset
 ; A specifies how many scanlines to blank at the top of each sprite column.
 .draw_offset_16x16_sprite
-    STA scratch_b                ; &25A0
-    JSR dos16s1                  ; &25A2
+    STA scratch_b
+    JSR dos16s1
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
 .dos16s1
-    JSR dos16s2                  ; &25A5
+    JSR dos16s2
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
 .dos16s2
-    JSR dos16s3                  ; &25A8
+    JSR dos16s3
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
 .dos16s3
-    LDX #&00                     ; &25AB
-    LDY #&00                     ; &25AD
+    LDX #&00
+    LDY #&00
 .dos16s4
-    CPX scratch_b                ; &25AF
-    BCC dos16s5                  ; &25B1
-    LDA (scratch_ptr), Y          ; &25B3
-    INC scratch_ptr              ; &25B5
-    BNE dos16s6                  ; &25B7
-    INC scratch_ptr+1            ; &25B9
-    BNE dos16s6                  ; &25BB
+    CPX scratch_b
+    BCC dos16s5
+    LDA (scratch_ptr), Y
+    INC scratch_ptr
+    BNE dos16s6
+    INC scratch_ptr+1
+    BNE dos16s6
 .dos16s5
-    TYA                          ; &25BD
+    TYA
 .dos16s6
-    STA scratch_a                ; &25BE
-    LDA (screen_ptr), Y           ; &25C0
-    AND #&F0                     ; &25C2
-    ORA scratch_a                ; &25C4
-    STA (screen_ptr), Y           ; &25C6
-    INX                          ; &25C8
-    JSR advance_screen_scanline  ; &25C9
-    CPX #&10                     ; &25CC
-    BCC dos16s4                  ; &25CE
-    CLC                          ; &25D0
-    LDA scratch_b                ; &25D1
-    ADC scratch_ptr              ; &25D3
-    STA scratch_ptr              ; &25D5
-    BCC dos16s7                  ; &25D7
-    INC scratch_ptr+1            ; &25D9
+    STA scratch_a
+    LDA (screen_ptr), Y
+    AND #&F0
+    ORA scratch_a
+    STA (screen_ptr), Y
+    INX
+    JSR advance_screen_scanline
+    CPX #&10
+    BCC dos16s4
+    CLC
+    LDA scratch_b
+    ADC scratch_ptr
+    STA scratch_ptr
+    BCC dos16s7
+    INC scratch_ptr+1
 .dos16s7
-    JSR next_screen_column_after_16_scanlines ; &25DB
+    JSR next_screen_column_after_16_scanlines
 .dos16s8
-    RTS                          ; &25DE
+    RTS
 ; Entry: stage-2 effect position and animation state are set.
 ; Exit: advances the effect frame/direction and draws it.
 .update_stage2_effect
-    JSR calculate_screen_address ; &25DF
-    JSR draw_stage2_effect       ; &25E2
-    LDA stage2_effect_direction  ; &25E5
-    CLC                          ; &25E7
-    ADC stage2_effect_offset     ; &25E8
-    STA stage2_effect_offset     ; &25EA
-    BEQ us2e1                    ; &25EC
-    CMP #&0F                     ; &25EE
-    BNE dos16s8                  ; &25F0
-    LDA #&FF                     ; &25F2
-    STA stage2_effect_direction  ; &25F4
-    RTS                          ; &25F6
+    JSR calculate_screen_address
+    JSR draw_stage2_effect
+    LDA stage2_effect_direction
+    CLC
+    ADC stage2_effect_offset
+    STA stage2_effect_offset
+    BEQ us2e1
+    CMP #&0F
+    BNE dos16s8
+    LDA #&FF
+    STA stage2_effect_direction
+    RTS
 .us2e1
-    LDA #&01                     ; &25F7
-    STA stage2_effect_direction  ; &25F9
-    RTS                          ; &25FB
+    LDA #&01
+    STA stage2_effect_direction
+    RTS
 ; Entry: work_x/work_y identify the screen position.
 ; Exit: clears the low nibble for 16 scanlines and restores X.
 .clear_low_nibble_16_scanlines
-    TXA                          ; &25FC
-    PHA                          ; &25FD
-    JSR calculate_screen_address ; &25FE
-    LDX #&10                     ; &2601
-    LDY #&00                     ; &2603
+    TXA
+    PHA
+    JSR calculate_screen_address
+    LDX #&10
+    LDY #&00
 .cln16s1
-    LDA (screen_ptr), Y           ; &2605
-    AND #&F0                     ; &2607
-    STA (screen_ptr), Y           ; &2609
-    JSR advance_screen_scanline  ; &260B
-    DEX                          ; &260E
-    BNE cln16s1                  ; &260F
-    PLA                          ; &2611
-    TAX                          ; &2612
-    RTS                          ; &2613
+    LDA (screen_ptr), Y
+    AND #&F0
+    STA (screen_ptr), Y
+    JSR advance_screen_scanline
+    DEX
+    BNE cln16s1
+    PLA
+    TAX
+    RTS
 ; Clear eight byte-columns on each of two scanlines, preserving X.
 ; Entry: work_x/work_y identify the screen position.
 ; Exit: clears the low nibble across the two-line, eight-column region
 ;         and restores X.
 .clear_low_nibble_two_scanlines
-    TXA                          ; &2614
-    PHA                          ; &2615
-    JSR clear_low_nibble_two_scanlines_at_position ; &2616
-    PLA                          ; &2619
-    TAX                          ; &261A
-    RTS                          ; &261B
+    TXA
+    PHA
+    JSR clear_low_nibble_two_scanlines_at_position
+    PLA
+    TAX
+    RTS
 ; Entry: work_x/work_y identify the screen position.
 ; Exit: clears the low nibble across the two-line, eight-column region.
 .clear_low_nibble_two_scanlines_at_position
-    JSR calculate_screen_address ; &261C
-    JSR cln2sap1                 ; &261F
+    JSR calculate_screen_address
+    JSR cln2sap1
 ; Entry: screen_ptr addresses the region to clear.
 ; Exit: clears its low nibbles over two scanlines and eight columns.
 .cln2sap1
-    LDX #&08                     ; &2622
-    LDY #&00                     ; &2624
+    LDX #&08
+    LDY #&00
 .cln2sap2
-    LDA (screen_ptr), Y           ; &2626
-    AND #&F0                     ; &2628
-    STA (screen_ptr), Y           ; &262A
-    CLC                          ; &262C
-    LDA screen_ptr               ; &262D
-    ADC #&08                     ; &262F
-    STA screen_ptr               ; &2631
-    BCC cln2sap3                 ; &2633
-    INC screen_ptr+1             ; &2635
+    LDA (screen_ptr), Y
+    AND #&F0
+    STA (screen_ptr), Y
+    CLC
+    LDA screen_ptr
+    ADC #&08
+    STA screen_ptr
+    BCC cln2sap3
+    INC screen_ptr+1
 .cln2sap3
-    DEX                          ; &2637
-    BNE cln2sap2                 ; &2638
-    LDA screen_ptr               ; &263A
-    SEC                          ; &263C
-    SBC #&40                     ; &263D
-    STA screen_ptr               ; &263F
-    BCS advance_screen_scanline  ; &2641
-    DEC screen_ptr+1             ; &2643
+    DEX
+    BNE cln2sap2
+    LDA screen_ptr
+    SEC
+    SBC #&40
+    STA screen_ptr
+    BCS advance_screen_scanline
+    DEC screen_ptr+1
 ; Entry: screen_ptr addresses a screen byte.
 ; Exit: advances it to the next interleaved scanline at the same column.
 .advance_screen_scanline
-    INC screen_ptr               ; &2645
-    BNE ass1                     ; &2647
-    INC screen_ptr+1             ; &2649
+    INC screen_ptr
+    BNE ass1
+    INC screen_ptr+1
 .ass1
-    LDA #&07                     ; &264B
-    BIT screen_ptr               ; &264D
-    BNE ass2                     ; &264F
-    CLC                          ; &2651
-    LDA screen_ptr               ; &2652
-    ADC #<(screen_row_bytes - &08) ; &2654
-    STA screen_ptr               ; &2656
-    LDA screen_ptr+1             ; &2658
-    ADC #>(screen_row_bytes - &08) ; &265A
-    STA screen_ptr+1             ; &265C
+    LDA #&07
+    BIT screen_ptr
+    BNE ass2
+    CLC
+    LDA screen_ptr
+    ADC #<(screen_row_bytes - &08)
+    STA screen_ptr
+    LDA screen_ptr+1
+    ADC #>(screen_row_bytes - &08)
+    STA screen_ptr+1
 .ass2
-    RTS                          ; &265E
+    RTS
 .draw_player_sprite_and_collect_background
-    LDA #&00                     ; &265F
-    STA player_background_pixels ; &2661
-    JSR calculate_screen_address ; &2663
-    JSR dpsacb1                  ; &2666
+    LDA #&00
+    STA player_background_pixels
+    JSR calculate_screen_address
+    JSR dpsacb1
 ; Entry: screen_ptr and scratch_ptr describe the player sprite and
 ;         destination.
 ; Exit: draws sprite pixels and accumulates the covered background
 ;         pixels.
 .dpsacb1
-    JSR dpsacb2                  ; &2669
+    JSR dpsacb2
 ; Entry: screen_ptr and scratch_ptr describe the player sprite and
 ;         destination.
 ; Exit: draws sprite pixels and accumulates the covered background
 ;         pixels.
 .dpsacb2
-    LDX #&10                     ; &266C
-    LDY #&00                     ; &266E
+    LDX #&10
+    LDY #&00
 .dpsacb3
-    LDA (screen_ptr), Y           ; &2670
-    PHA                          ; &2672
-    ORA (scratch_ptr), Y          ; &2673
-    STA (screen_ptr), Y           ; &2675
-    PLA                          ; &2677
-    ORA player_background_pixels ; &2678
-    STA player_background_pixels ; &267A
-    INC scratch_ptr              ; &267C
-    BNE dpsacb4                  ; &267E
-    INC scratch_ptr+1            ; &2680
+    LDA (screen_ptr), Y
+    PHA
+    ORA (scratch_ptr), Y
+    STA (screen_ptr), Y
+    PLA
+    ORA player_background_pixels
+    STA player_background_pixels
+    INC scratch_ptr
+    BNE dpsacb4
+    INC scratch_ptr+1
 .dpsacb4
-    JSR advance_screen_scanline  ; &2682
-    DEX                          ; &2685
-    BNE dpsacb3                  ; &2686
-    JSR next_screen_column_after_16_scanlines ; &2688
-    LDA #&F0                     ; &268B
-    AND player_background_pixels ; &268D
-    STA player_background_pixels ; &268F
-    RTS                          ; &2691
+    JSR advance_screen_scanline
+    DEX
+    BNE dpsacb3
+    JSR next_screen_column_after_16_scanlines
+    LDA #&F0
+    AND player_background_pixels
+    STA player_background_pixels
+    RTS
 ; Entry: no arguments.
 ; Exit: writes the game palette to the video hardware.
 .set_game_palette
-    LDX #&0F                     ; &2692
+    LDX #&0F
 .sgp1
-    LDA game_palette_values, X   ; &2694
-    STA video_ula_palette        ; &2697
-    DEX                          ; &269A
-    BPL sgp1                     ; &269B
-    RTS                          ; &269D
+    LDA game_palette_values, X
+    STA video_ula_palette
+    DEX
+    BPL sgp1
+    RTS
 ; Entry: A selects the step style; work_x/work_y and width describe its
 ;         position.
 ; Exit: draws the step background.
 .draw_staircase_step_background
-    PHA                          ; &269E
-    PHA                          ; &269F
-    JSR calculate_screen_address ; &26A0
-    LDX #&10                     ; &26A3
-    LDY #&00                     ; &26A5
-    PLA                          ; &26A7
-    CMP #&02                     ; &26A8
-    BNE dssbg1                   ; &26AA
-    LDY #&20                     ; &26AC
+    PHA
+    PHA
+    JSR calculate_screen_address
+    LDX #&10
+    LDY #&00
+    PLA
+    CMP #&02
+    BNE dssbg1
+    LDY #&20
 .dssbg1
-    LDA staircase_step_background_tile, Y ; &26AE
-    STA (screen_ptr), Y           ; &26B1
-    INY                          ; &26B3
-    DEX                          ; &26B4
-    BNE dssbg1                   ; &26B5
-    LDA #&30                     ; &26B7
+    LDA staircase_step_background_tile, Y
+    STA (screen_ptr), Y
+    INY
+    DEX
+    BNE dssbg1
+    LDA #&30
 .dssbg2
-    LDX #&08                     ; &26B9
+    LDX #&08
 .dssbg3
-    STA (screen_ptr), Y           ; &26BB
-    INY                          ; &26BD
-    BNE dssbg4                   ; &26BE
-    INC screen_ptr+1             ; &26C0
+    STA (screen_ptr), Y
+    INY
+    BNE dssbg4
+    INC screen_ptr+1
 .dssbg4
-    DEX                          ; &26C2
-    BNE dssbg3                   ; &26C3
-    DEC staircase_step_width     ; &26C5
-    BNE dssbg2                   ; &26C7
-    PLA                          ; &26C9
-    CMP #&03                     ; &26CA
-    BNE dssbg5                   ; &26CC
-    LDX #&20                     ; &26CE
+    DEX
+    BNE dssbg3
+    DEC staircase_step_width
+    BNE dssbg2
+    PLA
+    CMP #&03
+    BNE dssbg5
+    LDX #&20
 .dssbg5
-    LDA staircase_step_end_tile, X ; &26D0
-    STA (screen_ptr), Y           ; &26D3
-    INY                          ; &26D5
-    BNE dssbg6                   ; &26D6
-    INC screen_ptr+1             ; &26D8
+    LDA staircase_step_end_tile, X
+    STA (screen_ptr), Y
+    INY
+    BNE dssbg6
+    INC screen_ptr+1
 .dssbg6
-    INX                          ; &26DA
-    TXA                          ; &26DB
-    AND #&10                     ; &26DC
-    BEQ dssbg5                   ; &26DE
-    RTS                          ; &26E0
+    INX
+    TXA
+    AND #&10
+    BEQ dssbg5
+    RTS
 ; Return the byte at scratch_ptr in A and advance the pointer.
 ; Entry: scratch_ptr addresses the next byte.
 ; Exit: returns that byte in A and advances scratch_ptr.
 .read_next_scratch_byte
-    LDY #&00                     ; &26E1
-    LDA (scratch_ptr), Y          ; &26E3
-    INC scratch_ptr              ; &26E5
-    BNE rnsb1                    ; &26E7
-    INC scratch_ptr+1            ; &26E9
+    LDY #&00
+    LDA (scratch_ptr), Y
+    INC scratch_ptr
+    BNE rnsb1
+    INC scratch_ptr+1
 .rnsb1
-    RTS                          ; &26EB
+    RTS
 ; Entry: Y is the step row and scratch_ptr addresses its data.
 ; Exit: consumes the record and draws or records the step.
 .process_staircase_step
-    STY work_y                   ; &26EC
-    JSR read_next_scratch_byte   ; &26EE
-    PHA                          ; &26F1
-    JSR read_next_scratch_byte   ; &26F2
-    STA work_x                   ; &26F5
-    JSR read_next_scratch_byte   ; &26F7
-    STA staircase_step_width     ; &26FA
-    PLA                          ; &26FC
-    BEQ pss3                     ; &26FD
-    CMP #&01                     ; &26FF
-    BEQ pss1                     ; &2701
-    CMP #&05                     ; &2703
-    BEQ pss3                     ; &2705
-    JSR draw_staircase_step_background ; &2707
-    BNE pss3                     ; &270A
+    STY work_y
+    JSR read_next_scratch_byte
+    PHA
+    JSR read_next_scratch_byte
+    STA work_x
+    JSR read_next_scratch_byte
+    STA staircase_step_width
+    PLA
+    BEQ pss3
+    CMP #&01
+    BEQ pss1
+    CMP #&05
+    BEQ pss3
+    JSR draw_staircase_step_background
+    BNE pss3
 .pss1
-    LDX staircase_step_count     ; &270C
-    LDA work_x                   ; &270E
-    STA &0580, X                  ; &2710
-    LDA work_y                   ; &2713
-    STA &0594, X                  ; &2715
-    LDA staircase_step_width     ; &2718
-    STA &05A8, X                  ; &271A
-    LDY #&01                     ; &271D
-    LDA #&04                     ; &271F
-    CMP current_stage            ; &2721
-    BNE pss2                     ; &2723
-    DEY                          ; &2725
-    DEY                          ; &2726
+    LDX staircase_step_count
+    LDA work_x
+    STA &0580, X
+    LDA work_y
+    STA &0594, X
+    LDA staircase_step_width
+    STA &05A8, X
+    LDY #&01
+    LDA #&04
+    CMP current_stage
+    BNE pss2
+    DEY
+    DEY
 .pss2
-    TYA                          ; &2727
-    STA &05BC, X                  ; &2728
-    INC staircase_step_count     ; &272B
+    TYA
+    STA &05BC, X
+    INC staircase_step_count
 .pss3
-    RTS                          ; &272D
+    RTS
 ; Entry: no arguments.
 ; Exit: sets the game palette/display and initializes staircase drawing
 ;         state.
 .prepare_stage_display
-    LDX #&0F                     ; &272E
+    LDX #&0F
 .psd1
-    TXA                          ; &2730
-    JSR shift_a_left_four        ; &2731
-    ORA #&07                     ; &2734
-    STA video_ula_palette        ; &2736
-    DEX                          ; &2739
-    BPL psd1                     ; &273A
-    JSR configure_display_and_clear_playfield ; &273C
-    LDX #&4F                     ; &273F
-    LDA #&00                     ; &2741
+    TXA
+    JSR shift_a_left_four
+    ORA #&07
+    STA video_ula_palette
+    DEX
+    BPL psd1
+    JSR configure_display_and_clear_playfield
+    LDX #&4F
+    LDA #&00
 .psd2
-    STA &0580, X                  ; &2743
-    DEX                          ; &2746
-    BPL psd2                     ; &2747
-    STA staircase_step_count     ; &2749
-    RTS                          ; &274B
+    STA &0580, X
+    DEX
+    BPL psd2
+    STA staircase_step_count
+    RTS
 ; Entry: scratch_ptr and the initial staircase row are set.
 ; Exit: processes three step records and advances scratch_ptr.
 .process_three_staircase_steps
-    LDX #&03                     ; &274C
+    LDX #&03
 .ptss1
-    TXA                          ; &274E
-    PHA                          ; &274F
-    LDY staircase_step_initial_y ; &2750
-    JSR process_staircase_step   ; &2752
-    PLA                          ; &2755
-    TAX                          ; &2756
-    DEX                          ; &2757
-    BNE ptss1                    ; &2758
-    RTS                          ; &275A
+    TXA
+    PHA
+    LDY staircase_step_initial_y
+    JSR process_staircase_step
+    PLA
+    TAX
+    DEX
+    BNE ptss1
+    RTS
 ; Entry: A is the screen row, X is the repeat count, and scratch_ptr
 ;         addresses the tile.
 ; Exit: draws the repeated tiles and advances screen_ptr.
 .repeat_32_byte_tile_on_screen_row
-    STA work_y                   ; &275B
-    LDA #&04                     ; &275D
-    STA work_x                   ; &275F
-    JSR calculate_screen_address ; &2761
+    STA work_y
+    LDA #&04
+    STA work_x
+    JSR calculate_screen_address
 .r32btosr1
-    LDY #&1F                     ; &2764
-    JSR copy_bytes_to_screen     ; &2766
-    LDA screen_ptr               ; &2769
-    CLC                          ; &276B
-    ADC #&20                     ; &276C
-    STA screen_ptr               ; &276E
-    BCC r32btosr2                ; &2770
-    INC screen_ptr+1             ; &2772
+    LDY #&1F
+    JSR copy_bytes_to_screen
+    LDA screen_ptr
+    CLC
+    ADC #&20
+    STA screen_ptr
+    BCC r32btosr2
+    INC screen_ptr+1
 .r32btosr2
-    DEX                          ; &2774
-    BNE r32btosr1                ; &2775
-    RTS                          ; &2777
+    DEX
+    BNE r32btosr1
+    RTS
 ; Entry: scratch_ptr and screen_ptr address source and destination.
 ; Exit: copies 16 bytes; the pointers are unchanged.
 .copy_16_bytes_to_screen
-    LDY #&0F                     ; &2778
+    LDY #&0F
 ; Copy Y+1 bytes (Y < &80) without advancing scratch_ptr or screen_ptr.
 ; Entry: scratch_ptr, screen_ptr, and Y (count minus one) define the
 ;         copy.
 ; Exit: copies Y+1 bytes; Y ends at &FF.
 .copy_bytes_to_screen
-    LDA (scratch_ptr), Y          ; &277A
-    STA (screen_ptr), Y           ; &277C
-    DEY                          ; &277E
-    BPL copy_bytes_to_screen     ; &277F
-    RTS                          ; &2781
+    LDA (scratch_ptr), Y
+    STA (screen_ptr), Y
+    DEY
+    BPL copy_bytes_to_screen
+    RTS
 ; Entry: stage background data is selected.
 ; Exit: draws the standard tiled stage background.
 .draw_standard_stage_background
-    LDX #&05                     ; &2782
-    LDY #&40                     ; &2784
+    LDX #&05
+    LDY #&40
 .dssb1
-    LDA #<stage_background_wide_tile_a ; &2786
-    STA scratch_ptr              ; &2788
-    LDA #>stage_background_wide_tile_a ; &278A
-    STA scratch_ptr+1            ; &278C
-    TXA                          ; &278E
-    PHA                          ; &278F
-    TYA                          ; &2790
-    PHA                          ; &2791
-    LDX #&13                     ; &2792
-    JSR repeat_32_byte_tile_on_screen_row ; &2794
-    LDA #<stage_background_narrow_tile ; &2797
-    STA scratch_ptr              ; &2799
-    LDA #>stage_background_narrow_tile ; &279B
-    STA scratch_ptr+1            ; &279D
-    JSR copy_16_bytes_to_screen  ; &279F
-    PLA                          ; &27A2
-    SEC                          ; &27A3
-    SBC #&08                     ; &27A4
-    TAY                          ; &27A6
-    PLA                          ; &27A7
-    TAX                          ; &27A8
-    DEX                          ; &27A9
-    BNE dssb1                    ; &27AA
-    LDA #<stage_background_wide_tile_b ; &27AC
-    STA scratch_ptr              ; &27AE
-    LDA #>stage_background_wide_tile_b ; &27B0
-    STA scratch_ptr+1            ; &27B2
-    TYA                          ; &27B4
-    LDX #&13                     ; &27B5
-    JSR repeat_32_byte_tile_on_screen_row ; &27B7
-    LDA #<stage_background_narrow_tile ; &27BA
-    STA scratch_ptr              ; &27BC
-    LDA #>stage_background_narrow_tile ; &27BE
-    STA scratch_ptr+1            ; &27C0
-    JSR copy_16_bytes_to_screen  ; &27C2
-    LDY #&0F                     ; &27C5
+    LDA #<stage_background_wide_tile_a
+    STA scratch_ptr
+    LDA #>stage_background_wide_tile_a
+    STA scratch_ptr+1
+    TXA
+    PHA
+    TYA
+    PHA
+    LDX #&13
+    JSR repeat_32_byte_tile_on_screen_row
+    LDA #<stage_background_narrow_tile
+    STA scratch_ptr
+    LDA #>stage_background_narrow_tile
+    STA scratch_ptr+1
+    JSR copy_16_bytes_to_screen
+    PLA
+    SEC
+    SBC #&08
+    TAY
+    PLA
+    TAX
+    DEX
+    BNE dssb1
+    LDA #<stage_background_wide_tile_b
+    STA scratch_ptr
+    LDA #>stage_background_wide_tile_b
+    STA scratch_ptr+1
+    TYA
+    LDX #&13
+    JSR repeat_32_byte_tile_on_screen_row
+    LDA #<stage_background_narrow_tile
+    STA scratch_ptr
+    LDA #>stage_background_narrow_tile
+    STA scratch_ptr+1
+    JSR copy_16_bytes_to_screen
+    LDY #&0F
 .dssb2
-    LDA stage_background_narrow_tile_a, Y ; &27C7
-    STA &5670, Y                  ; &27CA
-    LDA stage_background_narrow_tile_b, Y ; &27CD
-    STA &4790, Y                  ; &27D0
-    DEY                          ; &27D3
-    BPL dssb2                    ; &27D4
-    RTS                          ; &27D6
+    LDA stage_background_narrow_tile_a, Y
+    STA &5670, Y
+    LDA stage_background_narrow_tile_b, Y
+    STA &4790, Y
+    DEY
+    BPL dssb2
+    RTS
 ; Entry: current_stage and stage_set_index identify the level.
 ; Exit: initializes stage/player state and draws its initial score
 ;         display.
 .initialise_stage
-    LDA #&0F                     ; &27D7
-    LDX #&00                     ; &27D9
-    STX countdown_bcd_0          ; &27DB
-    STX countdown_bcd_2          ; &27DD
-    LDY #&00                     ; &27DF
-    JSR OSBYTE                   ; &27E1  &0F: flush all buffers
-    JSR queue_stage_start_sound_effects ; &27E4
-    LDA current_stage            ; &27E7
-    CLC                          ; &27E9
-    ADC stage_set_index          ; &27EA
-    JSR shift_a_left_four        ; &27EC
-    STA countdown_bcd_1          ; &27EF
-    LDA #&FF                     ; &27F1
-    STA player_animation_offset  ; &27F3
-    LDA #&04                     ; &27F5
-    STA player_x                 ; &27F7
-    LDA #&B4                     ; &27F9
-    STA player_y                 ; &27FB
-    LDA #&A0                     ; &27FD
-    STA stage1_object_x          ; &27FF
-    LDA current_stage            ; &2801
-    ORA #&30                     ; &2803
-    TAY                          ; &2805
-    JSR speak_character_if_enabled ; &2806
-    LDA current_stage            ; &2809
-    ASL A                        ; &280B
-    TAY                          ; &280C
-    LDA stairs_layout_pointers-2, Y ; &280D
-    STA scratch_ptr              ; &2810
-    LDA stairs_layout_pointers-1, Y ; &2812
-    STA scratch_ptr+1            ; &2815
-    JSR prepare_stage_display    ; &2817
-    LDA #&C0                     ; &281A
-    STA staircase_step_initial_y ; &281C
-    LDA #&01                     ; &281E
-    STA stage2_effect_direction  ; &2820
-    LDA #&00                     ; &2822
-    STA stage2_effect_offset     ; &2824
-    LDX #&10                     ; &2826
+    LDA #&0F
+    LDX #&00
+    STX countdown_bcd_0
+    STX countdown_bcd_2
+    LDY #&00
+    JSR OSBYTE ; &0F: flush all buffers
+    JSR queue_stage_start_sound_effects
+    LDA current_stage
+    CLC
+    ADC stage_set_index
+    JSR shift_a_left_four
+    STA countdown_bcd_1
+    LDA #&FF
+    STA player_animation_offset
+    LDA #&04
+    STA player_x
+    LDA #&B4
+    STA player_y
+    LDA #&A0
+    STA stage1_object_x
+    LDA current_stage
+    ORA #&30
+    TAY
+    JSR speak_character_if_enabled
+    LDA current_stage
+    ASL A
+    TAY
+    LDA stairs_layout_pointers-2, Y
+    STA scratch_ptr
+    LDA stairs_layout_pointers-1, Y
+    STA scratch_ptr+1
+    JSR prepare_stage_display
+    LDA #&C0
+    STA staircase_step_initial_y
+    LDA #&01
+    STA stage2_effect_direction
+    LDA #&00
+    STA stage2_effect_offset
+    LDX #&10
 .is1
-    TXA                          ; &2828
-    PHA                          ; &2829
-    JSR process_three_staircase_steps ; &282A
-    PLA                          ; &282D
-    TAX                          ; &282E
-    LDA staircase_step_initial_y ; &282F
-    SEC                          ; &2831
-    SBC #&08                     ; &2832
-    STA staircase_step_initial_y ; &2834
-    DEX                          ; &2836
-    BNE is1                      ; &2837
-    LDA scratch_ptr              ; &2839
-    PHA                          ; &283B
-    LDA scratch_ptr+1            ; &283C
-    PHA                          ; &283E
-    LDA current_stage            ; &283F
-    CMP #&04                     ; &2841
-    BNE is2                      ; &2843
-    LDA #&30                     ; &2845
-    JSR draw_stage4_background   ; &2847
-    JMP is3                      ; &284A
+    TXA
+    PHA
+    JSR process_three_staircase_steps
+    PLA
+    TAX
+    LDA staircase_step_initial_y
+    SEC
+    SBC #&08
+    STA staircase_step_initial_y
+    DEX
+    BNE is1
+    LDA scratch_ptr
+    PHA
+    LDA scratch_ptr+1
+    PHA
+    LDA current_stage
+    CMP #&04
+    BNE is2
+    LDA #&30
+    JSR draw_stage4_background
+    JMP is3
 .is2
-    JSR draw_standard_stage_background ; &284D
+    JSR draw_standard_stage_background
 .is3
-    JSR draw_status_panel_bitmaps ; &2850
-    PLA                          ; &2853
-    STA scratch_ptr+1            ; &2854
-    PLA                          ; &2856
-    STA scratch_ptr              ; &2857
-    LDY #&07                     ; &2859
+    JSR draw_status_panel_bitmaps
+    PLA
+    STA scratch_ptr+1
+    PLA
+    STA scratch_ptr
+    LDY #&07
 .is4
-    LDA (scratch_ptr), Y          ; &285B
-    STA &05FB, Y                  ; &285D
-    DEY                          ; &2860
-    BPL is4                      ; &2861
-    LDA current_stage            ; &2863
-    CMP #&04                     ; &2865
-    BEQ is5                      ; &2867
-    JSR draw_stage_background_feature_if_present ; &2869
-    JSR draw_stage_background_feature_if_present ; &286C
-    JSR draw_stage_background_feature_if_present ; &286F
+    LDA (scratch_ptr), Y
+    STA &05FB, Y
+    DEY
+    BPL is4
+    LDA current_stage
+    CMP #&04
+    BEQ is5
+    JSR draw_stage_background_feature_if_present
+    JSR draw_stage_background_feature_if_present
+    JSR draw_stage_background_feature_if_present
 .is5
-    LDX current_stage            ; &2872
-    DEX                          ; &2874
-    BNE is6                      ; &2875
+    LDX current_stage
+    DEX
+    BNE is6
 .is6
-    DEX                          ; &2877
-    BNE is7                      ; &2878
+    DEX
+    BNE is7
 .is7
-    DEX                          ; &287A
-    BNE is8                      ; &287B
-    JSR initialise_stage3_object ; &287D
+    DEX
+    BNE is8
+    JSR initialise_stage3_object
 .is8
-    DEX                          ; &2880
-    BNE is9                      ; &2881
-    JSR initialise_stage4_effect ; &2883
-    JSR reset_stage4_object_if_due ; &2886
+    DEX
+    BNE is9
+    JSR initialise_stage4_effect
+    JSR reset_stage4_object_if_due
 .is9
-    JSR draw_stage_items         ; &2889
-    JSR draw_lives_remaining     ; &288C
-    JSR set_game_palette         ; &288F
-    LDA #&00                     ; &2892
-    JMP add_score_and_display    ; &2894
+    JSR draw_stage_items
+    JSR draw_lives_remaining
+    JSR set_game_palette
+    LDA #&00
+    JMP add_score_and_display
 ; Entry: scratch_ptr addresses the next feature byte.
 ; Exit: consumes it and draws the feature unless it is the
 ;         absent-feature marker.
 .draw_stage_background_feature_if_present
-    JSR read_next_scratch_byte   ; &2897
-    CMP #&FF                     ; &289A
-    BEQ dsbfip1                  ; &289C
-    JMP draw_stage_background_feature ; &289E
+    JSR read_next_scratch_byte
+    CMP #&FF
+    BEQ dsbfip1
+    JMP draw_stage_background_feature
 .dsbfip1
-    RTS                          ; &28A1
+    RTS
 ; Entry: A is the BCD increment and X is the repetition count.
 ; Exit: applies the increment and refreshes the displayed score each
 ;         time.
 .add_score_repeated
-    STA scratch_a                ; &28A2
-    STX scratch_b                ; &28A4
+    STA scratch_a
+    STX scratch_b
 .asr1
-    LDA scratch_a                ; &28A6
-    JSR add_score_and_display    ; &28A8
-    DEC scratch_b                ; &28AB
-    BNE asr1                     ; &28AD
-    RTS                          ; &28AF
+    LDA scratch_a
+    JSR add_score_and_display
+    DEC scratch_b
+    BNE asr1
+    RTS
 
 ; One-based level pointers into the stairs layouts; levels 1 and 4 share
 ; the first stream. Lookups use this table's base -2/-1.
@@ -3798,459 +3802,459 @@ ORG &0A00
 ; Entry: no arguments.
 ; Exit: copies the status-panel bitmaps to their screen locations.
 .draw_status_panel_bitmaps
-    LDY #&7F                     ; &28B8
+    LDY #&7F
 .dspb1
-    LDA status_panel_bitmap_a, Y ; &28BA
-    STA &4290, Y                  ; &28BD
-    LDA status_panel_bitmap_b, Y ; &28C0
-    STA &43C0, Y                  ; &28C3
-    DEY                          ; &28C6
-    BPL dspb1                    ; &28C7
-    RTS                          ; &28C9
+    LDA status_panel_bitmap_a, Y
+    STA &4290, Y
+    LDA status_panel_bitmap_b, Y
+    STA &43C0, Y
+    DEY
+    BPL dspb1
+    RTS
 ; Entry: A is a packed BCD score increment.
 ; Exit: updates the score and redraws it; decimal mode is cleared.
 .add_score_and_display
-    SED                          ; &28CA
-    ADC score_bcd_0              ; &28CB
-    STA score_bcd_0              ; &28CD
-    LDX #&00                     ; &28CF
+    SED
+    ADC score_bcd_0
+    STA score_bcd_0
+    LDX #&00
 .asad1
-    INX                          ; &28D1
-    LDA #&00                     ; &28D2
-    ADC score_bcd_0, X            ; &28D4
-    STA score_bcd_0, X            ; &28D6
-    BCS asad1                    ; &28D8
-    CLD                          ; &28DA
-    LDA #<&4310                  ; &28DB
-    STA screen_ptr               ; &28DD
-    LDA #>&4310                  ; &28DF
-    STA screen_ptr+1             ; &28E1
-    LDA score_bcd_2              ; &28E3
-    JSR draw_bcd_byte            ; &28E5
-    LDA score_bcd_1              ; &28E8
-    JSR draw_bcd_byte            ; &28EA
-    LDA score_bcd_0              ; &28ED
+    INX
+    LDA #&00
+    ADC score_bcd_0, X
+    STA score_bcd_0, X
+    BCS asad1
+    CLD
+    LDA #<&4310
+    STA screen_ptr
+    LDA #>&4310
+    STA screen_ptr+1
+    LDA score_bcd_2
+    JSR draw_bcd_byte
+    LDA score_bcd_1
+    JSR draw_bcd_byte
+    LDA score_bcd_0
 ; Entry: A is a packed BCD byte and screen_ptr is the display location.
 ; Exit: draws both digits and advances screen_ptr.
 .draw_bcd_byte
-    PHA                          ; &28EF
-    JSR draw_bcd_digit           ; &28F0
-    PLA                          ; &28F3
-    ASL A                        ; &28F4
-    ASL A                        ; &28F5
-    ASL A                        ; &28F6
-    ASL A                        ; &28F7
+    PHA
+    JSR draw_bcd_digit
+    PLA
+    ASL A
+    ASL A
+    ASL A
+    ASL A
 ; Entry: A contains the digit in its high nibble and screen_ptr is the
 ;         destination.
 ; Exit: draws the glyph and advances screen_ptr.
 .draw_bcd_digit
-    AND #&F0                     ; &28F8
-    TAX                          ; &28FA
-    LDY #&00                     ; &28FB
+    AND #&F0
+    TAX
+    LDY #&00
 .dbd1
-    LDA score_digit_bitmap_table, X ; &28FD
-    STA (screen_ptr), Y           ; &2900
-    INX                          ; &2902
-    INY                          ; &2903
-    CPY #&10                     ; &2904
-    BCC dbd1                     ; &2906
-    LDA #&18                     ; &2908
-    CLC                          ; &290A
-    ADC screen_ptr               ; &290B
-    STA screen_ptr               ; &290D
-    BCC dbd2                     ; &290F
-    INC screen_ptr+1             ; &2911
+    LDA score_digit_bitmap_table, X
+    STA (screen_ptr), Y
+    INX
+    INY
+    CPY #&10
+    BCC dbd1
+    LDA #&18
+    CLC
+    ADC screen_ptr
+    STA screen_ptr
+    BCC dbd2
+    INC screen_ptr+1
 .dbd2
-    RTS                          ; &2913
+    RTS
 .update_countdown
-    PHP                          ; &2914
-    SED                          ; &2915
-    LDA countdown_bcd_0          ; &2916
-    SEC                          ; &2918
-    SBC #&01                     ; &2919
-    STA countdown_bcd_0          ; &291B
-    LDA countdown_bcd_1          ; &291D
-    SBC #&00                     ; &291F
-    STA countdown_bcd_1          ; &2921
-    LDA countdown_bcd_2          ; &2923
-    SBC #&00                     ; &2925
-    STA countdown_bcd_2          ; &2927
-    PLP                          ; &2929
-    LDA #<&4440                  ; &292A
-    STA screen_ptr               ; &292C
-    LDA #>&4440                  ; &292E
-    STA screen_ptr+1             ; &2930
-    LDA countdown_bcd_2          ; &2932
-    JSR draw_bcd_byte            ; &2934
-    LDA countdown_bcd_1          ; &2937
-    JSR draw_bcd_byte            ; &2939
-    LDA countdown_bcd_0          ; &293C
-    JMP draw_bcd_byte            ; &293E
+    PHP
+    SED
+    LDA countdown_bcd_0
+    SEC
+    SBC #&01
+    STA countdown_bcd_0
+    LDA countdown_bcd_1
+    SBC #&00
+    STA countdown_bcd_1
+    LDA countdown_bcd_2
+    SBC #&00
+    STA countdown_bcd_2
+    PLP
+    LDA #<&4440
+    STA screen_ptr
+    LDA #>&4440
+    STA screen_ptr+1
+    LDA countdown_bcd_2
+    JSR draw_bcd_byte
+    LDA countdown_bcd_1
+    JSR draw_bcd_byte
+    LDA countdown_bcd_0
+    JMP draw_bcd_byte
 .draw_stage_background_feature
-    STA work_x                   ; &2941
-    LDA #&28                     ; &2943
-    STA work_y                   ; &2945
-    JSR calculate_screen_address ; &2947
-    LDY #&3F                     ; &294A
+    STA work_x
+    LDA #&28
+    STA work_y
+    JSR calculate_screen_address
+    LDY #&3F
 .dsbf1
-    LDA stage_background_feature_bitmap, Y ; &294C
-    STA (screen_ptr), Y           ; &294F
-    DEY                          ; &2951
-    BPL dsbf1                    ; &2952
-    LDX #&03                     ; &2954
+    LDA stage_background_feature_bitmap, Y
+    STA (screen_ptr), Y
+    DEY
+    BPL dsbf1
+    LDX #&03
 .dsbf2
-    JSR advance_screen_character_row ; &2956
-    LDY #&00                     ; &2959
+    JSR advance_screen_character_row
+    LDY #&00
 .dsbf3
-    LDA stage_background_narrow_tile, Y ; &295B
-    STA (screen_ptr), Y           ; &295E
-    INY                          ; &2960
-    CPY #&10                     ; &2961
-    BCC dsbf3                    ; &2963
-    LDA #&00                     ; &2965
+    LDA stage_background_narrow_tile, Y
+    STA (screen_ptr), Y
+    INY
+    CPY #&10
+    BCC dsbf3
+    LDA #&00
 .dsbf4
-    STA (screen_ptr), Y           ; &2967
-    INY                          ; &2969
-    CPY #&40                     ; &296A
-    BCC dsbf4                    ; &296C
-    DEX                          ; &296E
-    BNE dsbf2                    ; &296F
-    RTS                          ; &2971
+    STA (screen_ptr), Y
+    INY
+    CPY #&40
+    BCC dsbf4
+    DEX
+    BNE dsbf2
+    RTS
 ; Entry: no arguments.
 ; Exit: samples keyboard/joystick controls and updates control_state.
 .read_controls
-    LDA #&00                     ; &2972
-    STA control_state            ; &2974
-    LDX #&06                     ; &2976
+    LDA #&00
+    STA control_state
+    LDX #&06
 .rct1
-    TXA                          ; &2978
-    PHA                          ; &2979
-    LDA key_up, X                 ; &297A  X also selects other control keys
-    TAX                          ; &297C
-    LDY #&FF                     ; &297D
-    LDA #&81                     ; &297F
-    JSR OSBYTE                   ; &2981  &81: test a particular key
-    TYA                          ; &2984
-    ROL A                        ; &2985
-    ROL control_state            ; &2986
-    PLA                          ; &2988
-    TAX                          ; &2989
-    DEX                          ; &298A
-    BMI rct2                     ; &298B
-    CPX #&04                     ; &298D
-    BCS rct1                     ; &298F
-    LDA control_selection        ; &2991
-    BNE rct3                     ; &2993
-    TXA                          ; &2995
-    BPL rct1                     ; &2996
+    TXA
+    PHA
+    LDA key_up, X ; X also selects other control keys
+    TAX
+    LDY #&FF
+    LDA #&81
+    JSR OSBYTE ; &81: test a particular key
+    TYA
+    ROL A
+    ROL control_state
+    PLA
+    TAX
+    DEX
+    BMI rct2
+    CPX #&04
+    BCS rct1
+    LDA control_selection
+    BNE rct3
+    TXA
+    BPL rct1
 .rct2
-    RTS                          ; &2998
+    RTS
 .rct3
-    ASL A                        ; &2999
-    PHA                          ; &299A
-    TAX                          ; &299B
-    LDA #&80                     ; &299C
-    LDY #&00                     ; &299E
-    JSR OSBYTE                   ; &29A0  &80: read an ADC channel
-    STY joystick_y_high          ; &29A3
-    PLA                          ; &29A5
-    TAX                          ; &29A6
-    DEX                          ; &29A7
-    LDA #&80                     ; &29A8
-    LDY #&00                     ; &29AA
-    JSR OSBYTE                   ; &29AC  &80: read an ADC channel
-    STY joystick_x_high          ; &29AF
-    LDA #&32                     ; &29B1
-    CMP joystick_x_high          ; &29B3
-    ROL control_state            ; &29B5
-    LDA joystick_x_high          ; &29B7
-    CMP #&CD                     ; &29B9
-    ROL control_state            ; &29BB
-    LDA #&32                     ; &29BD
-    CMP joystick_y_high          ; &29BF
-    ROL control_state            ; &29C1
-    LDA joystick_y_high          ; &29C3
-    CMP #&CD                     ; &29C5
-    ROL control_state            ; &29C7
-    RTS                          ; &29C9
+    ASL A
+    PHA
+    TAX
+    LDA #&80
+    LDY #&00
+    JSR OSBYTE ; &80: read an ADC channel
+    STY joystick_y_high
+    PLA
+    TAX
+    DEX
+    LDA #&80
+    LDY #&00
+    JSR OSBYTE ; &80: read an ADC channel
+    STY joystick_x_high
+    LDA #&32
+    CMP joystick_x_high
+    ROL control_state
+    LDA joystick_x_high
+    CMP #&CD
+    ROL control_state
+    LDA #&32
+    CMP joystick_y_high
+    ROL control_state
+    LDA joystick_y_high
+    CMP #&CD
+    ROL control_state
+    RTS
 ; Entry: no arguments.
 ; Exit: processes the current controls; quit may transfer to the main
 ;         menu instead of returning.
 .handle_controls
-    JSR read_controls            ; &29CA
-    LDA #&81                     ; &29CD
-    LDX key_pause                ; &29CF
-    LDY #&FF                     ; &29D1
-    JSR OSBYTE                   ; &29D3  &81: test a particular key
-    CPX #&FF                     ; &29D6
-    BNE hc2                      ; &29D8
+    JSR read_controls
+    LDA #&81
+    LDX key_pause
+    LDY #&FF
+    JSR OSBYTE ; &81: test a particular key
+    CPX #&FF
+    BNE hc2
 
 ; Pause loop
 
 .hc1
-    JSR read_controls            ; &29DA
-    LDA control_state            ; &29DD
-    BEQ hc1                      ; &29DF
+    JSR read_controls
+    LDA control_state
+    BEQ hc1
 
 .hc2
-    LDA #control_sound_on        ; &29E1
-    BIT control_state            ; &29E3
-    BEQ hc3                      ; &29E5
-    LDA #&D2                     ; &29E7
-    LDX #&00                     ; &29E9
-    LDY #&00                     ; &29EB
-    JSR OSBYTE                   ; &29ED  &D2: enable sound
-    JMP queue_stage_start_sound_effects ; &29F0
+    LDA #control_sound_on
+    BIT control_state
+    BEQ hc3
+    LDA #&D2
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &D2: enable sound
+    JMP queue_stage_start_sound_effects
 .hc3
-    LDA #control_sound_off       ; &29F3
-    BIT control_state            ; &29F5
-    BEQ hc4                      ; &29F7
-    LDA #&D2                     ; &29F9
-    LDX #&01                     ; &29FB
-    LDY #&00                     ; &29FD
-    JSR OSBYTE                   ; &29FF  &D2: suppress sound
-    LDA #&0F                     ; &2A02
-    LDX #&00                     ; &2A04
-    JSR OSBYTE                   ; &2A06  &0F: flush all buffers
+    LDA #control_sound_off
+    BIT control_state
+    BEQ hc4
+    LDA #&D2
+    LDX #&01
+    LDY #&00
+    JSR OSBYTE ; &D2: suppress sound
+    LDA #&0F
+    LDX #&00
+    JSR OSBYTE ; &0F: flush all buffers
 .hc4
-    LDA #control_quit            ; &2A09
-    BIT control_state            ; &2A0B
-    BEQ hc5                      ; &2A0D
-    JSR restore_system_irq       ; &2A0F
-    LDA #&7E                     ; &2A12
-    LDX #&00                     ; &2A14
-    LDY #&00                     ; &2A16
-    JSR OSBYTE                   ; &2A18  &7E: acknowledge Escape
-    JMP return_to_main_menu      ; &2A1B
+    LDA #control_quit
+    BIT control_state
+    BEQ hc5
+    JSR restore_system_irq
+    LDA #&7E
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &7E: acknowledge Escape
+    JMP return_to_main_menu
 .hc5
-    RTS                          ; &2A1E
+    RTS
 ; Entry: A selects the sprite and player_x/player_y give its position.
 ; Exit: selects and draws the sprite, collecting background pixels.
 .draw_player_sprite
-    JSR shift_a_left_four        ; &2A1F
-    LDX #&00                     ; &2A22
-    STX scratch_ptr+1            ; &2A24
-    ASL A                        ; &2A26
-    ROL scratch_ptr+1            ; &2A27
-    ASL A                        ; &2A29
-    ROL scratch_ptr+1            ; &2A2A
-    STA scratch_ptr              ; &2A2C
-    CLC                          ; &2A2E
-    ADC #<player_sprite_table   ; &2A2F
-    STA scratch_ptr              ; &2A31
-    STA player_sprite_data       ; &2A33
-    LDA scratch_ptr+1            ; &2A35
-    ADC #>player_sprite_table   ; &2A37
-    STA scratch_ptr+1            ; &2A39
-    STA player_sprite_data+1     ; &2A3B
-    LDA player_x                 ; &2A3D
-    STA work_x                   ; &2A3F
-    LDA player_y                 ; &2A41
-    STA work_y                   ; &2A43
-    JMP draw_player_sprite_and_collect_background ; &2A45
+    JSR shift_a_left_four
+    LDX #&00
+    STX scratch_ptr+1
+    ASL A
+    ROL scratch_ptr+1
+    ASL A
+    ROL scratch_ptr+1
+    STA scratch_ptr
+    CLC
+    ADC #<player_sprite_table
+    STA scratch_ptr
+    STA player_sprite_data
+    LDA scratch_ptr+1
+    ADC #>player_sprite_table
+    STA scratch_ptr+1
+    STA player_sprite_data+1
+    LDA player_x
+    STA work_x
+    LDA player_y
+    STA work_y
+    JMP draw_player_sprite_and_collect_background
 ; X/Y specify the position; carry clear means Y contains a matching type.
 ; Entry: X/Y give the test position.
 ; Exit: carry clear and Y is the matching step type; carry set means no
 ;         match.
 .find_staircase_step_at_position
-    TXA                          ; &2A48
-    CLC                          ; &2A49
-    ADC #&04                     ; &2A4A
-    STA scratch_a                ; &2A4C
-    STY scratch_b                ; &2A4E
-    LDA current_stage            ; &2A50
-    ASL A                        ; &2A52
-    TAY                          ; &2A53
-    LDA stairs_layout_pointers-2, Y ; &2A54
-    STA scratch_ptr              ; &2A57
-    LDA stairs_layout_pointers-1, Y ; &2A59
-    STA scratch_ptr+1            ; &2A5C
-    SEC                          ; &2A5E
-    LDA #&B8                     ; &2A5F
-    SBC scratch_b                ; &2A61
-    AND #&F8                     ; &2A63
-    STA scratch_b                ; &2A65
-    LSR A                        ; &2A67
-    LSR A                        ; &2A68
-    LSR A                        ; &2A69
-    CLC                          ; &2A6A
-    ADC scratch_b                ; &2A6B
-    TAY                          ; &2A6D
-    LDX #&00                     ; &2A6E
+    TXA
+    CLC
+    ADC #&04
+    STA scratch_a
+    STY scratch_b
+    LDA current_stage
+    ASL A
+    TAY
+    LDA stairs_layout_pointers-2, Y
+    STA scratch_ptr
+    LDA stairs_layout_pointers-1, Y
+    STA scratch_ptr+1
+    SEC
+    LDA #&B8
+    SBC scratch_b
+    AND #&F8
+    STA scratch_b
+    LSR A
+    LSR A
+    LSR A
+    CLC
+    ADC scratch_b
+    TAY
+    LDX #&00
 .fssap1
-    LDA (scratch_ptr), Y          ; &2A70
-    STA &05E4, X                  ; &2A72
-    INY                          ; &2A75
-    INX                          ; &2A76
-    CPX #&09                     ; &2A77
-    BCC fssap1                   ; &2A79
-    LDX #&00                     ; &2A7B
+    LDA (scratch_ptr), Y
+    STA &05E4, X
+    INY
+    INX
+    CPX #&09
+    BCC fssap1
+    LDX #&00
 .fssap2
-    LDA &05E4, X                  ; &2A7D
-    TAY                          ; &2A80
-    BEQ fssap4                   ; &2A81
-    LDA &05E5, X                  ; &2A83
-    CMP scratch_a                ; &2A86
-    BCS fssap4                   ; &2A88
-    LDA #&04                     ; &2A8A
-    CLC                          ; &2A8C
-    ADC &05E6, X                  ; &2A8D
-    ASL A                        ; &2A90
-    ADC &05E5, X                  ; &2A91
-    CMP scratch_a                ; &2A94
-    BCC fssap4                   ; &2A96
-    CPY #&01                     ; &2A98
-    BEQ fssap3                   ; &2A9A
-    CPY #&05                     ; &2A9C
+    LDA &05E4, X
+    TAY
+    BEQ fssap4
+    LDA &05E5, X
+    CMP scratch_a
+    BCS fssap4
+    LDA #&04
+    CLC
+    ADC &05E6, X
+    ASL A
+    ADC &05E5, X
+    CMP scratch_a
+    BCC fssap4
+    CPY #&01
+    BEQ fssap3
+    CPY #&05
 .fssap3
-    CLC                          ; &2A9E
-    RTS                          ; &2A9F
+    CLC
+    RTS
 .fssap4
-    INX                          ; &2AA0
-    INX                          ; &2AA1
-    INX                          ; &2AA2
-    CPX #&09                     ; &2AA3
-    BCC fssap2                   ; &2AA5
-    RTS                          ; &2AA7
+    INX
+    INX
+    INX
+    CPX #&09
+    BCC fssap2
+    RTS
 ; Entry: player position, controls, and animation state are current.
 ; Exit: updates player movement/state and redraws the player.
 .update_player
-    LDA player_x                 ; &2AA8
-    STA previous_player_x        ; &2AAA
-    LDA player_y                 ; &2AAC
-    STA previous_player_y        ; &2AAE
-    JSR get_player_environment   ; &2AB0
-    STA player_environment_type  ; &2AB3
-    LDY player_animation_offset  ; &2AB5
-    CPY #&FF                     ; &2AB7
-    BNE up10                     ; &2AB9
+    LDA player_x
+    STA previous_player_x
+    LDA player_y
+    STA previous_player_y
+    JSR get_player_environment
+    STA player_environment_type
+    LDY player_animation_offset
+    CPY #&FF
+    BNE up10
 .up1
-    LDA player_y                 ; &2ABB
-    CMP #&3C                     ; &2ABD
-    BCS up2                      ; &2ABF
-    INC player_y                 ; &2AC1
-    BNE up4                      ; &2AC3
+    LDA player_y
+    CMP #&3C
+    BCS up2
+    INC player_y
+    BNE up4
 .up2
-    LDX #&07                     ; &2AC5
+    LDX #&07
 .up3
-    LDA control_state            ; &2AC7
-    AND movement_direction_masks, X ; &2AC9
-    CMP movement_direction_masks, X ; &2ACC
-    BEQ up6                      ; &2ACF
-    DEX                          ; &2AD1
-    BPL up3                      ; &2AD2
+    LDA control_state
+    AND movement_direction_masks, X
+    CMP movement_direction_masks, X
+    BEQ up6
+    DEX
+    BPL up3
 .up4
-    JSR adjust_player_y_for_environment ; &2AD4
-    JSR check_sprite_collision   ; &2AD7
-    LDA #&00                     ; &2ADA
-    JMP draw_player_sprite       ; &2ADC
+    JSR adjust_player_y_for_environment
+    JSR check_sprite_collision
+    LDA #&00
+    JMP draw_player_sprite
 .up5
-    PLA                          ; &2ADF
-    LDX #&01                     ; &2AE0
-    BNE up3                      ; &2AE2
+    PLA
+    LDX #&01
+    BNE up3
 .up6
-    LDA player_environment_type  ; &2AE4
-    STA movement_start_environment ; &2AE6
-    LDY player_movement_environment_lookup, X ; &2AE8
-    BEQ up9                      ; &2AEB
-    TXA                          ; &2AED
-    PHA                          ; &2AEE
-    CPY #&01                     ; &2AEF
-    BNE up7                      ; &2AF1
-    LDA player_environment_type  ; &2AF3
-    CMP #&02                     ; &2AF5
-    BEQ up8                      ; &2AF7
-    LDA #&FB                     ; &2AF9
-    JSR get_player_environment_at_y_offset ; &2AFB
-    CMP #&02                     ; &2AFE
-    BNE up8                      ; &2B00
-    LDA frame_count              ; &2B02
-    AND #&0F                     ; &2B04
-    CMP #&0C                     ; &2B06
-    BEQ up8                      ; &2B08
-    PLA                          ; &2B0A
-    JMP up4                      ; &2B0B
+    LDA player_environment_type
+    STA movement_start_environment
+    LDY player_movement_environment_lookup, X
+    BEQ up9
+    TXA
+    PHA
+    CPY #&01
+    BNE up7
+    LDA player_environment_type
+    CMP #&02
+    BEQ up8
+    LDA #&FB
+    JSR get_player_environment_at_y_offset
+    CMP #&02
+    BNE up8
+    LDA frame_count
+    AND #&0F
+    CMP #&0C
+    BEQ up8
+    PLA
+    JMP up4
 .up7
-    LDA player_environment_type  ; &2B0E
-    CMP #&02                     ; &2B10
-    BEQ up5                      ; &2B12
-    LDA #&05                     ; &2B14
-    JSR get_player_environment_at_y_offset ; &2B16
-    CMP #&02                     ; &2B19
-    BNE up8                      ; &2B1B
-    LDA frame_count              ; &2B1D
-    AND #&0F                     ; &2B1F
-    CMP #&0C                     ; &2B21
-    BEQ up8                      ; &2B23
-    PLA                          ; &2B25
-    JMP up4                      ; &2B26
+    LDA player_environment_type
+    CMP #&02
+    BEQ up5
+    LDA #&05
+    JSR get_player_environment_at_y_offset
+    CMP #&02
+    BNE up8
+    LDA frame_count
+    AND #&0F
+    CMP #&0C
+    BEQ up8
+    PLA
+    JMP up4
 .up8
-    PLA                          ; &2B29
-    TAX                          ; &2B2A
+    PLA
+    TAX
 .up9
-    LDY player_animation_offsets, X ; &2B2B
-    STY player_animation_offset  ; &2B2E
+    LDY player_animation_offsets, X
+    STY player_animation_offset
 .up10
-    JSR stop_player_animation_if_needed ; &2B30
-    CMP #&FF                     ; &2B33
-    BEQ up1                      ; &2B35
-    LDA player_animation_sequences, Y ; &2B37
-    BPL up12                     ; &2B3A
-    LDA player_animation_sequences-1, Y ; &2B3C
-    STA player_animation_offset  ; &2B3F
-    CMP #&FF                     ; &2B41
-    BNE up11                     ; &2B43
-    JMP up1                      ; &2B45
+    JSR stop_player_animation_if_needed
+    CMP #&FF
+    BEQ up1
+    LDA player_animation_sequences, Y
+    BPL up12
+    LDA player_animation_sequences-1, Y
+    STA player_animation_offset
+    CMP #&FF
+    BNE up11
+    JMP up1
 .up11
-    TAY                          ; &2B48
-    JMP up10                     ; &2B49
+    TAY
+    JMP up10
 .up12
-    LDA player_animation_sequences-3, Y ; &2B4C
-    CLC                          ; &2B4F
-    ADC player_x                 ; &2B50
-    STA player_x                 ; &2B52
-    LDA player_animation_sequences-2, Y ; &2B54
-    LDX player_environment_type  ; &2B57
-    CPX #&02                     ; &2B59
-    BNE up13                     ; &2B5B
-    ASL A                        ; &2B5D
+    LDA player_animation_sequences-3, Y
+    CLC
+    ADC player_x
+    STA player_x
+    LDA player_animation_sequences-2, Y
+    LDX player_environment_type
+    CPX #&02
+    BNE up13
+    ASL A
 .up13
-    CLC                          ; &2B5E
-    ADC player_y                 ; &2B5F
-    STA player_y                 ; &2B61
-    LDA player_animation_sequences-1, Y ; &2B63
-    JSR play_player_movement_sound ; &2B66
-    JSR adjust_player_y_for_environment ; &2B69
-    JSR check_sprite_collision   ; &2B6C
-    LDA player_animation_offset  ; &2B6F
-    CLC                          ; &2B71
-    ADC #&04                     ; &2B72
-    STA player_animation_offset  ; &2B74
-    TAY                          ; &2B76
-    LDA player_animation_sequences-4, Y ; &2B77
-    JMP draw_player_sprite       ; &2B7A
+    CLC
+    ADC player_y
+    STA player_y
+    LDA player_animation_sequences-1, Y
+    JSR play_player_movement_sound
+    JSR adjust_player_y_for_environment
+    JSR check_sprite_collision
+    LDA player_animation_offset
+    CLC
+    ADC #&04
+    STA player_animation_offset
+    TAY
+    LDA player_animation_sequences-4, Y
+    JMP draw_player_sprite
 ; Entry: player position and animation state are current.
 ; Exit: stops/resets animation when required; A is &FF on the reset
 ;         path.
 .stop_player_animation_if_needed
-    LDA player_y                 ; &2B7D
-    CMP #&28                     ; &2B7F
-    BCC spaik1                   ; &2B81
-    LDA movement_start_environment ; &2B83
-    CMP #&02                     ; &2B85
-    BNE spaik2                   ; &2B87
-    LDA player_environment_type  ; &2B89
-    CMP #&03                     ; &2B8B
-    BNE spaik2                   ; &2B8D
-    LDA player_y                 ; &2B8F
-    AND #&F8                     ; &2B91
-    ORA #&04                     ; &2B93
-    STA player_y                 ; &2B95
+    LDA player_y
+    CMP #&28
+    BCC spaik1
+    LDA movement_start_environment
+    CMP #&02
+    BNE spaik2
+    LDA player_environment_type
+    CMP #&03
+    BNE spaik2
+    LDA player_y
+    AND #&F8
+    ORA #&04
+    STA player_y
 .spaik1
-    LDA #&FF                     ; &2B97
-    STA player_animation_offset  ; &2B99
+    LDA #&FF
+    STA player_animation_offset
 .spaik2
-    RTS                          ; &2B9B
+    RTS
 
 ; Lookup table.
 .player_movement_environment_lookup
@@ -4259,50 +4263,50 @@ ORG &0A00
 ; Exit: increments player_y when the environment requires the
 ;         adjustment.
 .adjust_player_y_for_environment
-    JSR get_player_environment   ; &2BA4
-    CMP #&02                     ; &2BA7
-    BNE apyfe1                   ; &2BA9
-    INC player_y                 ; &2BAB
+    JSR get_player_environment
+    CMP #&02
+    BNE apyfe1
+    INC player_y
 .apyfe1
-    RTS                          ; &2BAD
+    RTS
 ; Entry: player_x/player_y identify the player.
 ; Exit: returns the environment code in A.
 .get_player_environment
-    LDA #&FD                     ; &2BAE
-    JSR get_player_environment_at_y_offset ; &2BB0
-    CMP #&02                     ; &2BB3
-    BEQ gpe1                     ; &2BB5
-    LDA #&01                     ; &2BB7
-    JSR get_player_environment_at_y_offset ; &2BB9
+    LDA #&FD
+    JSR get_player_environment_at_y_offset
+    CMP #&02
+    BEQ gpe1
+    LDA #&01
+    JSR get_player_environment_at_y_offset
 .gpe1
-    RTS                          ; &2BBC
+    RTS
 ; Entry: A identifies the movement action.
 ; Exit: queues its sound for supported actions; otherwise returns
 ;         without sound.
 .play_player_movement_sound
-    CMP #&01                     ; &2BBD
-    BNE ppms1                    ; &2BBF
-    JMP queue_player_movement_sound_a ; &2BC1
+    CMP #&01
+    BNE ppms1
+    JMP queue_player_movement_sound_a
 .ppms1
-    CMP #&02                     ; &2BC4
-    BNE ppms2                    ; &2BC6
-    JMP queue_player_movement_sound_b ; &2BC8
+    CMP #&02
+    BNE ppms2
+    JMP queue_player_movement_sound_b
 .ppms2
-    RTS                          ; &2BCB
+    RTS
 ; Entry: A is a vertical offset from player_y.
 ; Exit: returns the environment code in A, using 1 when no step is
 ;         present.
 .get_player_environment_at_y_offset
-    LDX player_x                 ; &2BCC
-    CLC                          ; &2BCE
-    ADC player_y                 ; &2BCF
-    TAY                          ; &2BD1
-    JSR find_staircase_step_at_position ; &2BD2
-    LDA #&01                     ; &2BD5
-    BCS gpeayo1                  ; &2BD7
-    LDA staircase_environment_lookup, Y ; &2BD9
+    LDX player_x
+    CLC
+    ADC player_y
+    TAY
+    JSR find_staircase_step_at_position
+    LDA #&01
+    BCS gpeayo1
+    LDA staircase_environment_lookup, Y
 .gpeayo1
-    RTS                          ; &2BDC
+    RTS
 
 ; Lookup table.
 .staircase_environment_lookup
@@ -4311,54 +4315,54 @@ ORG &0A00
 ; Exit: updates player_collision_mask and restores covered background
 ;         pixels.
 .check_sprite_collision
-    LDA previous_player_x        ; &2BE3
-    STA work_x                   ; &2BE5
-    LDA previous_player_y        ; &2BE7
-    STA work_y                   ; &2BE9
-    LDA #&00                     ; &2BEB
-    STA player_collision_mask    ; &2BED
-    JSR calculate_screen_address ; &2BEF
-    LDA player_sprite_data       ; &2BF2
-    STA scratch_ptr              ; &2BF4
-    LDA player_sprite_data+1     ; &2BF6
-    STA scratch_ptr+1            ; &2BF8
-    JSR csc1                     ; &2BFA
+    LDA previous_player_x
+    STA work_x
+    LDA previous_player_y
+    STA work_y
+    LDA #&00
+    STA player_collision_mask
+    JSR calculate_screen_address
+    LDA player_sprite_data
+    STA scratch_ptr
+    LDA player_sprite_data+1
+    STA scratch_ptr+1
+    JSR csc1
 ; Entry: collision screen/source pointers and player_collision_mask are
 ;         initialized.
 ; Exit: scans/composites the sprite and records collisions.
 .csc1
-    JSR csc2                     ; &2BFD
+    JSR csc2
 ; Entry: collision screen/source pointers and player_collision_mask are
 ;         initialized.
 ; Exit: scans/composites the sprite and records collisions.
 .csc2
-    LDX #&10                     ; &2C00
-    LDY #&00                     ; &2C02
+    LDX #&10
+    LDY #&00
 .csc3
-    LDA (scratch_ptr), Y          ; &2C04
-    BEQ csc4                     ; &2C06
-    EOR (screen_ptr), Y           ; &2C08
-    AND #&0F                     ; &2C0A
-    CMP (scratch_ptr), Y          ; &2C0C
-    BEQ csc4                     ; &2C0E
-    ORA player_collision_mask    ; &2C10
-    STA player_collision_mask    ; &2C12
-    LDA (screen_ptr), Y           ; &2C14
-    AND #&F0                     ; &2C16
-    STA (screen_ptr), Y           ; &2C18
+    LDA (scratch_ptr), Y
+    BEQ csc4
+    EOR (screen_ptr), Y
+    AND #&0F
+    CMP (scratch_ptr), Y
+    BEQ csc4
+    ORA player_collision_mask
+    STA player_collision_mask
+    LDA (screen_ptr), Y
+    AND #&F0
+    STA (screen_ptr), Y
 .csc4
-    INC scratch_ptr              ; &2C1A
-    BNE csc5                     ; &2C1C
-    INC scratch_ptr+1            ; &2C1E
+    INC scratch_ptr
+    BNE csc5
+    INC scratch_ptr+1
 .csc5
-    JSR advance_screen_scanline  ; &2C20
-    DEX                          ; &2C23
-    BNE csc3                     ; &2C24
-    JSR next_screen_column_after_16_scanlines ; &2C26
-    LDA player_collision_mask    ; &2C29
-    AND #&0F                     ; &2C2B
-    STA player_collision_mask    ; &2C2D
-    RTS                          ; &2C2F
+    JSR advance_screen_scanline
+    DEX
+    BNE csc3
+    JSR next_screen_column_after_16_scanlines
+    LDA player_collision_mask
+    AND #&0F
+    STA player_collision_mask
+    RTS
 
 ; Movement masks, ordered from single directions to diagonals.
 .movement_direction_masks
@@ -4390,130 +4394,130 @@ ORG &0A00
 ; Entry: A is the starting screen row.
 ; Exit: draws the stage-4 background from its bitmap data.
 .draw_stage4_background
-    STA work_y                   ; &2CD0
-    LDA #&00                     ; &2CD2
-    STA work_x                   ; &2CD4
-    JSR calculate_screen_address ; &2CD6
-    JSR draw_stage4_24x24_background ; &2CD9
-    JSR draw_stage4_24x24_background ; &2CDC
-    JSR draw_stage4_repeated_background_tile ; &2CDF
-    JSR draw_stage4_16x24_background_a ; &2CE2
-    JSR draw_stage4_16x24_background_a ; &2CE5
-    JSR draw_stage4_repeated_background_tile ; &2CE8
-    JSR draw_stage4_24x24_background ; &2CEB
-    JSR draw_stage4_24x24_background ; &2CEE
-    LDA work_y                   ; &2CF1
-    SEC                          ; &2CF3
-    SBC #&18                     ; &2CF4
-    STA work_y                   ; &2CF6
-    LDA #&30                     ; &2CF8
-    STA work_x                   ; &2CFA
-    JSR calculate_screen_address ; &2CFC
-    JSR draw_stage4_16x24_background_b ; &2CFF
-    LDA #&60                     ; &2D02
-    STA work_x                   ; &2D04
-    JSR calculate_screen_address ; &2D06
-    JMP draw_stage4_16x24_background_b ; &2D09
+    STA work_y
+    LDA #&00
+    STA work_x
+    JSR calculate_screen_address
+    JSR draw_stage4_24x24_background
+    JSR draw_stage4_24x24_background
+    JSR draw_stage4_repeated_background_tile
+    JSR draw_stage4_16x24_background_a
+    JSR draw_stage4_16x24_background_a
+    JSR draw_stage4_repeated_background_tile
+    JSR draw_stage4_24x24_background
+    JSR draw_stage4_24x24_background
+    LDA work_y
+    SEC
+    SBC #&18
+    STA work_y
+    LDA #&30
+    STA work_x
+    JSR calculate_screen_address
+    JSR draw_stage4_16x24_background_b
+    LDA #&60
+    STA work_x
+    JSR calculate_screen_address
+    JMP draw_stage4_16x24_background_b
     EQUB &D0, &3A                                         ; &2D0C  .:
 ; Entry: scratch_ptr/screen_ptr address source/destination and Y is the
 ;         last byte index.
 ; Exit: copies Y+1 bytes and advances scratch_ptr.
 .copy_graphics_row_to_screen
-    TYA                          ; &2D0E
-    PHA                          ; &2D0F
+    TYA
+    PHA
 .cgrts1
-    LDA (scratch_ptr), Y          ; &2D10
-    STA (screen_ptr), Y           ; &2D12
-    DEY                          ; &2D14
-    BPL cgrts1                   ; &2D15
-    PLA                          ; &2D17
-    SEC                          ; &2D18
-    ADC scratch_ptr              ; &2D19
-    STA scratch_ptr              ; &2D1B
-    BCC cgrts2                   ; &2D1D
-    INC scratch_ptr+1            ; &2D1F
+    LDA (scratch_ptr), Y
+    STA (screen_ptr), Y
+    DEY
+    BPL cgrts1
+    PLA
+    SEC
+    ADC scratch_ptr
+    STA scratch_ptr
+    BCC cgrts2
+    INC scratch_ptr+1
 .cgrts2
-    RTS                          ; &2D21
+    RTS
 ; Entry: screen_ptr addresses a screen row.
 ; Exit: advances it by one character row (eight scanlines).
 .advance_screen_character_row
-    LDA screen_ptr               ; &2D22
-    CLC                          ; &2D24
-    ADC #<screen_row_bytes       ; &2D25
-    STA screen_ptr               ; &2D27
-    LDA screen_ptr+1             ; &2D29
-    ADC #>screen_row_bytes       ; &2D2B
-    STA screen_ptr+1             ; &2D2D
-    RTS                          ; &2D2F
+    LDA screen_ptr
+    CLC
+    ADC #<screen_row_bytes
+    STA screen_ptr
+    LDA screen_ptr+1
+    ADC #>screen_row_bytes
+    STA screen_ptr+1
+    RTS
 ; Entry: no arguments.
 ; Exit: selects and draws the 24x24 stage-4 background graphic.
 .draw_stage4_24x24_background
-    LDA #<stage4_background_bitmap_c ; &2D30
-    STA scratch_ptr              ; &2D32
-    LDA #>stage4_background_bitmap_c ; &2D34
-    STA scratch_ptr+1            ; &2D36
-    LDY #&5F                     ; &2D38
-    BNE draw_stage4_bitmap_rows  ; &2D3A
+    LDA #<stage4_background_bitmap_c
+    STA scratch_ptr
+    LDA #>stage4_background_bitmap_c
+    STA scratch_ptr+1
+    LDY #&5F
+    BNE draw_stage4_bitmap_rows
 ; Entry: no arguments.
 ; Exit: selects and draws stage-4 background graphic A.
 .draw_stage4_16x24_background_a
-    LDA #<stage4_background_bitmap_a ; &2D3C
-    STA scratch_ptr              ; &2D3E
-    LDA #>stage4_background_bitmap_a ; &2D40
-    STA scratch_ptr+1            ; &2D42
-    LDY #&3F                     ; &2D44
-    BNE draw_stage4_bitmap_rows  ; &2D46
+    LDA #<stage4_background_bitmap_a
+    STA scratch_ptr
+    LDA #>stage4_background_bitmap_a
+    STA scratch_ptr+1
+    LDY #&3F
+    BNE draw_stage4_bitmap_rows
 ; Entry: no arguments.
 ; Exit: selects and draws stage-4 background graphic B.
 .draw_stage4_16x24_background_b
-    LDA #<stage4_background_bitmap_b ; &2D48
-    STA scratch_ptr              ; &2D4A
-    LDA #>stage4_background_bitmap_b ; &2D4C
-    STA scratch_ptr+1            ; &2D4E
-    LDY #&3F                     ; &2D50
+    LDA #<stage4_background_bitmap_b
+    STA scratch_ptr
+    LDA #>stage4_background_bitmap_b
+    STA scratch_ptr+1
+    LDY #&3F
 .draw_stage4_bitmap_rows
-    TYA                          ; &2D52
-    PHA                          ; &2D53
-    LDX #&03                     ; &2D54
+    TYA
+    PHA
+    LDX #&03
 .ds4br1
-    PLA                          ; &2D56
-    TAY                          ; &2D57
-    PHA                          ; &2D58
-    JSR copy_graphics_row_to_screen ; &2D59
-    JSR advance_screen_character_row ; &2D5C
-    DEX                          ; &2D5F
-    BNE ds4br1                   ; &2D60
-    BEQ advance_stage4_bitmap_position ; &2D62
+    PLA
+    TAY
+    PHA
+    JSR copy_graphics_row_to_screen
+    JSR advance_screen_character_row
+    DEX
+    BNE ds4br1
+    BEQ advance_stage4_bitmap_position
 ; Entry: screen_ptr and work_x identify the tile row/position.
 ; Exit: repeats the background tile over the configured rows.
 .draw_stage4_repeated_background_tile
-    LDX #&03                     ; &2D64
-    LDA #&3F                     ; &2D66
-    PHA                          ; &2D68
+    LDX #&03
+    LDA #&3F
+    PHA
 .ds4rbt1
-    LDA #<stage4_background_tile ; &2D69
-    STA scratch_ptr              ; &2D6B
-    LDA #>stage4_background_tile ; &2D6D
-    STA scratch_ptr+1            ; &2D6F
-    LDY #&3F                     ; &2D71
-    JSR copy_graphics_row_to_screen ; &2D73
-    JSR advance_screen_character_row ; &2D76
-    DEX                          ; &2D79
-    BNE ds4rbt1                  ; &2D7A
+    LDA #<stage4_background_tile
+    STA scratch_ptr
+    LDA #>stage4_background_tile
+    STA scratch_ptr+1
+    LDY #&3F
+    JSR copy_graphics_row_to_screen
+    JSR advance_screen_character_row
+    DEX
+    BNE ds4rbt1
 .advance_stage4_bitmap_position
-    PLA                          ; &2D7C
-    CLC                          ; &2D7D
-    ADC #&01                     ; &2D7E
-    LSR A                        ; &2D80
-    LSR A                        ; &2D81
-    ADC work_x                   ; &2D82
-    STA work_x                   ; &2D84
-    LDA work_x                   ; &2D86
-    PHA                          ; &2D88
-    JSR calculate_screen_address ; &2D89
-    PLA                          ; &2D8C
-    STA work_x                   ; &2D8D
-    RTS                          ; &2D8F
+    PLA
+    CLC
+    ADC #&01
+    LSR A
+    LSR A
+    ADC work_x
+    STA work_x
+    LDA work_x
+    PHA
+    JSR calculate_screen_address
+    PLA
+    STA work_x
+    RTS
 
 ; Graphics data.
 .stage_graphic_tile_table
@@ -4689,92 +4693,92 @@ ORG &0A00
 ; Entry: A selects the tile and screen_ptr is its destination.
 ; Exit: draws the tile graphic.
 .draw_stage_graphic_tile
-    LDX #&00                     ; &2F10
-    STX scratch_b                ; &2F12
-    ASL A                        ; &2F14
-    ASL A                        ; &2F15
-    ASL A                        ; &2F16
-    ASL A                        ; &2F17
-    ASL A                        ; &2F18
-    ROL scratch_b                ; &2F19
-    CLC                          ; &2F1B
-    ADC #<stage_graphic_tile_table ; &2F1C
-    STA scratch_ptr              ; &2F1E
-    LDA #>stage_graphic_tile_table ; &2F20
-    ADC scratch_b                ; &2F22
-    STA scratch_ptr+1            ; &2F24
-    JSR dsgt1                    ; &2F26
+    LDX #&00
+    STX scratch_b
+    ASL A
+    ASL A
+    ASL A
+    ASL A
+    ASL A
+    ROL scratch_b
+    CLC
+    ADC #<stage_graphic_tile_table
+    STA scratch_ptr
+    LDA #>stage_graphic_tile_table
+    ADC scratch_b
+    STA scratch_ptr+1
+    JSR dsgt1
 ; Entry: screen_ptr and scratch_ptr identify the tile
 ;         destination/source.
 ; Exit: draws the tile rows and advances the source pointer.
 .dsgt1
-    JSR dsgt2                    ; &2F29
+    JSR dsgt2
 ; Entry: screen_ptr and scratch_ptr identify the tile
 ;         destination/source.
 ; Exit: draws the tile rows and advances the source pointer.
 .dsgt2
-    LDY #&00                     ; &2F2C
+    LDY #&00
 .dsgt3
-    LDA (screen_ptr, X)           ; &2F2E
-    AND #&F0                     ; &2F30
-    ORA (scratch_ptr), Y          ; &2F32
-    STA (screen_ptr, X)           ; &2F34
-    JSR advance_screen_scanline  ; &2F36
-    INY                          ; &2F39
-    CPY #&08                     ; &2F3A
-    BCC dsgt3                    ; &2F3C
-    JSR next_screen_column_after_8_scanlines ; &2F3E
-    LDA scratch_ptr              ; &2F41
-    CLC                          ; &2F43
-    ADC #&08                     ; &2F44
-    STA scratch_ptr              ; &2F46
-    BCC dsgt4                    ; &2F48
-    INC scratch_ptr+1            ; &2F4A
+    LDA (screen_ptr, X)
+    AND #&F0
+    ORA (scratch_ptr), Y
+    STA (screen_ptr, X)
+    JSR advance_screen_scanline
+    INY
+    CPY #&08
+    BCC dsgt3
+    JSR next_screen_column_after_8_scanlines
+    LDA scratch_ptr
+    CLC
+    ADC #&08
+    STA scratch_ptr
+    BCC dsgt4
+    INC scratch_ptr+1
 .dsgt4
-    RTS                          ; &2F4C
+    RTS
 ; Entry: screen_ptr is after eight tile columns.
 ; Exit: moves it to the next tile row.
 .advance_tile_row_after_8_columns
-    LDA screen_ptr               ; &2F4D
-    CLC                          ; &2F4F
-    ADC #<(screen_row_bytes - &40) ; &2F50
-    STA screen_ptr               ; &2F52
-    LDA screen_ptr+1             ; &2F54
-    ADC #>(screen_row_bytes - &40) ; &2F56
-    STA screen_ptr+1             ; &2F58
-    RTS                          ; &2F5A
+    LDA screen_ptr
+    CLC
+    ADC #<(screen_row_bytes - &40)
+    STA screen_ptr
+    LDA screen_ptr+1
+    ADC #>(screen_row_bytes - &40)
+    STA screen_ptr+1
+    RTS
 ; Entry: X/Y are the object position.
 ; Exit: draws the scripted object using left-facing graphics.
 .draw_scripted_object_facing_left
-    STX work_x                   ; &2F5B
-    STY work_y                   ; &2F5D
-    JSR calculate_screen_address ; &2F5F
-    LDA #&00                     ; &2F62
-    JSR draw_stage_graphic_tile  ; &2F64
-    LDX stage_animation_phase    ; &2F67
-    LDA scripted_object_left_top_tiles, X ; &2F69
-    JSR draw_stage_graphic_tile  ; &2F6C
-    JSR advance_tile_row_after_8_columns ; &2F6F
-    LDA #&02                     ; &2F72
-    JSR draw_stage_graphic_tile  ; &2F74
-    LDX stage_animation_phase    ; &2F77
-    LDA scripted_object_left_bottom_tiles, X ; &2F79
-    JMP draw_stage_graphic_tile  ; &2F7C
+    STX work_x
+    STY work_y
+    JSR calculate_screen_address
+    LDA #&00
+    JSR draw_stage_graphic_tile
+    LDX stage_animation_phase
+    LDA scripted_object_left_top_tiles, X
+    JSR draw_stage_graphic_tile
+    JSR advance_tile_row_after_8_columns
+    LDA #&02
+    JSR draw_stage_graphic_tile
+    LDX stage_animation_phase
+    LDA scripted_object_left_bottom_tiles, X
+    JMP draw_stage_graphic_tile
 .draw_scripted_object_facing_right
-    STX work_x                   ; &2F7F
-    STY work_y                   ; &2F81
-    JSR calculate_screen_address ; &2F83
-    LDX stage_animation_phase    ; &2F86
-    LDA scripted_object_right_top_tiles, X ; &2F88
-    JSR draw_stage_graphic_tile  ; &2F8B
-    LDA #&07                     ; &2F8E
-    JSR draw_stage_graphic_tile  ; &2F90
-    JSR advance_tile_row_after_8_columns ; &2F93
-    LDX stage_animation_phase    ; &2F96
-    LDA scripted_object_right_bottom_tiles, X ; &2F98
-    JSR draw_stage_graphic_tile  ; &2F9B
-    LDA #&09                     ; &2F9E
-    JMP draw_stage_graphic_tile  ; &2FA0
+    STX work_x
+    STY work_y
+    JSR calculate_screen_address
+    LDX stage_animation_phase
+    LDA scripted_object_right_top_tiles, X
+    JSR draw_stage_graphic_tile
+    LDA #&07
+    JSR draw_stage_graphic_tile
+    JSR advance_tile_row_after_8_columns
+    LDX stage_animation_phase
+    LDA scripted_object_right_bottom_tiles, X
+    JSR draw_stage_graphic_tile
+    LDA #&09
+    JMP draw_stage_graphic_tile
 
 ; Graphics selection tables.
 .scripted_object_left_top_tiles
@@ -4788,224 +4792,224 @@ ORG &0A00
 ; Entry: X is the object slot.
 ; Exit: returns the next script bit in A bit 0 and preserves X.
 .read_script_bit
-    PHA                          ; &2FB3
-    TXA                          ; &2FB4
-    PHA                          ; &2FB5
-    ASL A                        ; &2FB6
-    TAX                          ; &2FB7
-    LDA object_script_bits_remaining, X ; &2FB8
-    BNE rsb1                     ; &2FBA
-    LDA #&08                     ; &2FBC
-    STA object_script_bits_remaining, X ; &2FBE
-    LDA (object_script_pointer, X) ; &2FC0
-    STA object_script_bit_buffer, X ; &2FC2
-    INC object_script_pointer, X  ; &2FC4
-    BNE rsb1                     ; &2FC6
-    INC object_script_pointer+1, X ; &2FC8
+    PHA
+    TXA
+    PHA
+    ASL A
+    TAX
+    LDA object_script_bits_remaining, X
+    BNE rsb1
+    LDA #&08
+    STA object_script_bits_remaining, X
+    LDA (object_script_pointer, X)
+    STA object_script_bit_buffer, X
+    INC object_script_pointer, X
+    BNE rsb1
+    INC object_script_pointer+1, X
 .rsb1
-    LDA #&00                     ; &2FCA
-    ASL object_script_bit_buffer, X ; &2FCC
-    DEC object_script_bits_remaining, X ; &2FCE
-    PLA                          ; &2FD0
-    TAX                          ; &2FD1
-    PLA                          ; &2FD2
-    ROL A                        ; &2FD3
-    RTS                          ; &2FD4
+    LDA #&00
+    ASL object_script_bit_buffer, X
+    DEC object_script_bits_remaining, X
+    PLA
+    TAX
+    PLA
+    ROL A
+    RTS
 ; Entry: X is the object slot and Y is the bit count.
 ; Exit: returns the assembled bits in A.
 .read_script_bits
-    LDA #&00                     ; &2FD5
+    LDA #&00
 .rsbs1
-    JSR read_script_bit          ; &2FD7
-    DEY                          ; &2FDA
-    BNE rsbs1                    ; &2FDB
-    RTS                          ; &2FDD
+    JSR read_script_bit
+    DEY
+    BNE rsbs1
+    RTS
 ; Entry: X is the object slot.
 ; Exit: advances its script/state and applies its current action.
 .update_scripted_object
-    LDA #&00                     ; &2FDE
-    STA object_environment_flag  ; &2FE0
-    LDA object_y, X               ; &2FE2
-    BEQ usobj4                   ; &2FE4
-    TAY                          ; &2FE6
-    DEY                          ; &2FE7
-    DEY                          ; &2FE8
-    DEY                          ; &2FE9
-    TXA                          ; &2FEA
-    PHA                          ; &2FEB
-    LDA object_x, X               ; &2FEC
-    TAX                          ; &2FEE
-    JSR find_staircase_step_at_position ; &2FEF
-    CPY #&01                     ; &2FF2
-    BEQ usobj1                   ; &2FF4
-    CPY #&05                     ; &2FF6
-    BNE usobj2                   ; &2FF8
+    LDA #&00
+    STA object_environment_flag
+    LDA object_y, X
+    BEQ usobj4
+    TAY
+    DEY
+    DEY
+    DEY
+    TXA
+    PHA
+    LDA object_x, X
+    TAX
+    JSR find_staircase_step_at_position
+    CPY #&01
+    BEQ usobj1
+    CPY #&05
+    BNE usobj2
 .usobj1
-    INC object_environment_flag  ; &2FFA
+    INC object_environment_flag
 .usobj2
-    PLA                          ; &2FFC
-    TAX                          ; &2FFD
-    LDA object_script_counter, X  ; &2FFE
-    BNE usobj3                   ; &3000
-    LDA #&08                     ; &3002
-    STA object_script_counter, X  ; &3004
-    LDY #&03                     ; &3006
-    JSR read_script_bits         ; &3008
-    STA object_script_action, X   ; &300B
-    CMP #&05                     ; &300D
-    BCS usobj3                   ; &300F
-    LDY #&08                     ; &3011
-    JSR read_script_bits         ; &3013
-    STA object_script_counter, X  ; &3016
+    PLA
+    TAX
+    LDA object_script_counter, X
+    BNE usobj3
+    LDA #&08
+    STA object_script_counter, X
+    LDY #&03
+    JSR read_script_bits
+    STA object_script_action, X
+    CMP #&05
+    BCS usobj3
+    LDY #&08
+    JSR read_script_bits
+    STA object_script_counter, X
 .usobj3
-    LDA object_script_action, X   ; &3018
-    ASL A                        ; &301A
-    TAY                          ; &301B
-    LDA script_action_address_low, Y ; &301C
-    STA dispatch_ptr             ; &301F
-    LDA script_action_address_high, Y ; &3021
-    STA dispatch_ptr+1           ; &3024
-    TXA                          ; &3026
-    PHA                          ; &3027
-    JSR dispatch_script_action   ; &3028
-    PLA                          ; &302B
-    TAX                          ; &302C
-    DEC object_script_counter, X  ; &302D
+    LDA object_script_action, X
+    ASL A
+    TAY
+    LDA script_action_address_low, Y
+    STA dispatch_ptr
+    LDA script_action_address_high, Y
+    STA dispatch_ptr+1
+    TXA
+    PHA
+    JSR dispatch_script_action
+    PLA
+    TAX
+    DEC object_script_counter, X
 .usobj4
-    RTS                          ; &302F
+    RTS
 ; Entry: X is the object slot and dispatch_ptr addresses its action
 ;         routine.
 ; Exit: transfers to that action routine.
 .dispatch_script_action
-    JMP (dispatch_ptr)           ; &3030
+    JMP (dispatch_ptr)
 .script_action_move_right
-    LDA object_x, X               ; &3033
-    STA work_x                   ; &3035
-    LDA object_y, X               ; &3037
-    STA work_y                   ; &3039
-    JSR clear_low_nibble_16_scanlines ; &303B
-    LDA object_environment_flag  ; &303E
-    BEQ samr1                    ; &3040
-    LDA object_x, X               ; &3042
-    STA work_x                   ; &3044
-    JSR clear_low_nibble_two_scanlines ; &3046
-    INC object_y, X               ; &3049
+    LDA object_x, X
+    STA work_x
+    LDA object_y, X
+    STA work_y
+    JSR clear_low_nibble_16_scanlines
+    LDA object_environment_flag
+    BEQ samr1
+    LDA object_x, X
+    STA work_x
+    JSR clear_low_nibble_two_scanlines
+    INC object_y, X
 .samr1
-    INC object_x, X               ; &304B
-    INC object_x, X               ; &304D
-    LDA object_x, X               ; &304F
-    LDY object_y, X               ; &3051
-    TAX                          ; &3053
-    JMP draw_scripted_object_facing_right ; &3054
+    INC object_x, X
+    INC object_x, X
+    LDA object_x, X
+    LDY object_y, X
+    TAX
+    JMP draw_scripted_object_facing_right
 .script_action_move_left
-    LDA object_x, X               ; &3057
-    CLC                          ; &3059
-    ADC #&0E                     ; &305A
-    STA work_x                   ; &305C
-    LDA object_y, X               ; &305E
-    STA work_y                   ; &3060
-    JSR clear_low_nibble_16_scanlines ; &3062
-    LDA object_environment_flag  ; &3065
-    BEQ saml1                    ; &3067
-    LDA object_x, X               ; &3069
-    STA work_x                   ; &306B
-    JSR clear_low_nibble_two_scanlines ; &306D
-    INC object_y, X               ; &3070
+    LDA object_x, X
+    CLC
+    ADC #&0E
+    STA work_x
+    LDA object_y, X
+    STA work_y
+    JSR clear_low_nibble_16_scanlines
+    LDA object_environment_flag
+    BEQ saml1
+    LDA object_x, X
+    STA work_x
+    JSR clear_low_nibble_two_scanlines
+    INC object_y, X
 .saml1
-    DEC object_x, X               ; &3072
-    DEC object_x, X               ; &3074
-    LDA object_x, X               ; &3076
-    LDY object_y, X               ; &3078
-    TAX                          ; &307A
-    JMP draw_scripted_object_facing_left ; &307B
+    DEC object_x, X
+    DEC object_x, X
+    LDA object_x, X
+    LDY object_y, X
+    TAX
+    JMP draw_scripted_object_facing_left
 .script_action_stand
-    LDA object_environment_flag  ; &307E
-    BEQ sas1                     ; &3080
-    LDA object_x, X               ; &3082
-    STA work_x                   ; &3084
-    LDA object_y, X               ; &3086
-    STA work_y                   ; &3088
-    JSR clear_low_nibble_two_scanlines ; &308A
-    INC object_y, X               ; &308D
+    LDA object_environment_flag
+    BEQ sas1
+    LDA object_x, X
+    STA work_x
+    LDA object_y, X
+    STA work_y
+    JSR clear_low_nibble_two_scanlines
+    INC object_y, X
 .sas1
-    LDA object_x, X               ; &308F
-    STA work_x                   ; &3091
-    LDA object_y, X               ; &3093
-    STA work_y                   ; &3095
-    JSR calculate_screen_address ; &3097
-    LDA #<scripted_object_sprite ; &309A
-    STA scratch_ptr              ; &309C
-    LDA #>scripted_object_sprite ; &309E
-    STA scratch_ptr+1            ; &30A0
-    LDA #&00                     ; &30A2
-    JMP draw_offset_16x16_sprite ; &30A4
+    LDA object_x, X
+    STA work_x
+    LDA object_y, X
+    STA work_y
+    JSR calculate_screen_address
+    LDA #<scripted_object_sprite
+    STA scratch_ptr
+    LDA #>scripted_object_sprite
+    STA scratch_ptr+1
+    LDA #&00
+    JMP draw_offset_16x16_sprite
 .script_action_drop_delayed
-    LDA object_script_counter, X  ; &30A7
-    CMP #&08                     ; &30A9
-    BNE script_action_drop       ; &30AB
-    LDA frame_count              ; &30AD
-    AND #&0F                     ; &30AF
-    BEQ script_action_drop       ; &30B1
-    INC object_script_counter, X  ; &30B3
-    RTS                          ; &30B5
+    LDA object_script_counter, X
+    CMP #&08
+    BNE script_action_drop
+    LDA frame_count
+    AND #&0F
+    BEQ script_action_drop
+    INC object_script_counter, X
+    RTS
 .script_action_drop
-    LDA object_x, X               ; &30B6
-    STA work_x                   ; &30B8
-    LDA object_y, X               ; &30BA
-    STA work_y                   ; &30BC
-    JSR clear_low_nibble_two_scanlines ; &30BE
-    INC object_y, X               ; &30C1
-    LDA object_x, X               ; &30C3
-    STA work_x                   ; &30C5
-    LDA object_y, X               ; &30C7
-    STA work_y                   ; &30C9
-    LDA #&00                     ; &30CB
-    JMP draw_scripted_object_with_offset ; &30CD
+    LDA object_x, X
+    STA work_x
+    LDA object_y, X
+    STA work_y
+    JSR clear_low_nibble_two_scanlines
+    INC object_y, X
+    LDA object_x, X
+    STA work_x
+    LDA object_y, X
+    STA work_y
+    LDA #&00
+    JMP draw_scripted_object_with_offset
 .script_action_synchronise
-    LDA object_script_counter, X  ; &30D0
-    CMP #&01                     ; &30D2
-    BNE sasy3                    ; &30D4
-    TXA                          ; &30D6
-    PHA                          ; &30D7
-    LDX #&05                     ; &30D8
-    LDA #&08                     ; &30DA
-    LDY #&64                     ; &30DC
+    LDA object_script_counter, X
+    CMP #&01
+    BNE sasy3
+    TXA
+    PHA
+    LDX #&05
+    LDA #&08
+    LDY #&64
 .sasy1
-    CMP object_script_action, X   ; &30DE
-    BNE sasy2                    ; &30E0
-    STY object_script_counter, X  ; &30E2
+    CMP object_script_action, X
+    BNE sasy2
+    STY object_script_counter, X
 .sasy2
-    DEX                          ; &30E4
-    BPL sasy1                    ; &30E5
-    PLA                          ; &30E7
-    TAX                          ; &30E8
-    LDA #&01                     ; &30E9
-    STA object_script_counter, X  ; &30EB
+    DEX
+    BPL sasy1
+    PLA
+    TAX
+    LDA #&01
+    STA object_script_counter, X
 .sasy3
-    RTS                          ; &30ED
+    RTS
 .script_action_disappear
-    LDA object_script_counter, X  ; &30EE
-    ASL A                        ; &30F0
-    SEC                          ; &30F1
-    SBC #&01                     ; &30F2
-    EOR #&0F                     ; &30F4
-    CLC                          ; &30F6
-    ADC #&01                     ; &30F7
-    STA scratch_a                ; &30F9
-    LDA object_x, X               ; &30FB
-    STA work_x                   ; &30FD
-    LDA object_y, X               ; &30FF
-    STA work_y                   ; &3101
-    TXA                          ; &3103
-    PHA                          ; &3104
-    LDA scratch_a                ; &3105
-    JSR draw_scripted_object_with_offset ; &3107
-    PLA                          ; &310A
-    TAX                          ; &310B
-    LDA object_script_counter, X  ; &310C
-    CMP #&01                     ; &310E
-    BNE script_action_synchronise ; &3110
-    JMP reset_object_script      ; &3112
+    LDA object_script_counter, X
+    ASL A
+    SEC
+    SBC #&01
+    EOR #&0F
+    CLC
+    ADC #&01
+    STA scratch_a
+    LDA object_x, X
+    STA work_x
+    LDA object_y, X
+    STA work_y
+    TXA
+    PHA
+    LDA scratch_a
+    JSR draw_scripted_object_with_offset
+    PLA
+    TAX
+    LDA object_script_counter, X
+    CMP #&01
+    BNE script_action_synchronise
+    JMP reset_object_script
 
 ; Two interleaved byte views of the indirect script-action dispatch table.
 .dispatch_table
@@ -5019,35 +5023,35 @@ ORG &0A00
 ; Entry: scripted-object state is initialized.
 ; Exit: updates all active scripted objects.
 .update_scripted_objects
-    LDX #&05                     ; &3127
+    LDX #&05
 .uso1
-    JSR update_scripted_object   ; &3129
-    DEX                          ; &312C
-    BPL uso1                     ; &312D
-    RTS                          ; &312F
+    JSR update_scripted_object
+    DEX
+    BPL uso1
+    RTS
 ; Speak the character in Y when sound and the speech processor are available.
 ; Entry: Y is the character code.
 ; Exit: sends it to the speech device when speech is available and
 ;         enabled.
 .speak_character_if_enabled
-    STY scratch_a                ; &3130
-    LDA #&EB                     ; &3132
-    LDY #&FF                     ; &3134
-    LDX #&00                     ; &3136
-    JSR OSBYTE                   ; &3138  &EB: read speech processor presence
-    TXA                          ; &313B
-    BEQ psie1                    ; &313C
-    LDX #&07                     ; &313E
+    STY scratch_a
+    LDA #&EB
+    LDY #&FF
+    LDX #&00
+    JSR OSBYTE ; &EB: read speech processor presence
+    TXA
+    BEQ psie1
+    LDX #&07
 .scie1
-    LDA speech_parameter_template, X ; &3140
-    STA speech_parameter_buffer, X ; &3143
-    DEX                          ; &3146
-    BPL scie1                    ; &3147
-    LDY scratch_a                ; &3149
-    STY speech_parameter_buffer+2 ; &314B
-    LDX #<speech_parameter_buffer ; &314E
-    LDY #>speech_parameter_buffer ; &3150
-    JMP play_sound_if_enabled    ; &3152
+    LDA speech_parameter_template, X
+    STA speech_parameter_buffer, X
+    DEX
+    BPL scie1
+    LDY scratch_a
+    STY speech_parameter_buffer+2
+    LDX #<speech_parameter_buffer
+    LDY #>speech_parameter_buffer
+    JMP play_sound_if_enabled
 
 ; OSWORD parameter data.
 .speech_parameter_template
@@ -5056,103 +5060,103 @@ ORG &0A00
 ; Entry: X/Y address an OSWORD sound block.
 ; Exit: submits it when sound is enabled; otherwise returns unchanged.
 .play_sound_if_enabled
-    LDA sound_enabled            ; &315D
-    BEQ psie1                    ; &315F
-    LDA #&07                     ; &3161
-    JMP OSWORD                   ; &3163  &07: queue a sound
+    LDA sound_enabled
+    BEQ psie1
+    LDA #&07
+    JMP OSWORD ; &07: queue a sound
 .psie1
-    RTS                          ; &3166
+    RTS
 ; Entry: current_stage and stage_set_index identify the scripts.
 ; Exit: initializes the six object script pointers and states.
 .initialise_object_scripts
-    LDY current_stage            ; &3167
-    DEY                          ; &3169
-    TYA                          ; &316A
-    ASL A                        ; &316B
-    ASL A                        ; &316C
-    ORA stage_set_index          ; &316D
-    ASL A                        ; &316F
-    ASL A                        ; &3170
-    STA scratch_ptr              ; &3171
-    ASL A                        ; &3173
-    CLC                          ; &3174
-    ADC scratch_ptr              ; &3175
-    CLC                          ; &3177
-    ADC #<object_script_data     ; &3178
-    STA scratch_ptr              ; &317A
-    LDA #>object_script_data     ; &317C
-    ADC #&00                     ; &317E
-    STA scratch_ptr+1            ; &3180
-    LDY #&00                     ; &3182
+    LDY current_stage
+    DEY
+    TYA
+    ASL A
+    ASL A
+    ORA stage_set_index
+    ASL A
+    ASL A
+    STA scratch_ptr
+    ASL A
+    CLC
+    ADC scratch_ptr
+    CLC
+    ADC #<object_script_data
+    STA scratch_ptr
+    LDA #>object_script_data
+    ADC #&00
+    STA scratch_ptr+1
+    LDY #&00
 .ios1
-    LDA (scratch_ptr), Y          ; &3184
-    STA scratch_a                ; &3186
-    CLC                          ; &3188
-    ADC #<object_script_data     ; &3189
-    STA &05ED, Y                  ; &318B
-    INY                          ; &318E
-    LDA (scratch_ptr), Y          ; &318F
-    ORA scratch_a                ; &3191
-    BNE ios2                     ; &3193
-    STA &05ED, Y                  ; &3195
-    STA &05EC, Y                  ; &3198
-    BEQ ios3                     ; &319B
+    LDA (scratch_ptr), Y
+    STA scratch_a
+    CLC
+    ADC #<object_script_data
+    STA &05ED, Y
+    INY
+    LDA (scratch_ptr), Y
+    ORA scratch_a
+    BNE ios2
+    STA &05ED, Y
+    STA &05EC, Y
+    BEQ ios3
 .ios2
-    LDA (scratch_ptr), Y          ; &319D
-    ADC #>object_script_data     ; &319F
-    STA &05ED, Y                  ; &31A1
+    LDA (scratch_ptr), Y
+    ADC #>object_script_data
+    STA &05ED, Y
 .ios3
-    INY                          ; &31A4
-    CPY #&0C                     ; &31A5
-    BCC ios1                     ; &31A7
-    LDX #&17                     ; &31A9
-    LDA #&00                     ; &31AB
+    INY
+    CPY #&0C
+    BCC ios1
+    LDX #&17
+    LDA #&00
 .ios4
-    STA object_script_bits_remaining, X ; &31AD  Also clears object_x and object_y
-    DEX                          ; &31AF
-    BPL ios4                     ; &31B0
-    LDX #&05                     ; &31B2
+    STA object_script_bits_remaining, X ; Also clears object_x and object_y
+    DEX
+    BPL ios4
+    LDX #&05
 .ios5
-    JSR reset_object_script      ; &31B4
-    DEX                          ; &31B7
-    BPL ios5                     ; &31B8
-    RTS                          ; &31BA
+    JSR reset_object_script
+    DEX
+    BPL ios5
+    RTS
 ; Entry: X is the object slot.
 ; Exit: resets its bit reader, initial position/action, and script
 ;         timer.
 .reset_object_script
-    TXA                          ; &31BB
-    PHA                          ; &31BC
-    ASL A                        ; &31BD
-    TAX                          ; &31BE
-    LDA &05ED, X                  ; &31BF
-    STA object_script_pointer, X  ; &31C2
-    LDA &05EE, X                  ; &31C4
-    STA object_script_pointer+1, X ; &31C7
-    ORA object_script_pointer, X  ; &31C9
-    STA scratch_a                ; &31CB
-    LDA #&00                     ; &31CD
-    STA object_script_bits_remaining, X ; &31CF
-    STA object_script_bit_buffer, X ; &31D1
-    PLA                          ; &31D3
-    TAX                          ; &31D4
-    LDA scratch_a                ; &31D5
-    BEQ ros1                     ; &31D7
-    LDY #&08                     ; &31D9
-    JSR read_script_bits         ; &31DB
-    STA object_x, X               ; &31DE
-    LDY #&08                     ; &31E0
-    JSR read_script_bits         ; &31E2
-    STA object_y, X               ; &31E5
-    LDY #&08                     ; &31E7
-    STY object_script_action, X   ; &31E9
-    LDA #&46                     ; &31EB
-    STA object_script_counter, X  ; &31ED
-    RTS                          ; &31EF
+    TXA
+    PHA
+    ASL A
+    TAX
+    LDA &05ED, X
+    STA object_script_pointer, X
+    LDA &05EE, X
+    STA object_script_pointer+1, X
+    ORA object_script_pointer, X
+    STA scratch_a
+    LDA #&00
+    STA object_script_bits_remaining, X
+    STA object_script_bit_buffer, X
+    PLA
+    TAX
+    LDA scratch_a
+    BEQ ros1
+    LDY #&08
+    JSR read_script_bits
+    STA object_x, X
+    LDY #&08
+    JSR read_script_bits
+    STA object_y, X
+    LDY #&08
+    STY object_script_action, X
+    LDA #&46
+    STA object_script_counter, X
+    RTS
 .ros1
-    LDA #&00                     ; &31F0
-    STA object_y, X               ; &31F2
-    RTS                          ; &31F4
+    LDA #&00
+    STA object_y, X
+    RTS
 
 ; Sound and other game data.
 .object_script_data
@@ -5192,16 +5196,16 @@ ORG &0A00
 ; Entry: no arguments.
 ; Exit: queues the two stage-start sound effects.
 .queue_stage_start_sound_effects
-    LDA #&0F                     ; &3377
-    LDX #&00                     ; &3379
-    LDY #&00                     ; &337B
-    JSR OSBYTE                   ; &337D  &0F: flush all buffers
-    LDX #<sound_block_338e       ; &3380
-    LDY #>sound_block_338e       ; &3382
-    JSR play_sound_if_enabled    ; &3384
-    LDX #<sound_block_3396       ; &3387
-    LDY #>sound_block_3396       ; &3389
-    JMP play_sound_if_enabled    ; &338B
+    LDA #&0F
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &0F: flush all buffers
+    LDX #<sound_block_338e
+    LDY #>sound_block_338e
+    JSR play_sound_if_enabled
+    LDX #<sound_block_3396
+    LDY #>sound_block_3396
+    JMP play_sound_if_enabled
 
 ; OSWORD sound parameter blocks.
 .sound_block_338e
@@ -5209,17 +5213,17 @@ ORG &0A00
 .sound_block_3396
     EQUB &02, &00, &FD, &FF, &01, &00, &FF, &00                 ; &3396
 .queue_player_movement_sound_a
-    LDX #<sound_block_33a5       ; &339E
-    LDY #>sound_block_33a5       ; &33A0
-    JMP play_sound_if_enabled    ; &33A2
+    LDX #<sound_block_33a5
+    LDY #>sound_block_33a5
+    JMP play_sound_if_enabled
 
 ; OSWORD sound parameter block.
 .sound_block_33a5
     EQUB &00, &00, &F1, &FF, &05, &00, &01, &00                 ; &33A5  ........
 .queue_player_movement_sound_b
-    LDX #<sound_block_33b4       ; &33AD
-    LDY #>sound_block_33b4       ; &33AF
-    JMP play_sound_if_enabled    ; &33B1
+    LDX #<sound_block_33b4
+    LDY #>sound_block_33b4
+    JMP play_sound_if_enabled
 
 ; OSWORD sound and envelope parameter blocks.
 .sound_block_33b4
@@ -5228,16 +5232,16 @@ ORG &0A00
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &7E, &F9, &3C, &FC ; &33BC
     EQUB &C8, &64                                         ; &33C8
 .define_game_sound_envelope
-    LDX #<envelope_33bc          ; &33CA
-    LDY #>envelope_33bc          ; &33CC
-    LDA #&08                     ; &33CE
-    JMP OSWORD                   ; &33D0  &08: define a sound envelope
+    LDX #<envelope_33bc
+    LDY #>envelope_33bc
+    LDA #&08
+    JMP OSWORD ; &08: define a sound envelope
 ; Entry: no arguments.
 ; Exit: submits the item-collected sound block.
 .play_item_collected_sound
-    LDX #<sound_block_33da       ; &33D3
-    LDY #>sound_block_33da       ; &33D5
-    JMP play_sound_if_enabled    ; &33D7
+    LDX #<sound_block_33da
+    LDY #>sound_block_33da
+    JMP play_sound_if_enabled
 
 ; Sound parameter block and unclassified game data.
 .sound_block_33da
@@ -5312,69 +5316,69 @@ ORG &0A00
 ; Entry: A selects the effect/frame and work_x/work_y its position.
 ; Exit: sets the source and screen pointers for drawing.
 .prepare_stage4_effect_sprite
-    LDY #&00                     ; &3622
-    STY scratch_ptr+1            ; &3624
-    ASL A                        ; &3626
-    ROL scratch_ptr+1            ; &3627
-    ASL A                        ; &3629
-    ROL scratch_ptr+1            ; &362A
-    STA scratch_ptr              ; &362C
-    CLC                          ; &362E
-    LDA scratch_ptr              ; &362F
-    ADC #<stage4_effect_0_bitmap ; &3631
-    STA scratch_ptr              ; &3633
-    LDA scratch_ptr+1            ; &3635
-    ADC #>stage4_effect_0_bitmap ; &3637
-    STA scratch_ptr+1            ; &3639
-    JMP calculate_screen_address ; &363B
+    LDY #&00
+    STY scratch_ptr+1
+    ASL A
+    ROL scratch_ptr+1
+    ASL A
+    ROL scratch_ptr+1
+    STA scratch_ptr
+    CLC
+    LDA scratch_ptr
+    ADC #<stage4_effect_0_bitmap
+    STA scratch_ptr
+    LDA scratch_ptr+1
+    ADC #>stage4_effect_0_bitmap
+    STA scratch_ptr+1
+    JMP calculate_screen_address
 ; Entry: A selects the effect/clear mode and X is its horizontal
 ;         position.
 ; Exit: draws or clears the effect at its stage position.
 .draw_or_clear_stage4_effect
-    STX work_x                   ; &363E
-    LDX #&3C                     ; &3640
-    STX work_y                   ; &3642
-    CMP #&64                     ; &3644
-    PHP                          ; &3646
-    JSR prepare_stage4_effect_sprite ; &3647
-    PLP                          ; &364A
-    JSR docs4e1                  ; &364B
-    JSR docs4e1                  ; &364E
+    STX work_x
+    LDX #&3C
+    STX work_y
+    CMP #&64
+    PHP
+    JSR prepare_stage4_effect_sprite
+    PLP
+    JSR docs4e1
+    JSR docs4e1
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
 .docs4e1
-    JSR docs4e2                  ; &3651
+    JSR docs4e2
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
 .docs4e2
-    JSR docs4e3                  ; &3654
+    JSR docs4e3
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
 .docs4e3
-    LDX #&10                     ; &3657
-    LDY #&00                     ; &3659
+    LDX #&10
+    LDY #&00
 .docs4e4
-    LDA (screen_ptr), Y           ; &365B
-    AND #&F0                     ; &365D
-    BCS docs4e5                  ; &365F
-    ORA (scratch_ptr), Y          ; &3661
-    INC scratch_ptr              ; &3663
-    BNE docs4e5                  ; &3665
-    INC scratch_ptr+1            ; &3667
+    LDA (screen_ptr), Y
+    AND #&F0
+    BCS docs4e5
+    ORA (scratch_ptr), Y
+    INC scratch_ptr
+    BNE docs4e5
+    INC scratch_ptr+1
 .docs4e5
-    STA (screen_ptr), Y           ; &3669
-    PHP                          ; &366B
-    JSR advance_screen_scanline  ; &366C
-    PLP                          ; &366F
-    DEX                          ; &3670
-    BNE docs4e4                  ; &3671
-    PHP                          ; &3673
-    JSR next_screen_column_after_16_scanlines ; &3674
-    PLP                          ; &3677
-    RTS                          ; &3678
+    STA (screen_ptr), Y
+    PHP
+    JSR advance_screen_scanline
+    PLP
+    DEX
+    BNE docs4e4
+    PHP
+    JSR next_screen_column_after_16_scanlines
+    PLP
+    RTS
 
 ; Lookup table.
 .stage4_effect_frame_patterns
@@ -5385,328 +5389,328 @@ ORG &0A00
 ; Entry: no arguments.
 ; Exit: initializes the stage-4 effect position and timer.
 .initialise_stage4_effect
-    LDA #&00                     ; &368A
-    STA stage4_effect_x_index    ; &368C
-    STA stage4_effect_ticks      ; &368E
+    LDA #&00
+    STA stage4_effect_x_index
+    STA stage4_effect_ticks
 .select_next_stage4_effect_position
-    INC stage4_effect_x_index    ; &3690
-    LDX stage4_effect_x_index    ; &3692
-    LDA stage4_effect_x_positions, X ; &3694
-    CMP #&FF                     ; &3697
-    BNE is4e2                    ; &3699
-    LDA #&00                     ; &369B
-    STA stage4_effect_x_index    ; &369D
-    LDA stage4_effect_x_positions ; &369F
+    INC stage4_effect_x_index
+    LDX stage4_effect_x_index
+    LDA stage4_effect_x_positions, X
+    CMP #&FF
+    BNE is4e2
+    LDA #&00
+    STA stage4_effect_x_index
+    LDA stage4_effect_x_positions
 .is4e2
-    STA stage4_effect_x          ; &36A2
+    STA stage4_effect_x
 ; Entry: stage-4 effect state is initialized.
 ; Exit: advances its timing/frame state and draws or clears the effect.
 .update_stage4_effect
-    INC stage4_effect_ticks      ; &36A4
-    LDA stage4_effect_ticks      ; &36A6
-    CMP #&10                     ; &36A8
-    BEQ us4e1                    ; &36AA
-    BCS us4e2                    ; &36AC
-    AND #&03                     ; &36AE
-    TAX                          ; &36B0
-    LDA stage4_effect_frame_patterns, X ; &36B1
-    LDX stage4_effect_x          ; &36B4
-    JSR draw_or_clear_stage4_effect ; &36B6
-    JMP us4e2                    ; &36B9
+    INC stage4_effect_ticks
+    LDA stage4_effect_ticks
+    CMP #&10
+    BEQ us4e1
+    BCS us4e2
+    AND #&03
+    TAX
+    LDA stage4_effect_frame_patterns, X
+    LDX stage4_effect_x
+    JSR draw_or_clear_stage4_effect
+    JMP us4e2
 .us4e1
-    LDA #&80                     ; &36BC
-    LDX stage4_effect_x          ; &36BE
-    JSR draw_or_clear_stage4_effect ; &36C0
+    LDA #&80
+    LDX stage4_effect_x
+    JSR draw_or_clear_stage4_effect
 .us4e2
-    LDA stage4_effect_ticks      ; &36C3
-    CMP #&3C                     ; &36C5
-    BCC us4e3                    ; &36C7
-    LDA #&00                     ; &36C9
-    STA stage4_effect_ticks      ; &36CB
-    BEQ select_next_stage4_effect_position ; &36CD
+    LDA stage4_effect_ticks
+    CMP #&3C
+    BCC us4e3
+    LDA #&00
+    STA stage4_effect_ticks
+    BEQ select_next_stage4_effect_position
 .us4e3
-    RTS                          ; &36CF
+    RTS
 ; Entry: player death state is active.
 ; Exit: animates the fall and restores the game display when the
 ;         sequence ends.
 .animate_player_death
-    LDA #&0F                     ; &36D0
-    LDX #&00                     ; &36D2
-    LDY #&00                     ; &36D4
-    JSR OSBYTE                   ; &36D6  &0F: flush all buffers
-    LDA player_x                 ; &36D9
-    STA previous_player_x        ; &36DB
-    LDA player_y                 ; &36DD
-    STA previous_player_y        ; &36DF
-    JSR check_sprite_collision   ; &36E1
-    LDY #>screen_base            ; &36E4
-    STY scratch_ptr+1            ; &36E6
-    LDY #<screen_base            ; &36E8
-    STY scratch_ptr              ; &36EA
+    LDA #&0F
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &0F: flush all buffers
+    LDA player_x
+    STA previous_player_x
+    LDA player_y
+    STA previous_player_y
+    JSR check_sprite_collision
+    LDY #>screen_base
+    STY scratch_ptr+1
+    LDY #<screen_base
+    STY scratch_ptr
 .apd1
-    LDA (scratch_ptr), Y          ; &36EC
-    TAX                          ; &36EE
-    AND #&05                     ; &36EF
-    BEQ apd2                     ; &36F1
-    TXA                          ; &36F3
-    AND #&AF                     ; &36F4
-    TAX                          ; &36F6
+    LDA (scratch_ptr), Y
+    TAX
+    AND #&05
+    BEQ apd2
+    TXA
+    AND #&AF
+    TAX
 .apd2
-    TXA                          ; &36F7
-    AND #&0A                     ; &36F8
-    BEQ apd3                     ; &36FA
-    TXA                          ; &36FC
-    AND #&5F                     ; &36FD
-    TAX                          ; &36FF
+    TXA
+    AND #&0A
+    BEQ apd3
+    TXA
+    AND #&5F
+    TAX
 .apd3
-    TXA                          ; &3700
-    STA (scratch_ptr), Y          ; &3701
-    INY                          ; &3703
-    BNE apd1                     ; &3704
-    INC scratch_ptr+1            ; &3706
-    BPL apd1                     ; &3708
-    LDX #&0F                     ; &370A
+    TXA
+    STA (scratch_ptr), Y
+    INY
+    BNE apd1
+    INC scratch_ptr+1
+    BPL apd1
+    LDX #&0F
 .apd4
-    LDA player_death_palette, X   ; &370C
-    STA video_ula_palette        ; &370F
-    DEX                          ; &3712
-    BPL apd4                     ; &3713
+    LDA player_death_palette, X
+    STA video_ula_palette
+    DEX
+    BPL apd4
 .apd5
-    LDA player_x                 ; &3715
-    STA previous_player_x        ; &3717
-    LDA player_y                 ; &3719
-    STA previous_player_y        ; &371B
-    INC player_y                 ; &371D
-    JSR check_sprite_collision   ; &371F
-    LDA #&05                     ; &3722
-    JSR draw_player_sprite       ; &3724
-    LDX #&00                     ; &3727
-    LDY #&14                     ; &3729
+    LDA player_x
+    STA previous_player_x
+    LDA player_y
+    STA previous_player_y
+    INC player_y
+    JSR check_sprite_collision
+    LDA #&05
+    JSR draw_player_sprite
+    LDX #&00
+    LDY #&14
 .apd6
-    DEX                          ; &372B
-    BNE apd6                     ; &372C
-    DEY                          ; &372E
-    BNE apd6                     ; &372F
-    LDA player_y                 ; &3731
-    CMP #&C8                     ; &3733
-    BCC apd5                     ; &3735
-    RTS                          ; &3737
+    DEX
+    BNE apd6
+    DEY
+    BNE apd6
+    LDA player_y
+    CMP #&C8
+    BCC apd5
+    RTS
 .draw_16x48_sprite
-    JSR calculate_screen_address ; &3738
-    JSR d16x48s1                 ; &373B
+    JSR calculate_screen_address
+    JSR d16x48s1
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
 ; Exit: composites the sprite scanlines and advances its pointers.
 .d16x48s1
-    JSR d16x48s2                 ; &373E
+    JSR d16x48s2
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
 ; Exit: composites the sprite scanlines and advances its pointers.
 .d16x48s2
-    JSR d16x48s3                 ; &3741
+    JSR d16x48s3
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
 ; Exit: composites the sprite scanlines and advances its pointers.
 .d16x48s3
-    LDX #&30                     ; &3744
-    LDY #&00                     ; &3746
+    LDX #&30
+    LDY #&00
 .d16x48s4
-    LDA (screen_ptr), Y           ; &3748
-    AND #&F0                     ; &374A
-    ORA (scratch_ptr), Y          ; &374C
-    STA (screen_ptr), Y           ; &374E
-    INC scratch_ptr              ; &3750
-    BNE d16x48s5                 ; &3752
-    INC scratch_ptr+1            ; &3754
+    LDA (screen_ptr), Y
+    AND #&F0
+    ORA (scratch_ptr), Y
+    STA (screen_ptr), Y
+    INC scratch_ptr
+    BNE d16x48s5
+    INC scratch_ptr+1
 .d16x48s5
-    JSR advance_screen_scanline  ; &3756
-    DEX                          ; &3759
-    BNE d16x48s4                 ; &375A
-    SEC                          ; &375C
-    LDA screen_ptr               ; &375D
-    SBC #<(6 * screen_row_bytes - &08) ; &375F
-    STA screen_ptr               ; &3761
-    LDA screen_ptr+1             ; &3763
-    SBC #>(6 * screen_row_bytes - &08) ; &3765
-    STA screen_ptr+1             ; &3767
-    RTS                          ; &3769
+    JSR advance_screen_scanline
+    DEX
+    BNE d16x48s4
+    SEC
+    LDA screen_ptr
+    SBC #<(6 * screen_row_bytes - &08)
+    STA screen_ptr
+    LDA screen_ptr+1
+    SBC #>(6 * screen_row_bytes - &08)
+    STA screen_ptr+1
+    RTS
 ; Entry: stage-4 object state is initialized.
 ; Exit: advances and draws the object, resetting it when required.
 .update_stage4_object
-    LDA stage4_object_x          ; &376A
-    CMP #&4A                     ; &376C
-    BCC us4o1                    ; &376E
-    DEC stage4_object_x          ; &3770
-    LDA stage4_object_x          ; &3772
-    LSR A                        ; &3774
-    BCS stage4_object_done       ; &3775
-    LDA #<stage4_object_sprite_a ; &3777
-    STA scratch_ptr              ; &3779
-    LDA #>stage4_object_sprite_a ; &377B
-    STA scratch_ptr+1            ; &377D
-    JMP draw_stage4_object       ; &377F
+    LDA stage4_object_x
+    CMP #&4A
+    BCC us4o1
+    DEC stage4_object_x
+    LDA stage4_object_x
+    LSR A
+    BCS stage4_object_done
+    LDA #<stage4_object_sprite_a
+    STA scratch_ptr
+    LDA #>stage4_object_sprite_a
+    STA scratch_ptr+1
+    JMP draw_stage4_object
 .us4o1
-    LDA stage4_object_y          ; &3782
-    CMP #&C8                     ; &3784
-    BCS reset_stage4_object_if_due ; &3786
-    INC stage4_object_y          ; &3788
-    LDA #<stage4_object_sprite_b ; &378A
-    STA scratch_ptr              ; &378C
-    LDA #>stage4_object_sprite_b ; &378E
-    STA scratch_ptr+1            ; &3790
-    JMP draw_stage4_object       ; &3792
+    LDA stage4_object_y
+    CMP #&C8
+    BCS reset_stage4_object_if_due
+    INC stage4_object_y
+    LDA #<stage4_object_sprite_b
+    STA scratch_ptr
+    LDA #>stage4_object_sprite_b
+    STA scratch_ptr+1
+    JMP draw_stage4_object
 ; Entry: stage-4 object state and frame_count are current.
 ; Exit: resets its position when the reset frame is due.
 .reset_stage4_object_if_due
-    LDA #&C8                     ; &3795
-    STA stage4_object_y          ; &3797
-    LDA frame_count              ; &3799
-    AND #&0F                     ; &379B
-    CMP #&07                     ; &379D
-    BNE stage4_object_done       ; &379F
-    LDA #&90                     ; &37A1
-    STA stage4_object_x          ; &37A3
-    LDA #&1C                     ; &37A5
-    STA stage4_object_y          ; &37A7
+    LDA #&C8
+    STA stage4_object_y
+    LDA frame_count
+    AND #&0F
+    CMP #&07
+    BNE stage4_object_done
+    LDA #&90
+    STA stage4_object_x
+    LDA #&1C
+    STA stage4_object_y
 .stage4_object_done
-    RTS                          ; &37A9
+    RTS
 .draw_stage4_object
-    LDA stage4_object_x          ; &37AA
-    STA work_x                   ; &37AC
-    LDA stage4_object_y          ; &37AE
-    STA work_y                   ; &37B0
-    JMP draw_16x48_sprite        ; &37B2
+    LDA stage4_object_x
+    STA work_x
+    LDA stage4_object_y
+    STA work_y
+    JMP draw_16x48_sprite
 ; Entry: screen_ptr and scratch_ptr address destination/source data.
 ; Exit: draws the 24x16 sprite.
 .draw_24x16_sprite
-    JSR d24x16s1                 ; &37B5
-    JSR d24x16s1                 ; &37B8
+    JSR d24x16s1
+    JSR d24x16s1
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
 ; Exit: composites its scanlines and advances its pointers.
 .d24x16s1
-    JSR d24x16s2                 ; &37BB
+    JSR d24x16s2
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
 ; Exit: composites its scanlines and advances its pointers.
 .d24x16s2
-    JSR d24x16s3                 ; &37BE
+    JSR d24x16s3
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
 ; Exit: composites its scanlines and advances its pointers.
 .d24x16s3
-    LDX #&10                     ; &37C1
-    LDY #&00                     ; &37C3
+    LDX #&10
+    LDY #&00
 .d24x16s4
-    LDA (screen_ptr), Y           ; &37C5
-    AND #&F0                     ; &37C7
-    ORA (scratch_ptr), Y          ; &37C9
-    STA (screen_ptr), Y           ; &37CB
-    INC scratch_ptr              ; &37CD
-    BNE d24x16s5                 ; &37CF
-    INC scratch_ptr+1            ; &37D1
+    LDA (screen_ptr), Y
+    AND #&F0
+    ORA (scratch_ptr), Y
+    STA (screen_ptr), Y
+    INC scratch_ptr
+    BNE d24x16s5
+    INC scratch_ptr+1
 .d24x16s5
-    JSR advance_screen_scanline  ; &37D3
-    DEX                          ; &37D6
-    BNE d24x16s4                 ; &37D7
-    JSR next_screen_column_after_16_scanlines ; &37D9
-    RTS                          ; &37DC
+    JSR advance_screen_scanline
+    DEX
+    BNE d24x16s4
+    JSR next_screen_column_after_16_scanlines
+    RTS
 .draw_stage3_object
-    LDA stage3_object_phase      ; &37DD
-    LSR A                        ; &37DF
-    LSR A                        ; &37E0
-    AND #&03                     ; &37E1
-    TAX                          ; &37E3
-    LDA stage3_object_animation_offsets, X ; &37E4
-    PHA                          ; &37E7
-    LDA stage3_object_x          ; &37E8
-    STA work_x                   ; &37EA
-    LDA #&34                     ; &37EC
-    STA work_y                   ; &37EE
-    JSR calculate_screen_address ; &37F0
-    LDA #<stage3_object_sprite_bitmap ; &37F3
-    STA scratch_ptr              ; &37F5
-    LDA #>stage3_object_sprite_bitmap ; &37F7
-    STA scratch_ptr+1            ; &37F9
-    JSR draw_24x16_sprite        ; &37FB
-    PLA                          ; &37FE
-    CLC                          ; &37FF
-    ADC scratch_ptr              ; &3800
-    STA scratch_ptr              ; &3802
-    BCC ds3o1                    ; &3804
-    INC scratch_ptr+1            ; &3806
+    LDA stage3_object_phase
+    LSR A
+    LSR A
+    AND #&03
+    TAX
+    LDA stage3_object_animation_offsets, X
+    PHA
+    LDA stage3_object_x
+    STA work_x
+    LDA #&34
+    STA work_y
+    JSR calculate_screen_address
+    LDA #<stage3_object_sprite_bitmap
+    STA scratch_ptr
+    LDA #>stage3_object_sprite_bitmap
+    STA scratch_ptr+1
+    JSR draw_24x16_sprite
+    PLA
+    CLC
+    ADC scratch_ptr
+    STA scratch_ptr
+    BCC ds3o1
+    INC scratch_ptr+1
 .ds3o1
-    LDA stage3_object_x          ; &3808
-    STA work_x                   ; &380A
-    LDA #&44                     ; &380C
-    STA work_y                   ; &380E
-    JSR calculate_screen_address ; &3810
-    JSR ds3o2                    ; &3813
-    JSR ds3o2                    ; &3816
+    LDA stage3_object_x
+    STA work_x
+    LDA #&44
+    STA work_y
+    JSR calculate_screen_address
+    JSR ds3o2
+    JSR ds3o2
 ; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
 .ds3o2
-    JSR ds3o3                    ; &3819
+    JSR ds3o3
 ; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
 .ds3o3
-    JSR ds3o4                    ; &381C
+    JSR ds3o4
 ; Entry: screen_ptr and scratch_ptr describe the stage-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
 .ds3o4
-    LDX #&08                     ; &381F
-    LDY #&00                     ; &3821
+    LDX #&08
+    LDY #&00
 .ds3o5
-    LDA (screen_ptr), Y           ; &3823
-    AND #&F0                     ; &3825
-    ORA (scratch_ptr), Y          ; &3827
-    STA (screen_ptr), Y           ; &3829
-    INC scratch_ptr              ; &382B
-    BNE ds3o6                    ; &382D
-    INC scratch_ptr+1            ; &382F
+    LDA (screen_ptr), Y
+    AND #&F0
+    ORA (scratch_ptr), Y
+    STA (screen_ptr), Y
+    INC scratch_ptr
+    BNE ds3o6
+    INC scratch_ptr+1
 .ds3o6
-    JSR advance_screen_scanline  ; &3831
-    DEX                          ; &3834
-    BNE ds3o5                    ; &3835
-    JSR next_screen_column_after_8_scanlines ; &3837
-    RTS                          ; &383A
+    JSR advance_screen_scanline
+    DEX
+    BNE ds3o5
+    JSR next_screen_column_after_8_scanlines
+    RTS
 ; Entry: stage-3 object state is initialized.
 ; Exit: advances its animation/position and draws the object.
 .update_stage3_object
-    LDA frame_count              ; &383B
-    LSR A                        ; &383D
-    BCC us3o2                    ; &383E
-    LDA player_y                 ; &3840
-    CMP #&78                     ; &3842
-    BCS us3o2                    ; &3844
-    SEC                          ; &3846
-    LDA player_x                 ; &3847
-    SBC stage3_object_x          ; &3849
-    BCC us3o1                    ; &384B
-    CMP #&10                     ; &384D
-    BCC us3o2                    ; &384F
-    LDA stage3_object_x          ; &3851
-    STA work_x                   ; &3853
-    LDA #&34                     ; &3855
-    STA work_y                   ; &3857
-    JSR clear_low_nibble_24_scanlines ; &3859
-    INC stage3_object_x          ; &385C
-    INC stage3_object_phase      ; &385E
-    JMP draw_stage3_object       ; &3860
+    LDA frame_count
+    LSR A
+    BCC us3o2
+    LDA player_y
+    CMP #&78
+    BCS us3o2
+    SEC
+    LDA player_x
+    SBC stage3_object_x
+    BCC us3o1
+    CMP #&10
+    BCC us3o2
+    LDA stage3_object_x
+    STA work_x
+    LDA #&34
+    STA work_y
+    JSR clear_low_nibble_24_scanlines
+    INC stage3_object_x
+    INC stage3_object_phase
+    JMP draw_stage3_object
 .us3o1
-    LDA stage3_object_x          ; &3863
-    CLC                          ; &3865
-    ADC #&16                     ; &3866
-    STA work_x                   ; &3868
-    LDA #&34                     ; &386A
-    STA work_y                   ; &386C
-    JSR clear_low_nibble_24_scanlines ; &386E
-    DEC stage3_object_x          ; &3871
-    INC stage3_object_phase      ; &3873
+    LDA stage3_object_x
+    CLC
+    ADC #&16
+    STA work_x
+    LDA #&34
+    STA work_y
+    JSR clear_low_nibble_24_scanlines
+    DEC stage3_object_x
+    INC stage3_object_phase
 .us3o2
-    JMP draw_stage3_object       ; &3875
+    JMP draw_stage3_object
 ; Entry: no arguments.
 ; Exit: sets the initial stage-3 object position/phase and draws it.
 .initialise_stage3_object
-    LDA #&01                     ; &3878
-    STA stage3_object_phase      ; &387A
-    LDA #&48                     ; &387C
-    STA stage3_object_x          ; &387E
-    JMP draw_stage3_object       ; &3880
+    LDA #&01
+    STA stage3_object_phase
+    LDA #&48
+    STA stage3_object_x
+    JMP draw_stage3_object
 
 ; Stage 3 sprite pointer offsets selected by the four-frame animation phase.
 .stage3_object_animation_offsets
@@ -5779,71 +5783,71 @@ ORG &0A00
 ; Entry: work_x/work_y identify the screen position.
 ; Exit: clears the low nibble for 24 scanlines.
 .clear_low_nibble_24_scanlines
-    JSR calculate_screen_address ; &3A67
-    LDX #&18                     ; &3A6A
-    LDY #&00                     ; &3A6C
+    JSR calculate_screen_address
+    LDX #&18
+    LDY #&00
 .cln24s1
-    LDA (screen_ptr), Y           ; &3A6E
-    AND #&F0                     ; &3A70
-    STA (screen_ptr), Y           ; &3A72
-    JSR advance_screen_scanline  ; &3A74
-    DEX                          ; &3A77
-    BNE cln24s1                  ; &3A78
-    RTS                          ; &3A7A
+    LDA (screen_ptr), Y
+    AND #&F0
+    STA (screen_ptr), Y
+    JSR advance_screen_scanline
+    DEX
+    BNE cln24s1
+    RTS
 
 ; Entry: A is the item sprite ID, X/Y are its coordinates.
 ; Exit: draws the 32-byte item sprite.
 .draw_stage_item_sprite
-    STX work_x                   ; &3A7B
-    STY work_y                   ; &3A7D
-    JSR shift_a_left_five        ; &3A7F
-    TAX                          ; &3A82
-    JSR calculate_screen_address ; &3A83
-    LDY #&00                     ; &3A86
+    STX work_x
+    STY work_y
+    JSR shift_a_left_five
+    TAX
+    JSR calculate_screen_address
+    LDY #&00
 .dsis1
-    LDA object_sprite_table, X    ; &3A88
-    JSR shift_a_left_four        ; &3A8B
-    AND (screen_ptr), Y           ; &3A8E
-    ORA object_sprite_table, X    ; &3A90
-    AND #&F0                     ; &3A93
-    STA (screen_ptr), Y           ; &3A95
-    INX                          ; &3A97
-    INY                          ; &3A98
-    CPY #&20                     ; &3A99
-    BCC dsis1                    ; &3A9B
-    RTS                          ; &3A9D
+    LDA object_sprite_table, X
+    JSR shift_a_left_four
+    AND (screen_ptr), Y
+    ORA object_sprite_table, X
+    AND #&F0
+    STA (screen_ptr), Y
+    INX
+    INY
+    CPY #&20
+    BCC dsis1
+    RTS
 
 ; Entry: current_stage selects the item records.
 ; Exit: draws the stage items with visible positions.
 .draw_stage_items
-    LDX current_stage            ; &3A9E
-    DEX                          ; &3AA0
-    TXA                          ; &3AA1
-    ASL A                        ; &3AA2
-    ASL A                        ; &3AA3
-    ASL A                        ; &3AA4
-    TAX                          ; &3AA5
-    JSR dsi1                     ; &3AA6
+    LDX current_stage
+    DEX
+    TXA
+    ASL A
+    ASL A
+    ASL A
+    TAX
+    JSR dsi1
 
 ; Entry: X is an item-record offset.
 ; Exit: draws that item when present and advances X to the next record.
 .dsi1
-    TXA                          ; &3AA9
-    PHA                          ; &3AAA
-    LDY stage_item_y_positions, X ; &3AAB
-    BEQ dsi2                     ; &3AAE
-    LDA stage_item_sprite_ids, X  ; &3AB0
-    PHA                          ; &3AB3
-    LDA stage_item_x_positions, X ; &3AB4
-    TAX                          ; &3AB7
-    PLA                          ; &3AB8
-    JSR draw_stage_item_sprite   ; &3AB9
+    TXA
+    PHA
+    LDY stage_item_y_positions, X
+    BEQ dsi2
+    LDA stage_item_sprite_ids, X
+    PHA
+    LDA stage_item_x_positions, X
+    TAX
+    PLA
+    JSR draw_stage_item_sprite
 .dsi2
-    PLA                          ; &3ABC
-    CLC                          ; &3ABD
-    ADC #&04                     ; &3ABE
-    TAX                          ; &3AC0
-    RTS                          ; &3AC1
+    PLA
+    CLC
+    ADC #&04
+    TAX
+    RTS
 
 ; Game data.
 .stage_item_x_positions
@@ -5859,345 +5863,345 @@ ORG &0A00
 ; Entry: X/Y are the pixel coordinates.
 ; Exit: plots the indicator pixel and restores X/Y.
 .plot_indicator_pixel
-    STX work_x                   ; &3AE2
-    TXA                          ; &3AE4
-    PHA                          ; &3AE5
-    STY work_y                   ; &3AE6
-    TYA                          ; &3AE8
-    PHA                          ; &3AE9
-    JSR calculate_screen_address ; &3AEA
-    LDA #&20                     ; &3AED
-    STA plot_pixel_value         ; &3AEF
-    LDA #&50                     ; &3AF1
-    LDX screen_x_low_bit         ; &3AF3
-    BEQ pip1                     ; &3AF5
-    ASL A                        ; &3AF7
-    LSR plot_pixel_value         ; &3AF8
+    STX work_x
+    TXA
+    PHA
+    STY work_y
+    TYA
+    PHA
+    JSR calculate_screen_address
+    LDA #&20
+    STA plot_pixel_value
+    LDA #&50
+    LDX screen_x_low_bit
+    BEQ pip1
+    ASL A
+    LSR plot_pixel_value
 .pip1
-    ORA #&0F                     ; &3AFA
-    STA plot_pixel_mask          ; &3AFC
-    LDY #&00                     ; &3AFE
-    LDA (screen_ptr), Y           ; &3B00
-    AND plot_pixel_mask          ; &3B02
-    ORA plot_pixel_value         ; &3B04
-    STA (screen_ptr), Y           ; &3B06
-    PLA                          ; &3B08
-    TAY                          ; &3B09
-    PLA                          ; &3B0A
-    TAX                          ; &3B0B
-    RTS                          ; &3B0C
+    ORA #&0F
+    STA plot_pixel_mask
+    LDY #&00
+    LDA (screen_ptr), Y
+    AND plot_pixel_mask
+    ORA plot_pixel_value
+    STA (screen_ptr), Y
+    PLA
+    TAY
+    PLA
+    TAX
+    RTS
 ; Entry: X is the initial horizontal position and A the horizontal step.
 ; Exit: draws the rising columns.
 .draw_rising_pixel_columns
-    STA plot_row_x_step          ; &3B0D
-    LDA #&0C                     ; &3B0F
-    STA scratch_ptr              ; &3B11
-    LDA #&02                     ; &3B13
-    STA scratch_ptr+1            ; &3B15
+    STA plot_row_x_step
+    LDA #&0C
+    STA scratch_ptr
+    LDA #&02
+    STA scratch_ptr+1
 .drpc1
-    LDA #&48                     ; &3B17
-    SEC                          ; &3B19
-    SBC scratch_ptr+1            ; &3B1A
-    TAY                          ; &3B1C
+    LDA #&48
+    SEC
+    SBC scratch_ptr+1
+    TAY
 .drpc2
-    JSR plot_indicator_pixel     ; &3B1D
-    INY                          ; &3B20
-    CPY #&48                     ; &3B21
-    BCC drpc2                    ; &3B23
-    INC scratch_ptr+1            ; &3B25
-    INC scratch_ptr+1            ; &3B27
-    TXA                          ; &3B29
-    CLC                          ; &3B2A
-    ADC plot_row_x_step          ; &3B2B
-    TAX                          ; &3B2D
-    DEC scratch_ptr              ; &3B2E
-    BNE drpc1                    ; &3B30
-    RTS                          ; &3B32
+    JSR plot_indicator_pixel
+    INY
+    CPY #&48
+    BCC drpc2
+    INC scratch_ptr+1
+    INC scratch_ptr+1
+    TXA
+    CLC
+    ADC plot_row_x_step
+    TAX
+    DEC scratch_ptr
+    BNE drpc1
+    RTS
 ; Entry: no arguments.
 ; Exit: clears the indicator area and draws the stage-4 item marker.
 .draw_stage4_item_indicator
-    LDA #<&5000                  ; &3B33
-    STA screen_ptr               ; &3B35
-    LDA #>&5000                  ; &3B37
-    STA screen_ptr+1             ; &3B39
-    LDX #&03                     ; &3B3B
+    LDA #<&5000
+    STA screen_ptr
+    LDA #>&5000
+    STA screen_ptr+1
+    LDX #&03
 .ds4ii1
-    LDY #&7F                     ; &3B3D
+    LDY #&7F
 .ds4ii2
-    LDA (screen_ptr), Y           ; &3B3F
-    AND #&0F                     ; &3B41
-    STA (screen_ptr), Y           ; &3B43
-    DEY                          ; &3B45
-    BPL ds4ii2                   ; &3B46
-    JSR advance_screen_character_row ; &3B48
-    DEX                          ; &3B4B
-    BNE ds4ii1                   ; &3B4C
-    LDX #&44                     ; &3B4E
-    LDA #&01                     ; &3B50
-    JSR draw_rising_pixel_columns ; &3B52
-    LDX #&5B                     ; &3B55
-    LDA #&FF                     ; &3B57
-    JMP draw_rising_pixel_columns ; &3B59
+    LDA (screen_ptr), Y
+    AND #&0F
+    STA (screen_ptr), Y
+    DEY
+    BPL ds4ii2
+    JSR advance_screen_character_row
+    DEX
+    BNE ds4ii1
+    LDX #&44
+    LDA #&01
+    JSR draw_rising_pixel_columns
+    LDX #&5B
+    LDA #&FF
+    JMP draw_rising_pixel_columns
 ; Entry: lives_remaining and current_stage are set.
 ; Exit: draws the available life icons.
 .draw_lives_remaining
-    LDA #<(screen_base + 4 * screen_row_bytes)                  ; &3B5C
-    STA screen_ptr               ; &3B5E
-    LDA #>(screen_base + 4 * screen_row_bytes)                  ; &3B60
-    STA screen_ptr+1             ; &3B62
-    LDX lives_remaining          ; &3B64
-    CPX #&05                     ; &3B66
-    BCC dlr1                     ; &3B68
-    LDX #&04                     ; &3B6A
+    LDA #<(screen_base + 4 * screen_row_bytes)
+    STA screen_ptr
+    LDA #>(screen_base + 4 * screen_row_bytes)
+    STA screen_ptr+1
+    LDX lives_remaining
+    CPX #&05
+    BCC dlr1
+    LDX #&04
 .dlr1
-    LDY #&0F                     ; &3B6C
+    LDY #&0F
 .dlr2
-    LDA lives_icon_bitmap, Y      ; &3B6E
-    STA (screen_ptr), Y           ; &3B71
-    DEY                          ; &3B73
-    BPL dlr2                     ; &3B74
-    LDA current_stage            ; &3B76
-    CMP #&04                     ; &3B78
-    BEQ dlr3                     ; &3B7A
-    JSR advance_screen_character_row ; &3B7C
-    JMP dlr4                     ; &3B7F
+    LDA lives_icon_bitmap, Y
+    STA (screen_ptr), Y
+    DEY
+    BPL dlr2
+    LDA current_stage
+    CMP #&04
+    BEQ dlr3
+    JSR advance_screen_character_row
+    JMP dlr4
 .dlr3
-    LDA screen_ptr               ; &3B82
-    CLC                          ; &3B84
-    ADC #&10                     ; &3B85
-    STA screen_ptr               ; &3B87
-    BCC dlr4                     ; &3B89
-    INC screen_ptr+1             ; &3B8B
+    LDA screen_ptr
+    CLC
+    ADC #&10
+    STA screen_ptr
+    BCC dlr4
+    INC screen_ptr+1
 .dlr4
-    DEX                          ; &3B8D
-    BNE dlr1                     ; &3B8E
-    RTS                          ; &3B90
+    DEX
+    BNE dlr1
+    RTS
 .frame_timer_irq
-    LDA user_via_interrupt_flags ; &3B91
-    AND #&40                     ; &3B94
-    BEQ fti2                     ; &3B96
-    DEC frame_timer_reloads_left ; &3B98
-    BPL fti1                     ; &3B9A
-    STA user_via_interrupt_enable ; &3B9C
-    STA frame_timer_done         ; &3B9F
-    BEQ fti2                     ; &3BA1
+    LDA user_via_interrupt_flags
+    AND #&40
+    BEQ fti2
+    DEC frame_timer_reloads_left
+    BPL fti1
+    STA user_via_interrupt_enable
+    STA frame_timer_done
+    BEQ fti2
 .fti1
-    LDA #&FF                     ; &3BA3
-    STA user_via_timer1_counter_low ; &3BA5
-    STA user_via_timer1_counter_high ; &3BA8
+    LDA #&FF
+    STA user_via_timer1_counter_low
+    STA user_via_timer1_counter_high
 .fti2
-    JMP (saved_irq1v)            ; &3BAB
+    JMP (saved_irq1v)
 ; Entry: timer period and reload count are set.
 ; Exit: arms the VIA timer and clears frame_timer_done.
 .start_frame_timer
-    LDA frame_timer_period_low   ; &3BAE
-    STA user_via_timer1_counter_low ; &3BB0
-    LDA frame_timer_period_high  ; &3BB3
-    STA user_via_timer1_counter_high ; &3BB5
-    LDA frame_timer_reload_count ; &3BB8
-    STA frame_timer_reloads_left ; &3BBA
-    LDA #&C0                     ; &3BBC
-    STA user_via_interrupt_enable ; &3BBE
-    LDA #&00                     ; &3BC1
-    STA frame_timer_done         ; &3BC3
-    RTS                          ; &3BC5
+    LDA frame_timer_period_low
+    STA user_via_timer1_counter_low
+    LDA frame_timer_period_high
+    STA user_via_timer1_counter_high
+    LDA frame_timer_reload_count
+    STA frame_timer_reloads_left
+    LDA #&C0
+    STA user_via_interrupt_enable
+    LDA #&00
+    STA frame_timer_done
+    RTS
 ; Entry: player position/collision state are current.
 ; Exit: updates player_dead and stage_exit_target.
 .check_player_status
-    LDY #&00                     ; &3BC6
-    STY player_dead              ; &3BC8
-    DEY                          ; &3BCA
-    STY stage_exit_target        ; &3BCB
-    LDA player_collision_mask    ; &3BCD
-    BNE cps2                     ; &3BCF
-    LDA player_y                 ; &3BD1
-    CMP #&3C                     ; &3BD3
-    BCS cps1                     ; &3BD5
-    JSR check_stage_exit         ; &3BD7
-    CMP #&01                     ; &3BDA
-    BEQ cps3                     ; &3BDC
-    CMP #&02                     ; &3BDE
-    BEQ cps3                     ; &3BE0
-    CMP #&03                     ; &3BE2
-    BEQ cps2                     ; &3BE4
+    LDY #&00
+    STY player_dead
+    DEY
+    STY stage_exit_target
+    LDA player_collision_mask
+    BNE cps2
+    LDA player_y
+    CMP #&3C
+    BCS cps1
+    JSR check_stage_exit
+    CMP #&01
+    BEQ cps3
+    CMP #&02
+    BEQ cps3
+    CMP #&03
+    BEQ cps2
 .cps1
-    LDA #&00                     ; &3BE6
-    JSR get_player_environment_at_y_offset ; &3BE8
-    CMP #&01                     ; &3BEB
-    BEQ cps2                     ; &3BED
-    LDA current_stage            ; &3BEF
-    CMP #&04                     ; &3BF1
-    BEQ cps3                     ; &3BF3
-    LDA player_background_pixels ; &3BF5
-    BNE cps3                     ; &3BF7
+    LDA #&00
+    JSR get_player_environment_at_y_offset
+    CMP #&01
+    BEQ cps2
+    LDA current_stage
+    CMP #&04
+    BEQ cps3
+    LDA player_background_pixels
+    BNE cps3
 .cps2
-    LDA #&FF                     ; &3BF9
-    STA player_dead              ; &3BFB
+    LDA #&FF
+    STA player_dead
 .cps3
-    RTS                          ; &3BFD
+    RTS
 ; Entry: player position and current_stage are set.
 ; Exit: processes nearby items; carry is clear when none is found.
 .process_nearby_objects
-    LDX current_stage            ; &3BFE
-    DEX                          ; &3C00
-    TXA                          ; &3C01
-    ASL A                        ; &3C02
-    ASL A                        ; &3C03
-    ASL A                        ; &3C04
-    TAX                          ; &3C05
-    LDY #&02                     ; &3C06
+    LDX current_stage
+    DEX
+    TXA
+    ASL A
+    ASL A
+    ASL A
+    TAX
+    LDY #&02
 .pno1
-    LDA stage_item_x_positions, X ; &3C08
-    SEC                          ; &3C0B
-    SBC player_x                 ; &3C0C
-    CLC                          ; &3C0E
-    ADC #&04                     ; &3C0F
-    CMP #&08                     ; &3C11
-    BCS pno2                     ; &3C13
-    LDA stage_item_y_positions, X ; &3C15
-    SEC                          ; &3C18
-    SBC player_y                 ; &3C19
-    CLC                          ; &3C1B
-    ADC #&06                     ; &3C1C
-    CMP #&0A                     ; &3C1E
-    BCS pno2                     ; &3C20
-    LDA stage_item_interaction_data, X ; &3C22
-    JMP pno3                     ; &3C25
+    LDA stage_item_x_positions, X
+    SEC
+    SBC player_x
+    CLC
+    ADC #&04
+    CMP #&08
+    BCS pno2
+    LDA stage_item_y_positions, X
+    SEC
+    SBC player_y
+    CLC
+    ADC #&06
+    CMP #&0A
+    BCS pno2
+    LDA stage_item_interaction_data, X
+    JMP pno3
 .pno2
-    INX                          ; &3C28
-    INX                          ; &3C29
-    INX                          ; &3C2A
-    INX                          ; &3C2B
-    DEY                          ; &3C2C
-    BNE pno1                     ; &3C2D
-    CLC                          ; &3C2F
-    RTS                          ; &3C30
+    INX
+    INX
+    INX
+    INX
+    DEY
+    BNE pno1
+    CLC
+    RTS
 ; Entry: X is the item-record offset.
 ; Exit: clears that item sprite from the screen.
 .clear_stage_item_sprite
-    LDA stage_item_x_positions, X ; &3C31
-    STA work_x                   ; &3C34
-    LDA stage_item_y_positions, X ; &3C36
-    STA work_y                   ; &3C39
-    JSR calculate_screen_address ; &3C3B
-    LDY #&1F                     ; &3C3E
+    LDA stage_item_x_positions, X
+    STA work_x
+    LDA stage_item_y_positions, X
+    STA work_y
+    JSR calculate_screen_address
+    LDY #&1F
 .csis1
-    LDA (screen_ptr), Y           ; &3C40
-    AND #&0F                     ; &3C42
-    STA (screen_ptr), Y           ; &3C44
-    DEY                          ; &3C46
-    BPL csis1                    ; &3C47
-    RTS                          ; &3C49
+    LDA (screen_ptr), Y
+    AND #&0F
+    STA (screen_ptr), Y
+    DEY
+    BPL csis1
+    RTS
 .pno3
-    PHA                          ; &3C4A
-    JSR clear_stage_item_sprite  ; &3C4B
-    LDX #&00                     ; &3C4E
-    STX item_collected           ; &3C50
-    PLA                          ; &3C52
-    LDX current_stage            ; &3C53
-    CPX #&04                     ; &3C55
-    BNE pno4                     ; &3C57
-    LDA &05FE                    ; &3C59
-    BMI pno8                     ; &3C5C
-    JSR draw_stage4_item_indicator ; &3C5E
-    LDA #&FF                     ; &3C61
-    STA &05FE                    ; &3C63
-    JSR play_item_collected_sound ; &3C66
-    LDX #&64                     ; &3C69
-    LDA #&0A                     ; &3C6B
-    JSR add_score_repeated       ; &3C6D
-    SEC                          ; &3C70
-    RTS                          ; &3C71
+    PHA
+    JSR clear_stage_item_sprite
+    LDX #&00
+    STX item_collected
+    PLA
+    LDX current_stage
+    CPX #&04
+    BNE pno4
+    LDA &05FE
+    BMI pno8
+    JSR draw_stage4_item_indicator
+    LDA #&FF
+    STA &05FE
+    JSR play_item_collected_sound
+    LDX #&64
+    LDA #&0A
+    JSR add_score_repeated
+    SEC
+    RTS
 .pno4
-    LDY #&FF                     ; &3C72
+    LDY #&FF
 .pno5
-    LSR A                        ; &3C74
-    INY                          ; &3C75
-    BCC pno7                     ; &3C76
-    PHA                          ; &3C78
-    LDA &05FE, Y                  ; &3C79
-    BMI pno6                     ; &3C7C
-    ORA #&80                     ; &3C7E
-    STA &05FE, Y                  ; &3C80
-    LDA &05FB, Y                  ; &3C83
-    CLC                          ; &3C86
-    ADC #&04                     ; &3C87
-    TAX                          ; &3C89
-    TYA                          ; &3C8A
-    PHA                          ; &3C8B
-    LDA #&01                     ; &3C8C
-    JSR draw_rising_pixel_columns ; &3C8E
-    LDX #&0A                     ; &3C91
-    LDA #&0A                     ; &3C93
-    JSR add_score_repeated       ; &3C95
-    PLA                          ; &3C98
-    TAY                          ; &3C99
-    LDA #&FF                     ; &3C9A
-    STA item_collected           ; &3C9C
+    LSR A
+    INY
+    BCC pno7
+    PHA
+    LDA &05FE, Y
+    BMI pno6
+    ORA #&80
+    STA &05FE, Y
+    LDA &05FB, Y
+    CLC
+    ADC #&04
+    TAX
+    TYA
+    PHA
+    LDA #&01
+    JSR draw_rising_pixel_columns
+    LDX #&0A
+    LDA #&0A
+    JSR add_score_repeated
+    PLA
+    TAY
+    LDA #&FF
+    STA item_collected
 .pno6
-    PLA                          ; &3C9E
+    PLA
 .pno7
-    TAX                          ; &3C9F
-    BNE pno5                     ; &3CA0
+    TAX
+    BNE pno5
 .pno8
-    LDA item_collected           ; &3CA2
-    BEQ pno9                     ; &3CA4
-    JSR play_item_collected_sound ; &3CA6
+    LDA item_collected
+    BEQ pno9
+    JSR play_item_collected_sound
 .pno9
-    SEC                          ; &3CA9
-    RTS                          ; &3CAA
+    SEC
+    RTS
 ; Entry: player position and stage-exit data are current.
 ; Exit: A is 1 for no exit, 2 for an available target, or 3 for a
 ;       matching exit whose objective is incomplete.
 .check_stage_exit
-    LDA player_y                 ; &3CAB
-    CMP #&3C                     ; &3CAD
-    BCS cse4                     ; &3CAF
-    LDA current_stage            ; &3CB1
-    CMP #&04                     ; &3CB3
-    BNE cse1                     ; &3CB5
-    LDA player_x                 ; &3CB7
-    SEC                          ; &3CB9
-    SBC #&3E                     ; &3CBA
-    CMP #&19                     ; &3CBC
-    BCS cse4                     ; &3CBE
-    LDY #&00                     ; &3CC0
-    LDA &05FE                    ; &3CC2
-    BMI cse5                     ; &3CC5
-    BPL cse4                     ; &3CC7
+    LDA player_y
+    CMP #&3C
+    BCS cse4
+    LDA current_stage
+    CMP #&04
+    BNE cse1
+    LDA player_x
+    SEC
+    SBC #&3E
+    CMP #&19
+    BCS cse4
+    LDY #&00
+    LDA &05FE
+    BMI cse5
+    BPL cse4
 .cse1
-    LDY #&02                     ; &3CC9
+    LDY #&02
 .cse2
-    LDA &05FB, Y                  ; &3CCB
-    CMP #&FF                     ; &3CCE
-    BEQ cse3                     ; &3CD0
-    LDA player_x                 ; &3CD2
-    SEC                          ; &3CD4
-    SBC &05FB, Y                  ; &3CD5
-    CLC                          ; &3CD8
-    ADC #&02                     ; &3CD9
-    CMP #&0E                     ; &3CDB
-    BCS cse3                     ; &3CDD
-    LDA &05FE, Y                  ; &3CDF
-    BMI cse5                     ; &3CE2
-    BPL cse6                     ; &3CE4
+    LDA &05FB, Y
+    CMP #&FF
+    BEQ cse3
+    LDA player_x
+    SEC
+    SBC &05FB, Y
+    CLC
+    ADC #&02
+    CMP #&0E
+    BCS cse3
+    LDA &05FE, Y
+    BMI cse5
+    BPL cse6
 .cse3
-    DEY                          ; &3CE6
-    BPL cse2                     ; &3CE7
+    DEY
+    BPL cse2
 .cse4
-    LDA #&01                     ; &3CE9
-    RTS                          ; &3CEB
+    LDA #&01
+    RTS
 .cse5
-    LDA &05FE, Y                  ; &3CEC
-    AND #&7F                     ; &3CEF
-    STA stage_exit_target        ; &3CF1
-    INY                          ; &3CF3
-    LDA #&02                     ; &3CF4
-    RTS                          ; &3CF6
+    LDA &05FE, Y
+    AND #&7F
+    STA stage_exit_target
+    INY
+    LDA #&02
+    RTS
 .cse6
-    INY                          ; &3CF7
-    LDA #&03                     ; &3CF8
-    RTS                          ; &3CFA
+    INY
+    LDA #&03
+    RTS
 
 ; Padding at the end of the relocated image.
     EQUB &00, &00, &00, &00, &00                             ; &3CFB  .....
@@ -6208,32 +6212,32 @@ ASSERT P% = &3D00
 ORG &4D00
 ASSERT <game_entry = <load_address
 .loader_entry
-    LDA #&8C                     ; &4D00
-    LDX #&00                     ; &4D02
-    LDY #&00                     ; &4D04
-    JSR OSBYTE                   ; &4D06  &8C: select tape filing system, default speed
-    LDA #<game_entry             ; &4D09  Both addresses are page-aligned.
-    STA loader_dest_ptr          ; &4D0B
-    STA loader_src_ptr           ; &4D0D
-    LDA #>game_entry             ; &4D0F
-    STA loader_dest_ptr+1        ; &4D11
-    LDA #>load_address           ; &4D13
-    STA loader_src_ptr+1         ; &4D15
-    LDY #&00                     ; &4D17
+    LDA #&8C
+    LDX #&00
+    LDY #&00
+    JSR OSBYTE ; &8C: select tape filing system, default speed
+    LDA #<game_entry ; Both addresses are page-aligned.
+    STA loader_dest_ptr
+    STA loader_src_ptr
+    LDA #>game_entry
+    STA loader_dest_ptr+1
+    LDA #>load_address
+    STA loader_src_ptr+1
+    LDY #&00
 .le1
-    LDA (loader_src_ptr), Y       ; &4D19
-    STA (loader_dest_ptr), Y      ; &4D1B
-    INY                          ; &4D1D
-    BNE le1                      ; &4D1E
-    INC loader_dest_ptr+1        ; &4D20
-    INC loader_src_ptr+1         ; &4D22
-    LDA loader_src_ptr+1         ; &4D24
-    CMP #&4D                     ; &4D26
-    BNE le1                      ; &4D28
-    LDA #&E1                     ; &4D2A
-    LDX #&00                     ; &4D2C
-    JSR OSBYTE                   ; &4D2E  &E1: set function/cursor key interpretation
-    JMP game_entry               ; &4D31
+    LDA (loader_src_ptr), Y
+    STA (loader_dest_ptr), Y
+    INY
+    BNE le1
+    INC loader_dest_ptr+1
+    INC loader_src_ptr+1
+    LDA loader_src_ptr+1
+    CMP #&4D
+    BNE le1
+    LDA #&E1
+    LDX #&00
+    JSR OSBYTE ; &E1: set function/cursor key interpretation
+    JMP game_entry
 
 ; Padding at the end of the load file; not copied by the loader.
     EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &4D34  ............
