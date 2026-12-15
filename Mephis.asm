@@ -270,6 +270,14 @@ MACRO HBS text
     NEXT
 ENDMACRO
 
+; Load a 16-bit address into the shared scratch pointer.
+MACRO LDscratch address
+    LDA #<address
+    STA scratch_ptr
+    LDA #>address
+    STA scratch_ptr + 1
+ENDMACRO
+
 ; Graphics EQUBs are written as scanlines in a temporary workspace.
 ; Emit them in the column-major blocks required by their drawing routines.
 ; Row comments show each pixel's bits in hex; "." means zero. Displayed
@@ -2900,19 +2908,13 @@ NEXT
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
 ; Exit: draws the right end using the right-end buffer.
 .draw_staircase_step_right_end
-    LDA #<staircase_step_right_buffer
-    STA scratch_ptr
-    LDA #>staircase_step_right_buffer
-    STA scratch_ptr + 1
+    LDscratch staircase_step_right_buffer
     BNE draw_staircase_step_end
 
 ; Entry: work_x/work_y identify the step and screen_ptr is prepared.
 ; Exit: draws the left end using the left-end buffer.
 .draw_staircase_step_left_end
-    LDA #<staircase_step_left_buffer
-    STA scratch_ptr
-    LDA #>staircase_step_left_buffer
-    STA scratch_ptr + 1
+    LDscratch staircase_step_left_buffer
 .draw_staircase_step_end
     LDY #&1F
     LDX #&02
@@ -3268,10 +3270,7 @@ NEXT
 .draw_scripted_object_with_offset
     PHA
     JSR calculate_screen_address
-    LDA #<scripted_object_sprite
-    STA scratch_ptr
-    LDA #>scripted_object_sprite
-    STA scratch_ptr + 1
+    LDscratch scripted_object_sprite
     PLA
     JMP draw_offset_16x16_sprite
 
@@ -3303,10 +3302,7 @@ NEXT
 ;         position/frame.
 ; Exit: draws the effect sprite.
 .draw_level2_effect
-    LDA #<level2_effect_bitmap
-    STA scratch_ptr
-    LDA #>level2_effect_bitmap
-    STA scratch_ptr + 1
+    LDscratch level2_effect_bitmap
     LDA level2_effect_offset
 ; A specifies how many scanlines to blank at the top of each sprite column.
 .draw_offset_16x16_sprite
@@ -3683,20 +3679,14 @@ NEXT
     LDX #&05
     LDY #&40
 .dssb10
-    LDA #<level_background_wide_tile_a
-    STA scratch_ptr
-    LDA #>level_background_wide_tile_a
-    STA scratch_ptr + 1
+    LDscratch level_background_wide_tile_a
     TXA
     PHA
     TYA
     PHA
     LDX #&13
     JSR repeat_32_byte_tile_on_screen_row
-    LDA #<level_background_narrow_tile
-    STA scratch_ptr
-    LDA #>level_background_narrow_tile
-    STA scratch_ptr + 1
+    LDscratch level_background_narrow_tile
     JSR copy_16_bytes_to_screen
     PLA
     SEC
@@ -3706,17 +3696,11 @@ NEXT
     TAX
     DEX
     BNE dssb10
-    LDA #<level_background_wide_tile_b
-    STA scratch_ptr
-    LDA #>level_background_wide_tile_b
-    STA scratch_ptr + 1
+    LDscratch level_background_wide_tile_b
     TYA
     LDX #&13
     JSR repeat_32_byte_tile_on_screen_row
-    LDA #<level_background_narrow_tile
-    STA scratch_ptr
-    LDA #>level_background_narrow_tile
-    STA scratch_ptr + 1
+    LDscratch level_background_narrow_tile
     JSR copy_16_bytes_to_screen
     LDY #&0F
 .dssb20
@@ -4535,30 +4519,21 @@ NEXT
 ; Entry: no arguments.
 ; Exit: selects and draws the 24x24 level-4 background graphic.
 .draw_level4_24x24_background
-    LDA #<level4_background_bitmap_c
-    STA scratch_ptr
-    LDA #>level4_background_bitmap_c
-    STA scratch_ptr + 1
+    LDscratch level4_background_bitmap_c
     LDY #&5F
     BNE draw_level4_bitmap_rows
 
 ; Entry: no arguments.
 ; Exit: selects and draws level-4 background graphic A.
 .draw_level4_16x24_background_a
-    LDA #<level4_background_bitmap_a
-    STA scratch_ptr
-    LDA #>level4_background_bitmap_a
-    STA scratch_ptr + 1
+    LDscratch level4_background_bitmap_a
     LDY #&3F
     BNE draw_level4_bitmap_rows
 
 ; Entry: no arguments.
 ; Exit: selects and draws level-4 background graphic B.
 .draw_level4_16x24_background_b
-    LDA #<level4_background_bitmap_b
-    STA scratch_ptr
-    LDA #>level4_background_bitmap_b
-    STA scratch_ptr + 1
+    LDscratch level4_background_bitmap_b
     LDY #&3F
 .draw_level4_bitmap_rows
     TYA
@@ -4581,10 +4556,7 @@ NEXT
     LDA #&3F
     PHA
 .ds4rbt1
-    LDA #<level4_background_tile
-    STA scratch_ptr
-    LDA #>level4_background_tile
-    STA scratch_ptr + 1
+    LDscratch level4_background_tile
     LDY #&3F
     JSR copy_graphics_row_to_screen
     JSR advance_screen_character_row
@@ -5034,10 +5006,7 @@ NEXT
     LDA object_y, X
     STA work_y
     JSR calculate_screen_address
-    LDA #<scripted_object_sprite
-    STA scratch_ptr
-    LDA #>scripted_object_sprite
-    STA scratch_ptr + 1
+    LDscratch scripted_object_sprite
     LDA #&00
     JMP draw_offset_16x16_sprite
 
@@ -5655,20 +5624,14 @@ NEXT
     LDA level4_object_x
     LSR A
     BCS level4_object_done
-    LDA #<level4_object_sprite_a
-    STA scratch_ptr
-    LDA #>level4_object_sprite_a
-    STA scratch_ptr + 1
+    LDscratch level4_object_sprite_a
     JMP draw_level4_object
 .us4o1
     LDA level4_object_y
     CMP #&C8
     BCS reset_level4_object_if_due
     INC level4_object_y
-    LDA #<level4_object_sprite_b
-    STA scratch_ptr
-    LDA #>level4_object_sprite_b
-    STA scratch_ptr + 1
+    LDscratch level4_object_sprite_b
     JMP draw_level4_object
 ; Entry: level-4 object state and frame_count are current.
 ; Exit: resets its position when the reset frame is due.
@@ -5736,10 +5699,7 @@ NEXT
     LDA #&34
     STA work_y
     JSR calculate_screen_address
-    LDA #<level3_object_sprite_bitmap
-    STA scratch_ptr
-    LDA #>level3_object_sprite_bitmap
-    STA scratch_ptr + 1
+    LDscratch level3_object_sprite_bitmap
     JSR draw_24x16_sprite
     PLA
     CLC
