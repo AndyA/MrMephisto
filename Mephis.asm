@@ -210,18 +210,18 @@
     TAB$ = CHR$(&1F)
 
 ; Teletext control codes, as bytes and strings for OSWRCH and PR.
-    TTX_ALPHA_RED = &81
-    TTX_ALPHA_YELLOW = &83
-    TTX_ALPHA_BLUE = &84
-    TTX_ALPHA_MAGENTA = &85
-    TTX_ALPHA_CYAN = &86
+    TTX_RED = &81
+    TTX_YELLOW = &83
+    TTX_BLUE = &84
+    TTX_MAGENTA = &85
+    TTX_CYAN = &86
     TTX_FLASH = &88
     TTX_STEADY = &89
     TTX_DBL_HT = &8D
     TTX_NEW_BG = &9D
-    TTX_ALPHA_RED$ = CHR$(TTX_ALPHA_RED)
-    TTX_ALPHA_YELLOW$ = CHR$(TTX_ALPHA_YELLOW)
-    TTX_ALPHA_BLUE$ = CHR$(TTX_ALPHA_BLUE)
+    TTX_RED$ = CHR$(TTX_RED)
+    TTX_YELLOW$ = CHR$(TTX_YELLOW)
+    TTX_BLUE$ = CHR$(TTX_BLUE)
     TTX_FLASH$ = CHR$(TTX_FLASH)
     TTX_STEADY$ = CHR$(TTX_STEADY)
     TTX_DBL_HT$ = CHR$(TTX_DBL_HT)
@@ -528,21 +528,21 @@ ENDMACRO
 .rcd20
     TXA
     PHA
-    PR TTX_ALPHA_YELLOW$ + TTX_NEW_BG$ + TTX_ALPHA_BLUE$ + TTX_DBL_HT$ + "           Key definer" + CR$ ; &0A91
+    PR TTX_YELLOW$ + TTX_NEW_BG$ + TTX_BLUE$ + TTX_DBL_HT$ + "           Key definer" + CR$ ; &0A91
     PLA
     TAX
     DEX
     BNE rcd20
-    PR CR$ + CR$ + CR$ + TTX_ALPHA_RED$ + "  Press key for" + CR$ + CR$ + TTX_ALPHA_YELLOW$ + "    Up    :" + TTX_FLASH$ ; &0AAB
+    PR CR$ + CR$ + CR$ + TTX_RED$ + "  Press key for" + CR$ + CR$ + TTX_YELLOW$ + "    Up    :" + TTX_FLASH$ ; &0AAB
     JSR select_control_key
     STX key_up
-    PR CR$ + CR$ + TTX_ALPHA_YELLOW$ + "    Down  :" + TTX_FLASH$ ; &0ACF
+    PR CR$ + CR$ + TTX_YELLOW$ + "    Down  :" + TTX_FLASH$ ; &0ACF
     JSR select_control_key
     STX key_down
-    PR CR$ + CR$ + TTX_ALPHA_YELLOW$ + "    Left  :" + TTX_FLASH$ ; &0AE3
+    PR CR$ + CR$ + TTX_YELLOW$ + "    Left  :" + TTX_FLASH$ ; &0AE3
     JSR select_control_key
     STX key_left
-    PR CR$ + CR$ + TTX_ALPHA_YELLOW$ + "    Right :" + TTX_FLASH$ ; &0AF7
+    PR CR$ + CR$ + TTX_YELLOW$ + "    Right :" + TTX_FLASH$ ; &0AF7
     JSR select_control_key
     STX key_right
     LDA #&0F
@@ -574,7 +574,7 @@ ENDMACRO
     JSR OSBYTE ; &7E: acknowledge Escape
     JSR OSNEWL
     LDY #&01
-    LDA #TTX_ALPHA_RED
+    LDA #TTX_RED
     JSR OSWRCH
 .deawfk10
     LDA (mos_error_pointer), Y
@@ -593,7 +593,7 @@ ENDMACRO
 ;     JSR OSBYTE ; &7E: acknowledge Escape
 ;     JSR OSNEWL
 ;     LDY #0
-;     LDA #TTX_ALPHA_RED
+;     LDA #TTX_RED
 ; .de10
 ;     JSR OSWRCH
 ;     INY
@@ -988,7 +988,7 @@ ENDMACRO
 .dhs10
     TXA
     PHA
-    PR TTX_ALPHA_YELLOW$ + TTX_NEW_BG$ + TTX_ALPHA_BLUE$ + TTX_DBL_HT$ + "         Hi Score Table" + CR$
+    PR TTX_YELLOW$ + TTX_NEW_BG$ + TTX_BLUE$ + TTX_DBL_HT$ + "         Hi Score Table" + CR$
     PLA
     TAX
     DEX
@@ -1026,7 +1026,7 @@ ENDMACRO
 
 ; Teletext colour lookup table.
 .teletext_colour_codes
-    EQUB TTX_ALPHA_RED, TTX_ALPHA_YELLOW, TTX_ALPHA_MAGENTA, TTX_ALPHA_CYAN
+    EQUB TTX_RED, TTX_YELLOW, TTX_MAGENTA, TTX_CYAN
 
 ; Entry: inline text follows the JSR return address; zero terminates it
 ;         and high bytes encode spaces.
