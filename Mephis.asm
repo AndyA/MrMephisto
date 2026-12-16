@@ -3255,6 +3255,7 @@ NEXT
     SBC #>(2 * screen_row_bytes - &08)
     STA screen_ptr + 1
     RTS
+
 ; As above, after advancing eight scanlines.
 ; Entry: screen_ptr follows an 8-scanline run.
 ; Exit: moves it to the next screen column at the corresponding row.
