@@ -15,7 +15,7 @@ IF test_invalid = 0
             ENDIF
             DEMON_ACTION act_move_right, 0
             DEMON_ACTION act_move_left, 255
-            DEMON_ACTION act_drop_delayed, 0
+            DEMON_ACTION act_step_down, 0
             DEMON_ACTION act_disappear, 0
             DEMON_END
         }

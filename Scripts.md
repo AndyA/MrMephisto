@@ -7,7 +7,7 @@
     act_stand        = 2
     act_nop1         = 3
     act_nop2         = 4
-    act_drop_delayed = 5
+    act_step_down = 5
     act_drop         = 6
     act_disappear    = 7
     act_synchronise  = 8
@@ -15,7 +15,7 @@
 
 Demon scripts start with two bytes giving the X, Y starting position of the demon. The remainder of the script consists of 3 bit opcodes corresponding with the actions 0 to 7 from above. Action 8 `act_synchronise` is a default before any opcode is consumed.
 
-Opcode values less than 5 `act_drop_delayed` are followed by 8 packed bits that populate the counter for that action. Opcodes >= 5 get a default script counter of 8.
+Opcode values less than 5 `act_step_down` are followed by 8 packed bits that populate the counter for that action. Opcodes >= 5 get a default script counter of 8.
 
 Packed bits are read by shifting high bits from each byte into low bits of the accumulator - so the very first bit in the bitstream is the MSB of the first byte.
 
@@ -32,7 +32,7 @@ restores `P%`. A script may contain at most 255 packed bytes.
     demon_start = P%
     DEMON_BEGIN 8, 60
     DEMON_ACTION act_move_right, 35
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_disappear, 0
     DEMON_END
 }

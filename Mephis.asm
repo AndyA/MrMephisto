@@ -230,7 +230,7 @@
     act_stand        = 2
     act_nop1         = 3
     act_nop2         = 4
-    act_drop_delayed = 5
+    act_step_down = 5
     act_drop         = 6
     act_disappear    = 7
     act_synchronise  = 8
@@ -308,13 +308,13 @@ MACRO DEMON_ACTION action, count
     IF P% MOD 256 = 0 OR action < act_move_right OR action > act_disappear
         ERROR "DEMON_ACTION requires an open sequence and an encodable action"
     ENDIF
-    IF count < 0 OR count > 255 OR (action >= act_drop_delayed AND count <> 0)
+    IF count < 0 OR count > 255 OR (action >= act_step_down AND count <> 0)
         ERROR "DEMON_ACTION requires a byte count, or zero for an uncounted action"
     ENDIF
     demon_marker = P% MOD 256
     demon_used = 0 - (demon_marker >= 2) - (demon_marker >= 4) - (demon_marker >= 8) - (demon_marker >= 16) - (demon_marker >= 32) - (demon_marker >= 64) - (demon_marker >= 128)
     demon_bytes = P% DIV 256
-    IF action < act_drop_delayed
+    IF action < act_step_down
         demon_width = 11
         demon_value = (action << 8) OR count
     ELSE
@@ -5024,7 +5024,7 @@ NEXT
     LDY #3 ; Read 3 bit opcode
     JSR read_demon_bits
     STA demon_action, X
-    CMP #act_drop_delayed
+    CMP #act_step_down
     BCS usobj30
     LDY #8 ; Read optional 8 bit counter
     JSR read_demon_bits 
@@ -5113,17 +5113,17 @@ NEXT
     LDA #&00
     JMP draw_offset_16x16_sprite
 
-.demon_action_drop_delayed
+.demon_action_step_down
     LDA demon_counter, X
     CMP #&08
-    BNE demon_action_drop
+    BNE demon_action_descend
     LDA frame_count
     AND #&0F
-    BEQ demon_action_drop
+    BEQ demon_action_descend
     INC demon_counter, X
     RTS
 
-.demon_action_drop
+.demon_action_descend
     LDA object_x, X
     STA work_x
     LDA object_y, X
@@ -5190,8 +5190,8 @@ NEXT
     EQUW demon_action_stand        ; 2
     EQUW 0                          ; 3
     EQUW 0                          ; 4
-    EQUW demon_action_drop_delayed ; 5
-    EQUW demon_action_drop         ; 6
+    EQUW demon_action_step_down ; 5
+    EQUW demon_action_descend      ; 6
     EQUW demon_action_disappear    ; 7
     EQUW demon_action_synchronise  ; 8 (!)
 
@@ -5419,7 +5419,7 @@ NEXT
     demon_start = P%
     DEMON_BEGIN 8, 60
     DEMON_ACTION act_move_right, 35
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 10
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 10
@@ -5440,7 +5440,7 @@ NEXT
     demon_start = P%
     DEMON_BEGIN 8, 60
     DEMON_ACTION act_move_right, 35
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 10
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 10
@@ -5463,7 +5463,7 @@ NEXT
     demon_start = P%
     DEMON_BEGIN 8, 60
     DEMON_ACTION act_move_right, 7
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 15
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 15
@@ -5472,7 +5472,7 @@ NEXT
     DEMON_ACTION act_move_right, 34
     DEMON_ACTION act_drop, 0
     DEMON_ACTION act_move_right, 14
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 20
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 8
@@ -5489,7 +5489,7 @@ NEXT
     DEMON_BEGIN 144, 60
     DEMON_ACTION act_move_left, 35
     DEMON_ACTION act_stand, 10
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 10
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 10
@@ -5498,7 +5498,7 @@ NEXT
     DEMON_ACTION act_move_right, 8
     DEMON_ACTION act_drop, 0
     DEMON_ACTION act_move_right, 13
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 20
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 8
@@ -5514,7 +5514,7 @@ NEXT
     demon_start = P%
     DEMON_BEGIN 8, 60
     DEMON_ACTION act_move_right, 36
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 10
     DEMON_ACTION act_move_left, 6
     DEMON_ACTION act_stand, 12
@@ -5523,7 +5523,7 @@ NEXT
     DEMON_ACTION act_move_left, 18
     DEMON_ACTION act_drop, 0
     DEMON_ACTION act_move_left, 10
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 10
     DEMON_ACTION act_move_left, 6
     DEMON_ACTION act_stand, 2
@@ -5542,7 +5542,7 @@ NEXT
     demon_start = P%
     DEMON_BEGIN 8, 60
     DEMON_ACTION act_move_right, 36
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 10
     DEMON_ACTION act_move_left, 6
     DEMON_ACTION act_stand, 12
@@ -5551,7 +5551,7 @@ NEXT
     DEMON_ACTION act_move_right, 7
     DEMON_ACTION act_drop, 0
     DEMON_ACTION act_move_right, 13
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 12
     DEMON_ACTION act_move_left, 7
     DEMON_ACTION act_stand, 2
@@ -5569,7 +5569,7 @@ NEXT
     demon_start = P%
     DEMON_BEGIN 8, 60
     DEMON_ACTION act_move_right, 7
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 20
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 15
@@ -5578,7 +5578,7 @@ NEXT
     DEMON_ACTION act_move_right, 34
     DEMON_ACTION act_drop, 0
     DEMON_ACTION act_move_right, 14
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 30
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 20
@@ -5594,7 +5594,7 @@ NEXT
     demon_start = P%
     DEMON_BEGIN 8, 60
     DEMON_ACTION act_move_right, 7
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 35
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 35
@@ -5603,7 +5603,7 @@ NEXT
     DEMON_ACTION act_move_right, 34
     DEMON_ACTION act_drop, 0
     DEMON_ACTION act_move_right, 14
-    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_step_down, 0
     DEMON_ACTION act_stand, 25
     DEMON_ACTION act_move_left, 5
     DEMON_ACTION act_stand, 8
