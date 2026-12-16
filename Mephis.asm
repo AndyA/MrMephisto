@@ -5024,7 +5024,7 @@ NEXT
     LDY #3 ; Read 3 action bits
     JSR read_demon_bits
     STA demon_action, X
-    CMP #5
+    CMP #act_drop_delayed
     BCS usobj30
     LDY #8
     JSR read_demon_bits
