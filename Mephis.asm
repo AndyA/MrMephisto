@@ -4223,7 +4223,7 @@ NEXT
 ; Entry: X/Y give the test position.
 ; Exit: carry clear and Y is the matching feature type; carry set means no
 ;         match.
-.find_level_layout_feature_at_position
+.find_feature_at_position
     TXA
     CLC
     ADC #4
@@ -4470,7 +4470,7 @@ NEXT
     CLC
     ADC player_y
     TAY
-    JSR find_level_layout_feature_at_position
+    JSR find_feature_at_position
     LDA #1
     BCS gpeayo10
     LDA level_layout_environment_lookup, Y
@@ -5014,7 +5014,7 @@ NEXT
     PHA
     LDA object_x, X
     TAX
-    JSR find_level_layout_feature_at_position
+    JSR find_feature_at_position
     CPY #ft_stp_up
     BEQ usobj10
     CPY #ft_stp_lo
@@ -5117,7 +5117,7 @@ NEXT
     STA work_y
     JSR calculate_screen_address
     LDscratch demon_sprite
-    LDA #&00
+    LDA #0
     JMP draw_offset_16x16_sprite
 
 .demon_action_step_down
@@ -5141,7 +5141,7 @@ NEXT
     STA work_x
     LDA object_y, X
     STA work_y
-    LDA #&00
+    LDA #0
     JMP draw_demon_with_offset
 
 .demon_action_synchronise
@@ -5171,10 +5171,10 @@ NEXT
     LDA demon_counter, X
     ASL A
     SEC
-    SBC #&01
+    SBC #1
     EOR #&0F
     CLC
-    ADC #&01
+    ADC #1
     STA scratch_a
     LDA object_x, X
     STA work_x
