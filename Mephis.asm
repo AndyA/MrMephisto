@@ -3149,7 +3149,7 @@ NEXT
     STA level_animation_phase
 .us10
     LDA current_level
-    CMP #&02
+    CMP #2
     BNE us20
     LDA #&2C
     STA work_x
@@ -3158,7 +3158,7 @@ NEXT
     JSR update_level2_effect
 .us20
     LDA current_level
-    CMP #&01
+    CMP #1
     BNE us30
     LDA frame_count
     AND #&03
@@ -3175,14 +3175,14 @@ NEXT
     STA level_animation_phase
 .us30
     LDA current_level
-    CMP #&04
+    CMP #4
     BNE us40
     JSR update_level4_effect
     JSR update_level4_object
     JMP us50
 .us40
     LDA current_level
-    CMP #&03
+    CMP #3
     BNE us50
     JSR update_level3_object
 .us50
@@ -4539,9 +4539,11 @@ NEXT
     EQUB control_right, control_left, control_up, control_down     ; &2C30
     EQUB control_right + control_up, control_left + control_up     ; &2C34
     EQUB control_right + control_down, control_left + control_down ; &2C36
+
 ; Lookup tables and game data.
 .player_animation_offsets
     EQUB &00, &14, &28, &3C, &50, &60, &70 ; &2C38  ..(<P`p
+
 ; These four staggered bases precede the action sequence: sprite selection
 ; uses -4 with Y advanced by four; X, Y, and sound use -3, -2, and -1.
     EQUB &80 ; &2C3F  .
