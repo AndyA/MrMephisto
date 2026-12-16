@@ -4205,7 +4205,7 @@ NEXT
     ROL scratch_ptr + 1
     ASL A
     ROL scratch_ptr + 1
-    STA scratch_ptr
+    STA scratch_ptr ; TODO this seems redundant
     CLC
     ADC #<player_sprite_table
     STA scratch_ptr
