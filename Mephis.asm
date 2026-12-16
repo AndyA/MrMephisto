@@ -754,106 +754,28 @@ ENDMACRO
 ; The key-name scan increments Y before indexing this table.
 .control_key_name_table
 ; Key codes &FF-&F0.
-    HBS "Shift"
-    HBS "Ctrl"
-FOR unused_key, 1, 14
-    HBS " "
-NEXT
+    HBS "Shift": HBS "Ctrl"
+    FOR unused_key, 1, 14: HBS " ": NEXT
 ; Key codes &EF-&E0.
-    HBS "Q"
-    HBS "3"
-    HBS "4"
-    HBS "5"
-    HBS "f4"
-    HBS "8"
-    HBS "f7"
-    HBS "-"
-    HBS "^"
-    HBS "Left"
-FOR unused_key, 1, 6
-    HBS " "
-NEXT
+    HBS "Q": HBS "3": HBS "4": HBS "5": HBS "f4": HBS "8": HBS "f7": HBS "-": HBS "^": HBS "Left"
+    FOR unused_key, 1, 6: HBS " ": NEXT
 ; Key codes &DF-&D0.
-    HBS "f0"
-    HBS "W"
-    HBS "E"
-    HBS "T"
-    HBS "7"
-    HBS "I"
-    HBS "9"
-    HBS "0"
-    HBS "_"
-    HBS "Down"
-FOR unused_key, 1, 6
-    HBS " "
-NEXT
+    HBS "f0": HBS "W": HBS "E": HBS "T": HBS "7": HBS "I": HBS "9": HBS "0": HBS "_": HBS "Down"
+    FOR unused_key, 1, 6: HBS " ": NEXT
 ; Key codes &CF-&C0.
-    HBS "1"
-    HBS "2"
-    HBS "D"
-    HBS "R"
-    HBS "6"
-    HBS "U"
-    HBS "O"
-    HBS "P"
-    HBS "["
-    HBS "Up"
-FOR unused_key, 1, 6
-    HBS " "
-NEXT
+    HBS "1": HBS "2": HBS "D": HBS "R": HBS "6": HBS "U": HBS "O": HBS "P": HBS "[": HBS "Up"
+    FOR unused_key, 1, 6: HBS " ": NEXT
 ; Key codes &BF-&B0.
-    HBS "Caps Lock"
-    HBS "A"
-    HBS "X"
-    HBS "F"
-    HBS "Y"
-    HBS "J"
-    HBS "K"
-    HBS "@"
-    HBS ":"
-    HBS "Return"
-FOR unused_key, 1, 6
-    HBS " "
-NEXT
+    HBS "Caps Lock": HBS "A": HBS "X": HBS "F": HBS "Y": HBS "J": HBS "K": HBS "@": HBS ":": HBS "Return"
+    FOR unused_key, 1, 6: HBS " ": NEXT
 ; Key codes &AF-&A0.
-    HBS "Shift Lock"
-    HBS "S"
-    HBS "C"
-    HBS "G"
-    HBS "H"
-    HBS "N"
-    HBS "L"
-    HBS ";"
-    HBS "]"
-    HBS "Delete"
-FOR unused_key, 1, 6
-    HBS " "
-NEXT
+    HBS "Shift Lock": HBS "S": HBS "C": HBS "G": HBS "H": HBS "N": HBS "L": HBS ";": HBS "]": HBS "Delete"
+    FOR unused_key, 1, 6: HBS " ": NEXT
 ; Key codes &9F-&90.
-    HBS "Tab"
-    HBS "Z"
-    HBS "Space"
-    HBS "V"
-    HBS "B"
-    HBS "M"
-    HBS ","
-    HBS "."
-    HBS "/"
-    HBS "Copy"
-FOR unused_key, 1, 6
-    HBS " "
-NEXT
+    HBS "Tab": HBS "Z": HBS "Space": HBS "V": HBS "B": HBS "M": HBS ",": HBS ".": HBS "/": HBS "Copy"
+    FOR unused_key, 1, 6: HBS " ": NEXT
 ; Key codes &8F-&86.
-    HBS "Escape"
-    HBS "f1"
-    HBS "f2"
-    HBS "f3"
-    HBS "f5"
-    HBS "f6"
-    HBS "f8"
-    HBS "f9"
-    HBS CHR$(&5C)
-    HBS "Right"
+    HBS "Escape": HBS "f1": HBS "f2": HBS "f3": HBS "f5": HBS "f6": HBS "f8": HBS "f9": HBS CHR$(&5C): HBS "Right"
 
 ; Entry: no arguments.
 ; Exit: copies the default high-score records into the live table.
