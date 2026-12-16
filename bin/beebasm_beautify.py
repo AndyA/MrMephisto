@@ -312,11 +312,6 @@ def _format_byte_data(code: str) -> str:
 
     if directive.upper() == "EQUB":
         for operand in operands:
-            value = _byte_value(operand)
-            if value is not None and 0 <= value <= 0xFF:
-                formatted.append(f"&{value:02X}")
-                continue
-
             string_match = _STRING_RE.fullmatch(operand)
             if string_match:
                 value = string_match.group(1).replace('""', '"')

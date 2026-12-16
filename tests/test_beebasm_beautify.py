@@ -35,15 +35,24 @@ class BeautifierTests(unittest.TestCase):
         expected = '    EQUB &41, &42, &22, &43, &1B ; "preview"\n'
         self.assertEqual(beautify(source), expected)
 
-    def test_canonicalizes_byte_literals_and_preserves_expressions(self):
-        source = "EQUB 1, %1010, &41, value, &100\n"
-        expected = "    EQUB &01, &0A, &41, value, &100\n"
+    def test_data_directives_preserve_literal_bases_and_expressions(self):
+        source = (
+            "EQUB 1,%001010,&0a,value,1+2,&100\n"
+            "data EQUW 256,%0001,&abCD,value+2\n"
+            "EQUD 65536,%1010,&abcdef,value+4\n"
+        )
+        expected = (
+            "    EQUB 1, %001010, &0a, value, 1 + 2, &100\n"
+            "    data EQUW 256, %0001, &abCD, value + 2\n"
+            "    EQUD 65536, %1010, &abcdef, value + 4\n"
+        )
         self.assertEqual(beautify(source), expected)
+        self.assertEqual(beautify(expected), expected)
 
     def test_equb_strings_become_hex_bytes_without_splitting_line(self):
         source = 'data EQUB &11, "Escape", 0 ; message\nEQUS &43, &1B\n'
         expected = (
-            "    data EQUB &11, &45, &73, &63, &61, &70, &65, &00 ; message\n"
+            "    data EQUB &11, &45, &73, &63, &61, &70, &65, 0 ; message\n"
             '    EQUS "C", &1B\n'
         )
         self.assertEqual(beautify(source), expected)

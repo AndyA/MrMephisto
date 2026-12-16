@@ -88,8 +88,8 @@
     speech_parameter_buffer = &05D0 ; 8-byte OSWORD speech block
 ; &05D8-&05E3 is not used by the game.
     level_layout_feature_lookup_buffer = &05E4 ; Three 3-byte feature descriptors
-    object_script_address_table = &05ED  ; Six 16-bit script addresses
-    saved_irq1v = &05F9                  ; Saved two-byte IRQ vector
+    object_script_address_table = &05ED        ; Six 16-bit script addresses
+    saved_irq1v = &05F9                        ; Saved two-byte IRQ vector
 ; Eight bytes are copied here; the final two extend beyond page &05.
     level_layout_metadata_buffer = &05FB
 ; First three metadata bytes are positions; next three are state flags.
@@ -217,12 +217,12 @@
 
 
 ; Feature types
-    ft_nothing = 0 ; no feature
-    ft_stp_up = 1 ; upper edge of step
+    ft_nothing = 0  ; no feature
+    ft_stp_up = 1   ; upper edge of step
     ft_plt_sl_l = 2 ; left slanting platform
     ft_plt_sl_r = 3 ; right slanting platform
-    ft_plt_sym = 4 ; symmetrical platform
-    ft_stp_lo = 5 ; lower edge of step
+    ft_plt_sym = 4  ; symmetrical platform
+    ft_stp_lo = 5   ; lower edge of step
 
 ; PR "text" calls print_inline, compressing each run of spaces
 ; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
@@ -3204,7 +3204,7 @@ NEXT
     EQUB 72, 255, 255, 2, 0, 0
 
 ; Level 2 layout stream, 150 bytes after the level-1/4 stream.
-.level_layout_level2
+.level_layout_level10
     EQUB ft_plt_sym, 1, 20, ft_plt_sym, 52, 50, ft_nothing, 0, 0
     EQUB ft_stp_lo, 6, 10, ft_stp_lo, 58, 10, ft_stp_lo, 100, 20
     EQUB ft_stp_up, 8, 8, ft_stp_up, 60, 8, ft_stp_up, 102, 18
@@ -3224,7 +3224,7 @@ NEXT
     EQUB 16, 80, 128, 3, 1, 2
 
 ; Level 3 layout stream, 150 bytes after the level-2 stream.
-.level_layout_level3
+.level_layout_level20
     EQUB ft_plt_sym, 0, 76, ft_nothing, 0, 0, ft_nothing, 0, 0
     EQUB ft_stp_lo, 0, 22, ft_stp_lo, 98, 22, ft_nothing, 0, 0
     EQUB ft_stp_up, 4, 20, ft_stp_up, 100, 20, ft_nothing, 0, 0
@@ -3874,8 +3874,8 @@ NEXT
 ; the first stream. Lookups use this table's base -2/-1.
 .level_layout_pointers
     EQUW level_layout_level1_and_4
-    EQUW level_layout_level2
-    EQUW level_layout_level3
+    EQUW level_layout_level10
+    EQUW level_layout_level20
     EQUW level_layout_level1_and_4
 
 ; Entry: no arguments.
@@ -4890,7 +4890,7 @@ NEXT
     TAX
     LDA object_script_bits_remaining, X
     BNE rsb10
-    LDA #&08
+    LDA #8
     STA object_script_bits_remaining, X
     LDA (object_script_pointer, X)
     STA object_script_bit_buffer, X
@@ -4898,7 +4898,7 @@ NEXT
     BNE rsb10
     INC object_script_pointer + 1, X
 .rsb10
-    LDA #&00
+    LDA #0
     ASL object_script_bit_buffer, X
     DEC object_script_bits_remaining, X
     PLA
@@ -4910,7 +4910,7 @@ NEXT
 ; Entry: X is the object slot and Y is the bit count.
 ; Exit: returns the assembled bits in A.
 .read_script_bits
-    LDA #&00
+    LDA #0
 .rsbs10
     JSR read_script_bit
     DEY
@@ -4944,14 +4944,14 @@ NEXT
     TAX
     LDA object_script_counter, X
     BNE usobj30
-    LDA #&08
+    LDA #8 ; Set default counter
     STA object_script_counter, X
-    LDY #&03
+    LDY #3 ; Read 3 bits of script
     JSR read_script_bits
     STA object_script_action, X
-    CMP #&05
+    CMP #5
     BCS usobj30
-    LDY #&08
+    LDY #8
     JSR read_script_bits
     STA object_script_counter, X
 .usobj30
@@ -5110,15 +5110,15 @@ NEXT
     JMP reset_object_script
 
 .script_action_address
-    EQUW script_action_move_right
-    EQUW script_action_move_left
-    EQUW script_action_stand
-    EQUW 0
-    EQUW 0
-    EQUW script_action_drop_delayed
-    EQUW script_action_drop
-    EQUW script_action_disappear
-    EQUW script_action_synchronise
+    EQUW script_action_move_right   ; 0
+    EQUW script_action_move_left    ; 1
+    EQUW script_action_stand        ; 2
+    EQUW 0                          ; 3
+    EQUW 0                          ; 4
+    EQUW script_action_drop_delayed ; 5
+    EQUW script_action_drop         ; 6
+    EQUW script_action_disappear    ; 7
+    EQUW script_action_synchronise  ; 8 (!)
 
 ; Entry: scripted-object state is initialized.
 ; Exit: updates all active scripted objects.
@@ -5215,7 +5215,7 @@ NEXT
     LDX #&17
     LDA #&00
 .ios40
-    STA object_script_bits_remaining, X ; Also clears object_x and object_y
+    STA object_script_bits_remaining, X
     DEX
     BPL ios40
     LDX #&05
@@ -5262,7 +5262,6 @@ NEXT
     STA object_y, X
     RTS
 
-; Sound and other game data.
 .object_script_data
     EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &31F5  ............
     EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &3201  ............
