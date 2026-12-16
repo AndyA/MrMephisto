@@ -3468,13 +3468,14 @@ NEXT
     BEQ us2e1
     CMP #&0F
     BNE dos16s8
-    LDA #&FF
+    LDA #(-1 AND &FF)
     STA level2_effect_direction
     RTS
 .us2e1
-    LDA #&01
+    LDA #1
     STA level2_effect_direction
     RTS
+
 ; Entry: work_x/work_y identify the screen position.
 ; Exit: clears the low nibble for 16 scanlines and restores X.
 .clear_low_nibble_16_scanlines
@@ -3527,12 +3528,15 @@ NEXT
 .cln2sap3
     DEX
     BNE cln2sap2
+
+; Adjust screen_ptr before moving down a whole scanline
     LDA screen_ptr
     SEC
     SBC #&40
     STA screen_ptr
     BCS advance_screen_scanline
     DEC screen_ptr + 1
+
 ; Entry: screen_ptr addresses a screen byte.
 ; Exit: advances it to the next interleaved scanline at the same column.
 .advance_screen_scanline
@@ -3552,6 +3556,7 @@ NEXT
     STA screen_ptr + 1
 .ass20
     RTS
+
 .draw_player_sprite_and_collect_background
     LDA #&00
     STA player_background_pixels
