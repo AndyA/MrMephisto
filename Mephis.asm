@@ -25,7 +25,7 @@
 ; &2C30-&2CCF  tables and game data
 ; &2D90-&2F0F  graphics
 ; &3115-&3126  indirect dispatch addresses
-; &31F5-&3376  sound and other game data
+; &31F5-&3376  object script offsets and scripts
 ; &33DA-&3621  sound block and game data
 ; &3883-&3A66  game data, including graphics
 ; Smaller tables and inline strings are annotated in place.
@@ -5064,13 +5064,13 @@ NEXT
 
 .script_action_synchronise
     LDA object_script_counter, X
-    CMP #&01
+    CMP #1
     BNE sasy30
     TXA
     PHA
-    LDX #&05
-    LDA #&08
-    LDY #&64
+    LDX #5
+    LDA #8
+    LDY #100
 .sasy10
     CMP object_script_action, X
     BNE sasy20
@@ -5080,7 +5080,7 @@ NEXT
     BPL sasy10
     PLA
     TAX
-    LDA #&01
+    LDA #1
     STA object_script_counter, X
 .sasy30
     RTS
@@ -5105,7 +5105,7 @@ NEXT
     PLA
     TAX
     LDA object_script_counter, X
-    CMP #&01
+    CMP #1
     BNE script_action_synchronise
     JMP reset_object_script
 
@@ -5172,18 +5172,18 @@ NEXT
 ; Entry: current_level and level_set_index identify the scripts.
 ; Exit: initializes the six object script pointers and states.
 .initialise_object_scripts
-    LDY current_level
+    LDY current_level ; 1-4
     DEY
     TYA
     ASL A
     ASL A
-    ORA level_set_index
+    ORA level_set_index ; 0-15
     ASL A
     ASL A
-    STA scratch_ptr
+    STA scratch_ptr ; 0-60/4
     ASL A
     CLC
-    ADC scratch_ptr
+    ADC scratch_ptr ; 0-180/12
     CLC
     ADC #<object_script_data
     STA scratch_ptr
@@ -5262,40 +5262,79 @@ NEXT
     STA object_y, X
     RTS
 
+; Six offsets per level/set combination, relative to this table; zero means unused.
+; The first three groups use two EQUW lines per combination.
 .object_script_data
-    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &31F5  ............
-    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &3201  ............
-    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &320D  ............
-    EQUB &C1, &00, &D5, &00, &C1, &00, &D5, &00, &00, &00, &00, &00 ; &3219  ............
-    EQUB &6A, &01, &6A, &01, &6A, &01, &6A, &01, &52, &01, &00, &00 ; &3225  j.j.j.j.R...
-    EQUB &6A, &01, &03, &01, &6A, &01, &6A, &01, &52, &01, &00, &00 ; &3231  j...j.j.R...
-    EQUB &EB, &00, &03, &01, &EB, &00, &03, &01, &52, &01, &00, &00 ; &323D  ........R...
-    EQUB &EB, &00, &03, &01, &EB, &00, &03, &01, &52, &01, &00, &00 ; &3249  ........R...
-    EQUB &38, &01, &38, &01, &1C, &01, &38, &01, &00, &00, &00, &00 ; &3255  8.8...8.....
-    EQUB &1C, &01, &38, &01, &1C, &01, &38, &01, &00, &00, &00, &00 ; &3261  ..8...8.....
-    EQUB &1C, &01, &38, &01, &1C, &01, &38, &01, &00, &00, &00, &00 ; &326D  ..8...8.....
-    EQUB &1C, &01, &38, &01, &1C, &01, &38, &01, &00, &00, &00, &00 ; &3279  ..8...8.....
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &3285  ............
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &3291  ............
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &329D  ............
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &32A9  ............
-    EQUB &00, &08, &3C, &04, &75, &05, &10, &54, &14, &01, &50, &29 ; &32B5  ..<.u..T..P)
-    EQUB &06, &01, &08, &50, &86, &20, &A0, &29, &B8, &08, &3C, &04 ; &32C1  ...P. .)..<.
-    EQUB &75, &05, &10, &54, &14, &01, &90, &51, &07, &01, &68, &78 ; &32CD  u..T...Q..hx
-    EQUB &86, &20, &A0, &14, &45, &37, &00, &08, &3C, &00, &F5, &07 ; &32D9  . ..E7..<...
-    EQUB &90, &54, &1E, &01, &90, &78, &22, &C0, &3A, &A1, &42, &0A ; &32E5  .T...x".:.B.
-    EQUB &82, &00, &61, &0F, &01, &FB, &80, &90, &3C, &24, &68, &2A ; &32F1  ..a.....<$h*
-    EQUB &A0, &A2, &0A, &82, &80, &3A, &0F, &01, &18, &06, &D4, &28 ; &32FD  .....:.....(
-    EQUB &41, &50, &40, &0C, &21, &E0, &2B, &70, &08, &3C, &04, &95 ; &3309  AP@.!.+p.<..
-    EQUB &05, &10, &64, &18, &02, &10, &49, &12, &C4, &2A, &A0, &A2 ; &3315  ..d...I..*..
-    EQUB &0C, &80, &80, &42, &12, &21, &40, &3D, &02, &80, &AD, &C0 ; &3321  ...B.!@=....
-    EQUB &08, &3C, &04, &95, &05, &10, &64, &18, &02, &10, &48, &07 ; &332D  .<....d...H.
-    EQUB &C0, &36, &A0, &C2, &0E, &80, &80, &4A, &12, &21, &48, &50 ; &3339  .6.....J.!HP
-    EQUB &85, &6E, &08, &3C, &00, &F5, &0A, &10, &54, &1E, &01, &90 ; &3345  .n.<....T...
-    EQUB &C8, &22, &C0, &3A, &A1, &E2, &0A, &85, &00, &61, &0F, &01 ; &3351  .".:.....a..
-    EQUB &FB, &80, &08, &3C, &00, &F5, &11, &90, &54, &46, &01, &90 ; &335D  ...<....TF..
-    EQUB &78, &22, &C0, &3A, &A1, &92, &0A, &82, &00, &61, &0F, &01 ; &3369  x".:.....a..
-    EQUB &FB, &80                                                   ; &3375  ..
+    EQUW object_script_a - object_script_data, object_script_b - object_script_data, object_script_a - object_script_data
+    EQUW object_script_b - object_script_data, 0, 0
+
+    EQUW object_script_a - object_script_data, object_script_b - object_script_data, object_script_a - object_script_data
+    EQUW object_script_b - object_script_data, 0, 0
+
+    EQUW object_script_a - object_script_data, object_script_b - object_script_data, object_script_a - object_script_data
+    EQUW object_script_b - object_script_data, 0, 0
+
+    EQUW object_script_a - object_script_data, object_script_b - object_script_data, object_script_a - object_script_data
+    EQUW object_script_b - object_script_data, 0, 0
+
+    EQUW object_script_h - object_script_data, object_script_h - object_script_data, object_script_h - object_script_data
+    EQUW object_script_h - object_script_data, object_script_g - object_script_data, 0
+
+    EQUW object_script_h - object_script_data, object_script_d - object_script_data, object_script_h - object_script_data
+    EQUW object_script_h - object_script_data, object_script_g - object_script_data, 0
+
+    EQUW object_script_c - object_script_data, object_script_d - object_script_data, object_script_c - object_script_data
+    EQUW object_script_d - object_script_data, object_script_g - object_script_data, 0
+
+    EQUW object_script_c - object_script_data, object_script_d - object_script_data, object_script_c - object_script_data
+    EQUW object_script_d - object_script_data, object_script_g - object_script_data, 0
+
+    EQUW object_script_f - object_script_data, object_script_f - object_script_data, object_script_e - object_script_data
+    EQUW object_script_f - object_script_data, 0, 0
+
+    EQUW object_script_e - object_script_data, object_script_f - object_script_data, object_script_e - object_script_data
+    EQUW object_script_f - object_script_data, 0, 0
+
+    EQUW object_script_e - object_script_data, object_script_f - object_script_data, object_script_e - object_script_data
+    EQUW object_script_f - object_script_data, 0, 0
+
+    EQUW object_script_e - object_script_data, object_script_f - object_script_data, object_script_e - object_script_data
+    EQUW object_script_f - object_script_data, 0, 0
+
+    EQUW 0, 0, 0, 0, 0, 0
+    EQUW 0, 0, 0, 0, 0, 0
+    EQUW 0, 0, 0, 0, 0, 0
+    EQUW 0, 0, 0, 0, 0, 0
+
+    EQUB &00 ; Padding before the scripts.
+.object_scripts
+.object_script_a
+    EQUB &08, &3C, &04, &75, &05, &10, &54, &14, &01, &50, &29, &06
+    EQUB &01, &08, &50, &86, &20, &A0, &29, &B8
+.object_script_b
+    EQUB &08, &3C, &04, &75, &05, &10, &54, &14, &01, &90, &51, &07
+    EQUB &01, &68, &78, &86, &20, &A0, &14, &45, &37, &00
+.object_script_c
+    EQUB &08, &3C, &00, &F5, &07, &90, &54, &1E, &01, &90, &78, &22
+    EQUB &C0, &3A, &A1, &42, &0A, &82, &00, &61, &0F, &01, &FB, &80
+.object_script_d
+    EQUB &90, &3C, &24, &68, &2A, &A0, &A2, &0A, &82, &80, &3A, &0F
+    EQUB &01, &18, &06, &D4, &28, &41, &50, &40, &0C, &21, &E0, &2B
+    EQUB &70
+.object_script_e
+    EQUB &08, &3C, &04, &95, &05, &10, &64, &18, &02, &10, &49, &12
+    EQUB &C4, &2A, &A0, &A2, &0C, &80, &80, &42, &12, &21, &40, &3D
+    EQUB &02, &80, &AD, &C0
+.object_script_f
+    EQUB &08, &3C, &04, &95, &05, &10, &64, &18, &02, &10, &48, &07
+    EQUB &C0, &36, &A0, &C2, &0E, &80, &80, &4A, &12, &21, &48, &50
+    EQUB &85, &6E
+.object_script_g
+    EQUB &08, &3C, &00, &F5, &0A, &10, &54, &1E, &01, &90, &C8, &22
+    EQUB &C0, &3A, &A1, &E2, &0A, &85, &00, &61, &0F, &01, &FB, &80
+.object_script_h
+    EQUB &08, &3C, &00, &F5, &11, &90, &54, &46, &01, &90, &78, &22
+    EQUB &C0, &3A, &A1, &92, &0A, &82, &00, &61, &0F, &01, &FB, &80
 
 ; Entry: no arguments.
 ; Exit: queues the two level-start sound effects.
