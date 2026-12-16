@@ -25,7 +25,7 @@
 ; &2C30-&2CCF  tables and game data
 ; &2D90-&2F0F  graphics
 ; &3115-&3126  indirect dispatch addresses
-; &31F5-&3376  object script offsets and scripts
+; &31F5-&3376  demon action-sequence offsets and data
 ; &33DA-&3621  sound block and game data
 ; &3883-&3A66  game data, including graphics
 ; Smaller tables and inline strings are annotated in place.
@@ -88,7 +88,7 @@
     speech_parameter_buffer = &05D0 ; 8-byte OSWORD speech block
 ; &05D8-&05E3 is not used by the game.
     level_layout_feature_lookup_buffer = &05E4 ; Three 3-byte feature descriptors
-    script_address_table = &05ED        ; Six 16-bit script addresses
+    demon_address_table = &05ED                ; Six 16-bit sequence addresses
     saved_irq1v = &05F9                        ; Saved two-byte IRQ vector
 ; Eight bytes are copied here; the final two extend beyond page &05.
     level_layout_metadata_buffer = &05FB
@@ -149,16 +149,16 @@
     level_animation_phase = &25
     current_level = &27
 
-; Six interleaved script pointers and bit-reader states, followed by
-; six-element arrays for each scripted object's position and action.
-    script_pointer = &28
-    script_bits_remaining = &34
-    script_bit_buffer = &35
+; Six interleaved demon sequence pointers and bit-reader states, followed by
+; six-element arrays for each demon's position and action.
+    demon_pointer = &28
+    demon_bits_remaining = &34
+    demon_bit_buffer = &35
     object_x = &40
     object_y = &46
-    script_counter = &4C
+    demon_counter = &4C
     object_environment_flag = &52
-    script_action = &53
+    demon_action = &53
 
     level1_object_x = &59
     sound_enabled = &5A
@@ -224,7 +224,7 @@
     ft_plt_sym = 4  ; symmetrical platform
     ft_stp_lo = 5   ; lower edge of step
 
-; Script actions
+; Demon actions
     act_move_right   = 0
     act_move_left    = 1
     act_stand        = 2
@@ -291,66 +291,66 @@ MACRO HBS text
     NEXT
 ENDMACRO
 
-; Script actions are packed most-significant bit first across byte boundaries.
-; Within a local scope, set script_start to P% before SCRIPT_BEGIN and call
-; SCRIPT_END to restore P%. Pass zero for actions that do not encode a count.
+; Demon actions are packed most-significant bit first across byte boundaries.
+; Within a local scope, set demon_start to P% before DEMON_BEGIN and call
+; DEMON_END to restore P%. Pass zero for actions that do not encode a count.
 ; While encoding, P% holds the emitted-byte count and a leading-one sentinel
 ; followed by the pending bits; no bytes are written at this temporary origin.
-MACRO SCRIPT_BEGIN x, y
-    IF script_start <> P% OR x < 0 OR x > 255 OR y < 0 OR y > 255
-        ERROR "SCRIPT_BEGIN requires script_start at P% and byte coordinates"
+MACRO DEMON_BEGIN x, y
+    IF demon_start <> P% OR x < 0 OR x > 255 OR y < 0 OR y > 255
+        ERROR "DEMON_BEGIN requires demon_start at P% and byte coordinates"
     ENDIF
     EQUB x, y
     ORG 1
 ENDMACRO
 
-MACRO SCRIPT_ACTION action, count
+MACRO DEMON_ACTION action, count
     IF P% MOD 256 = 0 OR action < act_move_right OR action > act_disappear
-        ERROR "SCRIPT_ACTION requires a script and an encodable action"
+        ERROR "DEMON_ACTION requires an open sequence and an encodable action"
     ENDIF
     IF count < 0 OR count > 255 OR (action >= act_drop_delayed AND count <> 0)
-        ERROR "SCRIPT_ACTION requires a byte count, or zero for an uncounted action"
+        ERROR "DEMON_ACTION requires a byte count, or zero for an uncounted action"
     ENDIF
-    script_marker = P% MOD 256
-    script_used = 0 - (script_marker >= 2) - (script_marker >= 4) - (script_marker >= 8) - (script_marker >= 16) - (script_marker >= 32) - (script_marker >= 64) - (script_marker >= 128)
-    script_bytes = P% DIV 256
+    demon_marker = P% MOD 256
+    demon_used = 0 - (demon_marker >= 2) - (demon_marker >= 4) - (demon_marker >= 8) - (demon_marker >= 16) - (demon_marker >= 32) - (demon_marker >= 64) - (demon_marker >= 128)
+    demon_bytes = P% DIV 256
     IF action < act_drop_delayed
-        script_width = 11
-        script_value = (action << 8) OR count
+        demon_width = 11
+        demon_value = (action << 8) OR count
     ELSE
-        script_width = 3
-        script_value = action
+        demon_width = 3
+        demon_value = action
     ENDIF
-    script_packed = ((script_marker - (1 << script_used)) << script_width) OR script_value
-    script_total = script_used + script_width
-    script_complete = script_total DIV 8
-    script_remaining = script_total MOD 8
-    IF script_bytes + script_complete > 255
-        ERROR "SCRIPT_ACTION exceeds 255 packed bytes"
+    demon_packed = ((demon_marker - (1 << demon_used)) << demon_width) OR demon_value
+    demon_total = demon_used + demon_width
+    demon_complete = demon_total DIV 8
+    demon_remaining = demon_total MOD 8
+    IF demon_bytes + demon_complete > 255
+        ERROR "DEMON_ACTION exceeds 255 packed bytes"
     ENDIF
-    IF script_complete > 0
-        ORG script_start + 2 + script_bytes
-        EQUB (script_packed >> (script_remaining + 8 * (script_complete - 1))) AND &FF
-        IF script_complete = 2
-            EQUB (script_packed >> script_remaining) AND &FF
+    IF demon_complete > 0
+        ORG demon_start + 2 + demon_bytes
+        EQUB (demon_packed >> (demon_remaining + 8 * (demon_complete - 1))) AND &FF
+        IF demon_complete = 2
+            EQUB (demon_packed >> demon_remaining) AND &FF
         ENDIF
     ENDIF
-    ORG (script_bytes + script_complete) * 256 + (1 << script_remaining) + (script_packed AND ((1 << script_remaining) - 1))
+    ORG (demon_bytes + demon_complete) * 256 + (1 << demon_remaining) + (demon_packed AND ((1 << demon_remaining) - 1))
 ENDMACRO
 
-MACRO SCRIPT_END
-    script_marker = P% MOD 256
-    IF script_marker = 0
-        ERROR "SCRIPT_END requires a script"
+MACRO DEMON_END
+    demon_marker = P% MOD 256
+    IF demon_marker = 0
+        ERROR "DEMON_END requires an open sequence"
     ENDIF
-    script_used = 0 - (script_marker >= 2) - (script_marker >= 4) - (script_marker >= 8) - (script_marker >= 16) - (script_marker >= 32) - (script_marker >= 64) - (script_marker >= 128)
-    script_bytes = P% DIV 256
-    IF script_bytes = 255 AND script_used > 0
-        ERROR "SCRIPT_END exceeds 255 packed bytes"
+    demon_used = 0 - (demon_marker >= 2) - (demon_marker >= 4) - (demon_marker >= 8) - (demon_marker >= 16) - (demon_marker >= 32) - (demon_marker >= 64) - (demon_marker >= 128)
+    demon_bytes = P% DIV 256
+    IF demon_bytes = 255 AND demon_used > 0
+        ERROR "DEMON_END exceeds 255 packed bytes"
     ENDIF
-    ORG script_start + 2 + script_bytes
-    IF script_used > 0
-        EQUB (script_marker - (1 << script_used)) << (8 - script_used)
+    ORG demon_start + 2 + demon_bytes
+    IF demon_used > 0
+        EQUB (demon_marker - (1 << demon_used)) << (8 - demon_used)
     ENDIF
 ENDMACRO
 
@@ -1159,12 +1159,12 @@ NEXT
 .restart_game
     LDA #1
     STA current_level
-; Initialise the current level and its scripted objects.
+; Initialise the current level and its demons.
 .restart_level
     JSR initialise_level
     JSR handle_controls
     JSR update_player
-    JSR initialise_scripts
+    JSR initialise_demons
     LDY #0
     STY level_animation_phase
     DEY
@@ -1175,7 +1175,7 @@ NEXT
 .game_loop
     JSR start_frame_timer       ; Start the timer for this iteration
     JSR update_level            ; Update level and bonus
-    JSR update_scripted_objects ; Update scripted objects
+    JSR update_demons           ; Update demons
     JSR handle_controls         ; Read controls and handle game options
     JSR update_player           ; Update the player
     JSR process_nearby_objects  ; Handle nearby interactive objects
@@ -3332,7 +3332,7 @@ NEXT
     EOR #&0F
     SEC
     ADC #&00
-    JSR draw_scripted_object_with_offset
+    JSR draw_demon_with_offset
     JMP us1o3
 .us1o1
     CMP #&90
@@ -3345,7 +3345,7 @@ NEXT
     STA work_x
     JSR clear_low_nibble_16_scanlines
     LDY #&3A
-    JSR draw_scripted_object_facing_left
+    JSR draw_demon_facing_left
     JMP us1o3
 .us1o2
     CMP #&A0
@@ -3353,7 +3353,7 @@ NEXT
     SBC #&8F
     LDX #&88
     STX work_x
-    JSR draw_scripted_object_with_offset
+    JSR draw_demon_with_offset
 .us1o3
     DEC level1_object_x
     DEC level1_object_x
@@ -3367,17 +3367,17 @@ NEXT
 
 ; Entry: A is the vertical drawing offset and work_x/work_y identify the
 ;         object.
-; Exit: draws the scripted object at that position.
-.draw_scripted_object_with_offset
+; Exit: draws the demon at that position.
+.draw_demon_with_offset
     PHA
     JSR calculate_screen_address
-    LDscratch scripted_object_sprite
+    LDscratch demon_sprite
     PLA
     JMP draw_offset_16x16_sprite
 
 ; Graphics data.
-.scripted_object_sprite
-; Scripted object sprite: 16x16 pixels, &2516.
+.demon_sprite
+; Demon sprite: 16x16 pixels, &2516.
 {
     sprite_address = P%
     ORG sprite_workspace
@@ -4912,70 +4912,70 @@ NEXT
     RTS
 
 ; Entry: X/Y are the object position.
-; Exit: draws the scripted object using left-facing graphics.
-.draw_scripted_object_facing_left
+; Exit: draws the demon using left-facing graphics.
+.draw_demon_facing_left
     STX work_x
     STY work_y
     JSR calculate_screen_address
     LDA #&00
     JSR draw_level_graphic_tile
     LDX level_animation_phase
-    LDA scripted_object_left_top_tiles, X
+    LDA demon_left_top_tiles, X
     JSR draw_level_graphic_tile
     JSR advance_tile_row_after_8_columns
     LDA #&02
     JSR draw_level_graphic_tile
     LDX level_animation_phase
-    LDA scripted_object_left_bottom_tiles, X
+    LDA demon_left_bottom_tiles, X
     JMP draw_level_graphic_tile
 
-.draw_scripted_object_facing_right
+.draw_demon_facing_right
     STX work_x
     STY work_y
     JSR calculate_screen_address
     LDX level_animation_phase
-    LDA scripted_object_right_top_tiles, X
+    LDA demon_right_top_tiles, X
     JSR draw_level_graphic_tile
     LDA #&07
     JSR draw_level_graphic_tile
     JSR advance_tile_row_after_8_columns
     LDX level_animation_phase
-    LDA scripted_object_right_bottom_tiles, X
+    LDA demon_right_bottom_tiles, X
     JSR draw_level_graphic_tile
     LDA #&09
     JMP draw_level_graphic_tile
 
 ; Graphics selection tables.
-.scripted_object_left_top_tiles
+.demon_left_top_tiles
     EQUB &01, &01, &04, &04 ; &2FA3  ....
-.scripted_object_left_bottom_tiles
+.demon_left_bottom_tiles
     EQUB &03, &05, &03, &05 ; &2FA7  ....
-.scripted_object_right_top_tiles
+.demon_right_top_tiles
     EQUB &06, &06, &0B, &0B ; &2FAB  ....
-.scripted_object_right_bottom_tiles
+.demon_right_bottom_tiles
     EQUB &08, &0A, &08, &0A ; &2FAF  ....
 
 ; Entry: X is the object slot.
-; Exit: returns the next script bit in A bit 0 and preserves X.
-.read_script_bit
+; Exit: returns the next demon sequence bit in A bit 0 and preserves X.
+.read_demon_bit
     PHA
     TXA
     PHA
     ASL A
     TAX
-    LDA script_bits_remaining, X
+    LDA demon_bits_remaining, X
     BNE rsb10
     LDA #8
-    STA script_bits_remaining, X
-    LDA (script_pointer, X)
-    STA script_bit_buffer, X
-    INC script_pointer, X
+    STA demon_bits_remaining, X
+    LDA (demon_pointer, X)
+    STA demon_bit_buffer, X
+    INC demon_pointer, X
     BNE rsb10
-    INC script_pointer + 1, X
+    INC demon_pointer + 1, X
 .rsb10
     LDA #0
-    ASL script_bit_buffer, X
-    DEC script_bits_remaining, X
+    ASL demon_bit_buffer, X
+    DEC demon_bits_remaining, X
     PLA
     TAX
     PLA
@@ -4984,17 +4984,17 @@ NEXT
 
 ; Entry: X is the object slot and Y is the bit count.
 ; Exit: returns the assembled bits in A.
-.read_script_bits
+.read_demon_bits
     LDA #0
 .rsbs10
-    JSR read_script_bit
+    JSR read_demon_bit
     DEY
     BNE rsbs10
     RTS
 
 ; Entry: X is the object slot.
-; Exit: advances its script/state and applies its current action.
-.update_scripted_object
+; Exit: advances its action sequence and applies its current action.
+.update_demon
     LDA #&00
     STA object_environment_flag
     LDA object_y, X
@@ -5017,42 +5017,42 @@ NEXT
 .usobj20
     PLA
     TAX
-    LDA script_counter, X
+    LDA demon_counter, X
     BNE usobj30
     LDA #8 ; Set default counter
-    STA script_counter, X
-    LDY #3 ; Read 3 bits of script
-    JSR read_script_bits
-    STA script_action, X
+    STA demon_counter, X
+    LDY #3 ; Read 3 action bits
+    JSR read_demon_bits
+    STA demon_action, X
     CMP #5
     BCS usobj30
     LDY #8
-    JSR read_script_bits
-    STA script_counter, X
+    JSR read_demon_bits
+    STA demon_counter, X
 .usobj30
-    LDA script_action, X
+    LDA demon_action, X
     ASL A
     TAY
-    LDA script_action_address, Y
+    LDA demon_action_address, Y
     STA dispatch_ptr
-    LDA script_action_address + 1, Y
+    LDA demon_action_address + 1, Y
     STA dispatch_ptr + 1
     TXA
     PHA
-    JSR dispatch_script_action
+    JSR dispatch_demon_action
     PLA
     TAX
-    DEC script_counter, X
+    DEC demon_counter, X
 .usobj40
     RTS
 
 ; Entry: X is the object slot and dispatch_ptr addresses its action
 ;         routine.
 ; Exit: transfers to that action routine.
-.dispatch_script_action
+.dispatch_demon_action
     JMP (dispatch_ptr)
 
-.script_action_move_right
+.demon_action_move_right
     LDA object_x, X
     STA work_x
     LDA object_y, X
@@ -5070,9 +5070,9 @@ NEXT
     LDA object_x, X
     LDY object_y, X
     TAX
-    JMP draw_scripted_object_facing_right
+    JMP draw_demon_facing_right
 
-.script_action_move_left
+.demon_action_move_left
     LDA object_x, X
     CLC
     ADC #&0E
@@ -5092,9 +5092,9 @@ NEXT
     LDA object_x, X
     LDY object_y, X
     TAX
-    JMP draw_scripted_object_facing_left
+    JMP draw_demon_facing_left
 
-.script_action_stand
+.demon_action_stand
     LDA object_environment_flag
     BEQ sas10
     LDA object_x, X
@@ -5109,21 +5109,21 @@ NEXT
     LDA object_y, X
     STA work_y
     JSR calculate_screen_address
-    LDscratch scripted_object_sprite
+    LDscratch demon_sprite
     LDA #&00
     JMP draw_offset_16x16_sprite
 
-.script_action_drop_delayed
-    LDA script_counter, X
+.demon_action_drop_delayed
+    LDA demon_counter, X
     CMP #&08
-    BNE script_action_drop
+    BNE demon_action_drop
     LDA frame_count
     AND #&0F
-    BEQ script_action_drop
-    INC script_counter, X
+    BEQ demon_action_drop
+    INC demon_counter, X
     RTS
 
-.script_action_drop
+.demon_action_drop
     LDA object_x, X
     STA work_x
     LDA object_y, X
@@ -5135,10 +5135,10 @@ NEXT
     LDA object_y, X
     STA work_y
     LDA #&00
-    JMP draw_scripted_object_with_offset
+    JMP draw_demon_with_offset
 
-.script_action_synchronise
-    LDA script_counter, X
+.demon_action_synchronise
+    LDA demon_counter, X
     CMP #1
     BNE sasy30
     TXA
@@ -5147,21 +5147,21 @@ NEXT
     LDA #8
     LDY #100
 .sasy10
-    CMP script_action, X
+    CMP demon_action, X
     BNE sasy20
-    STY script_counter, X
+    STY demon_counter, X
 .sasy20
     DEX
     BPL sasy10
     PLA
     TAX
     LDA #1
-    STA script_counter, X
+    STA demon_counter, X
 .sasy30
     RTS
 
-.script_action_disappear
-    LDA script_counter, X
+.demon_action_disappear
+    LDA demon_counter, X
     ASL A
     SEC
     SBC #&01
@@ -5176,31 +5176,31 @@ NEXT
     TXA
     PHA
     LDA scratch_a
-    JSR draw_scripted_object_with_offset
+    JSR draw_demon_with_offset
     PLA
     TAX
-    LDA script_counter, X
+    LDA demon_counter, X
     CMP #1
-    BNE script_action_synchronise
-    JMP reset_script
+    BNE demon_action_synchronise
+    JMP reset_demon
 
-.script_action_address
-    EQUW script_action_move_right   ; 0
-    EQUW script_action_move_left    ; 1
-    EQUW script_action_stand        ; 2
+.demon_action_address
+    EQUW demon_action_move_right   ; 0
+    EQUW demon_action_move_left    ; 1
+    EQUW demon_action_stand        ; 2
     EQUW 0                          ; 3
     EQUW 0                          ; 4
-    EQUW script_action_drop_delayed ; 5
-    EQUW script_action_drop         ; 6
-    EQUW script_action_disappear    ; 7
-    EQUW script_action_synchronise  ; 8 (!)
+    EQUW demon_action_drop_delayed ; 5
+    EQUW demon_action_drop         ; 6
+    EQUW demon_action_disappear    ; 7
+    EQUW demon_action_synchronise  ; 8 (!)
 
-; Entry: scripted-object state is initialized.
-; Exit: updates all active scripted objects.
-.update_scripted_objects
+; Entry: demon state is initialized.
+; Exit: updates all active demons.
+.update_demons
     LDX #&05
 .uso10
-    JSR update_scripted_object
+    JSR update_demon
     DEX
     BPL uso10
     RTS
@@ -5244,9 +5244,9 @@ NEXT
 .psie10
     RTS
 
-; Entry: current_level and level_set_index identify the scripts.
-; Exit: initializes the six object script pointers and states.
-.initialise_scripts
+; Entry: current_level and level_set_index identify the demons.
+; Exit: initializes the six demon sequence pointers and states.
+.initialise_demons
     LDY current_level ; 1-4
     DEY
     TYA
@@ -5260,9 +5260,9 @@ NEXT
     CLC
     ADC scratch_ptr ; 0-180/12
     CLC
-    ADC #<script_data
+    ADC #<demon_data
     STA scratch_ptr
-    LDA #>script_data
+    LDA #>demon_data
     ADC #&00
     STA scratch_ptr + 1
     LDY #&00
@@ -5270,19 +5270,19 @@ NEXT
     LDA (scratch_ptr), Y
     STA scratch_a
     CLC
-    ADC #<script_data
-    STA script_address_table, Y
+    ADC #<demon_data
+    STA demon_address_table, Y
     INY
     LDA (scratch_ptr), Y
     ORA scratch_a
     BNE ios20
-    STA script_address_table, Y
-    STA script_address_table - 1, Y
+    STA demon_address_table, Y
+    STA demon_address_table - 1, Y
     BEQ ios30
 .ios20
     LDA (scratch_ptr), Y
-    ADC #>script_data
-    STA script_address_table, Y
+    ADC #>demon_data
+    STA demon_address_table, Y
 .ios30
     INY
     CPY #&0C
@@ -5290,48 +5290,48 @@ NEXT
     LDX #&17
     LDA #&00
 .ios40
-    STA script_bits_remaining, X
+    STA demon_bits_remaining, X
     DEX
     BPL ios40
     LDX #&05
 .ios50
-    JSR reset_script
+    JSR reset_demon
     DEX
     BPL ios50
     RTS
 
 ; Entry: X is the object slot.
-; Exit: resets its bit reader, initial position/action, and script
+; Exit: resets its bit reader, initial position/action, and action
 ;         timer.
-.reset_script
+.reset_demon
     TXA
     PHA
     ASL A
     TAX
-    LDA script_address_table, X
-    STA script_pointer, X
-    LDA script_address_table + 1, X
-    STA script_pointer + 1, X
-    ORA script_pointer, X
+    LDA demon_address_table, X
+    STA demon_pointer, X
+    LDA demon_address_table + 1, X
+    STA demon_pointer + 1, X
+    ORA demon_pointer, X
     STA scratch_a
     LDA #&00
-    STA script_bits_remaining, X
-    STA script_bit_buffer, X
+    STA demon_bits_remaining, X
+    STA demon_bit_buffer, X
     PLA
     TAX
     LDA scratch_a
     BEQ ros10
-; Scripts start with two bytes giving the initial XY position of the object
+; Demon sequences start with two bytes giving the initial XY position.
     LDY #8
-    JSR read_script_bits
+    JSR read_demon_bits
     STA object_x, X
     LDY #8
-    JSR read_script_bits
+    JSR read_demon_bits
     STA object_y, X
     LDY #8 ; synchronise
-    STY script_action, X
+    STY demon_action, X
     LDA #70
-    STA script_counter, X
+    STA demon_counter, X
     RTS
 .ros10
     LDA #0
@@ -5340,88 +5340,88 @@ NEXT
 
 ; Six offsets per level/set combination, relative to this table; zero means unused.
 ; The first three groups list one offset per line.
-.script_data
-    EQUW script_a - script_data
-    EQUW script_b - script_data
-    EQUW script_a - script_data
-    EQUW script_b - script_data
+.demon_data
+    EQUW demon_a - demon_data
+    EQUW demon_b - demon_data
+    EQUW demon_a - demon_data
+    EQUW demon_b - demon_data
     EQUW 0
     EQUW 0
 
-    EQUW script_a - script_data
-    EQUW script_b - script_data
-    EQUW script_a - script_data
-    EQUW script_b - script_data
+    EQUW demon_a - demon_data
+    EQUW demon_b - demon_data
+    EQUW demon_a - demon_data
+    EQUW demon_b - demon_data
     EQUW 0
     EQUW 0
 
-    EQUW script_a - script_data
-    EQUW script_b - script_data
-    EQUW script_a - script_data
-    EQUW script_b - script_data
+    EQUW demon_a - demon_data
+    EQUW demon_b - demon_data
+    EQUW demon_a - demon_data
+    EQUW demon_b - demon_data
     EQUW 0
     EQUW 0
 
-    EQUW script_a - script_data
-    EQUW script_b - script_data
-    EQUW script_a - script_data
-    EQUW script_b - script_data
+    EQUW demon_a - demon_data
+    EQUW demon_b - demon_data
+    EQUW demon_a - demon_data
+    EQUW demon_b - demon_data
     EQUW 0
     EQUW 0
 
-    EQUW script_h - script_data
-    EQUW script_h - script_data
-    EQUW script_h - script_data
-    EQUW script_h - script_data
-    EQUW script_g - script_data
+    EQUW demon_h - demon_data
+    EQUW demon_h - demon_data
+    EQUW demon_h - demon_data
+    EQUW demon_h - demon_data
+    EQUW demon_g - demon_data
     EQUW 0
 
-    EQUW script_h - script_data
-    EQUW script_d - script_data
-    EQUW script_h - script_data
-    EQUW script_h - script_data
-    EQUW script_g - script_data
+    EQUW demon_h - demon_data
+    EQUW demon_d - demon_data
+    EQUW demon_h - demon_data
+    EQUW demon_h - demon_data
+    EQUW demon_g - demon_data
     EQUW 0
 
-    EQUW script_c - script_data
-    EQUW script_d - script_data
-    EQUW script_c - script_data
-    EQUW script_d - script_data
-    EQUW script_g - script_data
+    EQUW demon_c - demon_data
+    EQUW demon_d - demon_data
+    EQUW demon_c - demon_data
+    EQUW demon_d - demon_data
+    EQUW demon_g - demon_data
     EQUW 0
 
-    EQUW script_c - script_data
-    EQUW script_d - script_data
-    EQUW script_c - script_data
-    EQUW script_d - script_data
-    EQUW script_g - script_data
+    EQUW demon_c - demon_data
+    EQUW demon_d - demon_data
+    EQUW demon_c - demon_data
+    EQUW demon_d - demon_data
+    EQUW demon_g - demon_data
     EQUW 0
 
-    EQUW script_f - script_data
-    EQUW script_f - script_data
-    EQUW script_e - script_data
-    EQUW script_f - script_data
-    EQUW 0
-    EQUW 0
-
-    EQUW script_e - script_data
-    EQUW script_f - script_data
-    EQUW script_e - script_data
-    EQUW script_f - script_data
+    EQUW demon_f - demon_data
+    EQUW demon_f - demon_data
+    EQUW demon_e - demon_data
+    EQUW demon_f - demon_data
     EQUW 0
     EQUW 0
 
-    EQUW script_e - script_data
-    EQUW script_f - script_data
-    EQUW script_e - script_data
-    EQUW script_f - script_data
+    EQUW demon_e - demon_data
+    EQUW demon_f - demon_data
+    EQUW demon_e - demon_data
+    EQUW demon_f - demon_data
     EQUW 0
     EQUW 0
 
-    EQUW script_e - script_data
-    EQUW script_f - script_data
-    EQUW script_e - script_data
-    EQUW script_f - script_data
+    EQUW demon_e - demon_data
+    EQUW demon_f - demon_data
+    EQUW demon_e - demon_data
+    EQUW demon_f - demon_data
+    EQUW 0
+    EQUW 0
+
+    EQUW demon_e - demon_data
+    EQUW demon_f - demon_data
+    EQUW demon_e - demon_data
+    EQUW demon_f - demon_data
     EQUW 0
     EQUW 0
 
@@ -5430,208 +5430,208 @@ NEXT
     EQUW 0, 0, 0, 0, 0, 0
     EQUW 0, 0, 0, 0, 0, 0
 
-    EQUB &00 ; Padding before the scripts.
+    EQUB &00 ; Padding before the demon sequences.
 
 
-.script_a
+.demon_a
 {
-    script_start = P%
-    SCRIPT_BEGIN 8, 60
-    SCRIPT_ACTION act_move_right, 35
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_right, 5
-    SCRIPT_ACTION act_stand, 5
-    SCRIPT_ACTION act_move_left, 6
-    SCRIPT_ACTION act_move_right, 8
-    SCRIPT_ACTION act_stand, 20
-    SCRIPT_ACTION act_move_left, 12
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_right, 20
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_disappear, 0
-    SCRIPT_END
+    demon_start = P%
+    DEMON_BEGIN 8, 60
+    DEMON_ACTION act_move_right, 35
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_right, 5
+    DEMON_ACTION act_stand, 5
+    DEMON_ACTION act_move_left, 6
+    DEMON_ACTION act_move_right, 8
+    DEMON_ACTION act_stand, 20
+    DEMON_ACTION act_move_left, 12
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_right, 20
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_disappear, 0
+    DEMON_END
 }
-.script_b
+.demon_b
 {
-    script_start = P%
-    SCRIPT_BEGIN 8, 60
-    SCRIPT_ACTION act_move_right, 35
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_right, 6
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_left, 7
-    SCRIPT_ACTION act_move_right, 11
-    SCRIPT_ACTION act_stand, 30
-    SCRIPT_ACTION act_move_left, 12
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_right, 10
-    SCRIPT_ACTION act_move_left, 20
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_disappear, 0
-    SCRIPT_END
+    demon_start = P%
+    DEMON_BEGIN 8, 60
+    DEMON_ACTION act_move_right, 35
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_right, 6
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_left, 7
+    DEMON_ACTION act_move_right, 11
+    DEMON_ACTION act_stand, 30
+    DEMON_ACTION act_move_left, 12
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_right, 10
+    DEMON_ACTION act_move_left, 20
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_disappear, 0
+    DEMON_END
     EQUB &00 ; Unused trailing byte in the original data.
 }
-.script_c
+.demon_c
 {
-    script_start = P%
-    SCRIPT_BEGIN 8, 60
-    SCRIPT_ACTION act_move_right, 7
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 15
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 15
-    SCRIPT_ACTION act_move_right, 6
-    SCRIPT_ACTION act_stand, 15
-    SCRIPT_ACTION act_move_right, 34
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_move_right, 14
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 20
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 8
-    SCRIPT_ACTION act_move_right, 12
-    SCRIPT_ACTION act_move_left, 15
-    SCRIPT_ACTION act_move_right, 15
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_disappear, 0
-    SCRIPT_END
+    demon_start = P%
+    DEMON_BEGIN 8, 60
+    DEMON_ACTION act_move_right, 7
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 15
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 15
+    DEMON_ACTION act_move_right, 6
+    DEMON_ACTION act_stand, 15
+    DEMON_ACTION act_move_right, 34
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_move_right, 14
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 20
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 8
+    DEMON_ACTION act_move_right, 12
+    DEMON_ACTION act_move_left, 15
+    DEMON_ACTION act_move_right, 15
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_disappear, 0
+    DEMON_END
 }
-.script_d
+.demon_d
 {
-    script_start = P%
-    SCRIPT_BEGIN 144, 60
-    SCRIPT_ACTION act_move_left, 35
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_right, 7
-    SCRIPT_ACTION act_stand, 15
-    SCRIPT_ACTION act_move_right, 8
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_move_right, 13
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 20
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 8
-    SCRIPT_ACTION act_move_right, 12
-    SCRIPT_ACTION act_move_left, 15
-    SCRIPT_ACTION act_move_right, 10
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_disappear, 0
-    SCRIPT_END
+    demon_start = P%
+    DEMON_BEGIN 144, 60
+    DEMON_ACTION act_move_left, 35
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_right, 7
+    DEMON_ACTION act_stand, 15
+    DEMON_ACTION act_move_right, 8
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_move_right, 13
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 20
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 8
+    DEMON_ACTION act_move_right, 12
+    DEMON_ACTION act_move_left, 15
+    DEMON_ACTION act_move_right, 10
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_disappear, 0
+    DEMON_END
 }
-.script_e
+.demon_e
 {
-    script_start = P%
-    SCRIPT_BEGIN 8, 60
-    SCRIPT_ACTION act_move_right, 36
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_left, 6
-    SCRIPT_ACTION act_stand, 12
-    SCRIPT_ACTION act_move_right, 8
-    SCRIPT_ACTION act_stand, 9
-    SCRIPT_ACTION act_move_left, 18
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_move_left, 10
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_left, 6
-    SCRIPT_ACTION act_stand, 2
-    SCRIPT_ACTION act_move_right, 8
-    SCRIPT_ACTION act_stand, 18
-    SCRIPT_ACTION act_move_left, 10
-    SCRIPT_ACTION act_move_right, 15
-    SCRIPT_ACTION act_stand, 5
-    SCRIPT_ACTION act_move_right, 10
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_disappear, 0
-    SCRIPT_END
+    demon_start = P%
+    DEMON_BEGIN 8, 60
+    DEMON_ACTION act_move_right, 36
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_left, 6
+    DEMON_ACTION act_stand, 12
+    DEMON_ACTION act_move_right, 8
+    DEMON_ACTION act_stand, 9
+    DEMON_ACTION act_move_left, 18
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_move_left, 10
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_left, 6
+    DEMON_ACTION act_stand, 2
+    DEMON_ACTION act_move_right, 8
+    DEMON_ACTION act_stand, 18
+    DEMON_ACTION act_move_left, 10
+    DEMON_ACTION act_move_right, 15
+    DEMON_ACTION act_stand, 5
+    DEMON_ACTION act_move_right, 10
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_disappear, 0
+    DEMON_END
 }
-.script_f
+.demon_f
 {
-    script_start = P%
-    SCRIPT_BEGIN 8, 60
-    SCRIPT_ACTION act_move_right, 36
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 10
-    SCRIPT_ACTION act_move_left, 6
-    SCRIPT_ACTION act_stand, 12
-    SCRIPT_ACTION act_move_right, 8
-    SCRIPT_ACTION act_stand, 9
-    SCRIPT_ACTION act_move_right, 7
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_move_right, 13
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 12
-    SCRIPT_ACTION act_move_left, 7
-    SCRIPT_ACTION act_stand, 2
-    SCRIPT_ACTION act_move_right, 9
-    SCRIPT_ACTION act_stand, 18
-    SCRIPT_ACTION act_move_left, 10
-    SCRIPT_ACTION act_stand, 20
-    SCRIPT_ACTION act_move_left, 10
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_disappear, 0
-    SCRIPT_END
+    demon_start = P%
+    DEMON_BEGIN 8, 60
+    DEMON_ACTION act_move_right, 36
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 10
+    DEMON_ACTION act_move_left, 6
+    DEMON_ACTION act_stand, 12
+    DEMON_ACTION act_move_right, 8
+    DEMON_ACTION act_stand, 9
+    DEMON_ACTION act_move_right, 7
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_move_right, 13
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 12
+    DEMON_ACTION act_move_left, 7
+    DEMON_ACTION act_stand, 2
+    DEMON_ACTION act_move_right, 9
+    DEMON_ACTION act_stand, 18
+    DEMON_ACTION act_move_left, 10
+    DEMON_ACTION act_stand, 20
+    DEMON_ACTION act_move_left, 10
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_disappear, 0
+    DEMON_END
 }
-.script_g
+.demon_g
 {
-    script_start = P%
-    SCRIPT_BEGIN 8, 60
-    SCRIPT_ACTION act_move_right, 7
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 20
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 15
-    SCRIPT_ACTION act_move_right, 6
-    SCRIPT_ACTION act_stand, 25
-    SCRIPT_ACTION act_move_right, 34
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_move_right, 14
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 30
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 20
-    SCRIPT_ACTION act_move_right, 12
-    SCRIPT_ACTION act_move_left, 15
-    SCRIPT_ACTION act_move_right, 15
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_disappear, 0
-    SCRIPT_END
+    demon_start = P%
+    DEMON_BEGIN 8, 60
+    DEMON_ACTION act_move_right, 7
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 20
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 15
+    DEMON_ACTION act_move_right, 6
+    DEMON_ACTION act_stand, 25
+    DEMON_ACTION act_move_right, 34
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_move_right, 14
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 30
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 20
+    DEMON_ACTION act_move_right, 12
+    DEMON_ACTION act_move_left, 15
+    DEMON_ACTION act_move_right, 15
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_disappear, 0
+    DEMON_END
 }
-.script_h
+.demon_h
 {
-    script_start = P%
-    SCRIPT_BEGIN 8, 60
-    SCRIPT_ACTION act_move_right, 7
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 35
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 35
-    SCRIPT_ACTION act_move_right, 6
-    SCRIPT_ACTION act_stand, 15
-    SCRIPT_ACTION act_move_right, 34
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_move_right, 14
-    SCRIPT_ACTION act_drop_delayed, 0
-    SCRIPT_ACTION act_stand, 25
-    SCRIPT_ACTION act_move_left, 5
-    SCRIPT_ACTION act_stand, 8
-    SCRIPT_ACTION act_move_right, 12
-    SCRIPT_ACTION act_move_left, 15
-    SCRIPT_ACTION act_move_right, 15
-    SCRIPT_ACTION act_drop, 0
-    SCRIPT_ACTION act_disappear, 0
-    SCRIPT_END
+    demon_start = P%
+    DEMON_BEGIN 8, 60
+    DEMON_ACTION act_move_right, 7
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 35
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 35
+    DEMON_ACTION act_move_right, 6
+    DEMON_ACTION act_stand, 15
+    DEMON_ACTION act_move_right, 34
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_move_right, 14
+    DEMON_ACTION act_drop_delayed, 0
+    DEMON_ACTION act_stand, 25
+    DEMON_ACTION act_move_left, 5
+    DEMON_ACTION act_stand, 8
+    DEMON_ACTION act_move_right, 12
+    DEMON_ACTION act_move_left, 15
+    DEMON_ACTION act_move_right, 15
+    DEMON_ACTION act_drop, 0
+    DEMON_ACTION act_disappear, 0
+    DEMON_END
 }
 
 ; Entry: no arguments.

@@ -23,13 +23,13 @@ flowchart TD
 
     Start --> IRQSetup["install_game_irq<br/>save IRQ vector and install frame handler"]
     IRQSetup --> StageInit["initialise_stage<br/>select layout, draw background, initialize player/HUD"]
-    StageInit --> PlayInit["Initialize player state and scripted objects"]
+    StageInit --> PlayInit["Initialize player state and demons"]
     PlayInit --> Loop["game_loop"]
 
     Loop --> Bonus["start_frame_timer"]
     Bonus --> StageUpdate["update_stage<br/>staircase animation, bonus, stage effects"]
-    StageUpdate --> Scripts["update_scripted_objects"]
-    Scripts --> Controls["handle_controls<br/>input, pause, sound, quit"]
+    StageUpdate --> Demons["update_demons"]
+    Demons --> Controls["handle_controls<br/>input, pause, sound, quit"]
     Controls --> Player["update_player<br/>movement, environment, animation, collision"]
     Player --> Items["process_nearby_objects<br/>item collection and score"]
     Items --> Status["check_player_status<br/>collision, environment, stage exit"]
@@ -71,10 +71,10 @@ flowchart LR
     StageUpdate --> SpecialObjects["Stage-specific objects and effects"]
     StepLookup --> Player["Player movement and environment"]
 
-    ScriptData["Packed object scripts"]
+    DemonData["Packed demon scripts"]
     ActionTable["Indirect action table at &3115"]
-    ScriptData --> ScriptUpdate["update_scripted_objects<br/>six scripted objects"]
-    ScriptUpdate --> ActionTable
+    DemonData --> DemonUpdate["update_demons<br/>six demons"]
+    DemonUpdate --> ActionTable
     ActionTable --> Actions["Move, stand, drop,<br/>disappear, synchronize"]
     Actions --> ObjectRender["Object drawing and clearing"]
 
@@ -102,4 +102,4 @@ flowchart LR
 
 The game loop coordinates these systems directly. Drawing and collision
 routines share screen pointers and scratch bytes, while stage, player, and
-scripted-object state is stored in shared zero-page and fixed-memory tables.
+demon state is stored in shared zero-page and fixed-memory tables.

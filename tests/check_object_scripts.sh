@@ -24,11 +24,11 @@ beebasm=$1
 
 for case_number in 1 2 3 4 5 6 7 8 9; do
     case "$case_number" in
-        1|7) message='SCRIPT_ACTION requires a script and an encodable action' ;;
-        2|3|4) message='SCRIPT_ACTION requires a byte count' ;;
-        5|8) message='SCRIPT_BEGIN requires script_start at P% and byte coordinates' ;;
-        6) message='SCRIPT_END exceeds 255 packed bytes' ;;
-        9) message='SCRIPT_ACTION exceeds 255 packed bytes' ;;
+        1|7) message='DEMON_ACTION requires an open sequence and an encodable action' ;;
+        2|3|4) message='DEMON_ACTION requires a byte count' ;;
+        5|8) message='DEMON_BEGIN requires demon_start at P% and byte coordinates' ;;
+        6) message='DEMON_END exceeds 255 packed bytes' ;;
+        9) message='DEMON_ACTION exceeds 255 packed bytes' ;;
     esac
     if "$beebasm" -i tests/object_scripts.asm -o out/object-scripts-test-game \
         -D "test_invalid=$case_number" >out/object-scripts-test-error 2>&1; then

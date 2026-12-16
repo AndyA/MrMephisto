@@ -83,7 +83,7 @@ references when renaming a routine.
   The display uses three score bytes, while the fourth is carried into and
   copied to the high-score table. `sound_enabled` is at `&5A`.
 - Staircase-step routines and workspace use the `staircase_step` terminology.
-  Other names such as `stage3_object` and `object_script_*` refer to separate
+  Other names such as `stage3_object` and `demon_*` refer to separate
   game objects and should not be renamed indiscriminately.
 - `screen_row_bytes` is `&0280`, the distance between screen character rows.
   The source labels the MOS vectors and the I/O registers used by the game.
