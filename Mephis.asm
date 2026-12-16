@@ -1390,6 +1390,8 @@ NEXT
     END_SPRITE sprite_address, 8, 48
 }
 
+; Palette to use when player is dieing. Places elements that are normally foreground
+; behind the scenery.
 .player_death_palette
     EQUB &07, &16, &22, &33, &41, &51, &61, &71, &80, &90, &A0, &B0 ; &1495  .."3AQaq....
     EQUB &C5, &D5, &E5, &F5                                         ; &14A1  ....
