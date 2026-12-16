@@ -1135,16 +1135,16 @@ NEXT
     STA lives_remaining
     LDA frame_timer_period_low ; Adjust the timer for the next level set
     SEC
-    SBC #&28
+    SBC #40
     STA frame_timer_period_low
     BCS gl30
     DEC frame_timer_reload_count
 .gl30
     INC level_set_index
     LDA level_set_index
-    CMP #&04
+    CMP #4
     BCC gl40
-    LDA #&00
+    LDA #0
     STA level_set_index
 .gl40
     JMP restart_game
