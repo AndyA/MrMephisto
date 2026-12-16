@@ -739,7 +739,7 @@ ENDMACRO
     DEX
     BPL ths10
     INX
-    LDY #&05
+    LDY #>osfile_control_block_buffer
     PLA
     JMP OSFILE
 
