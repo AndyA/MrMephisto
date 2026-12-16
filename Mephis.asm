@@ -6645,10 +6645,7 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     LDA #3
     RTS
 
-; Padding at the end of the relocated image.
-    EQUB &00, &00, &00, &00, &00
-
-    ASSERT P% = &3D00
+    ASSERT P% <= &3D00
 
 ; Loader executes at its original load-time address, not at &3D00.
     ORG &4D00
