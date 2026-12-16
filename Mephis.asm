@@ -3167,6 +3167,13 @@ NEXT
     STA screen_ptr + 1
     RTS
 
+; Feature types 
+ft_nothing = 0
+ft_platform_slant_left = 2
+ft_platform_sym = 4
+ft_step_lower = 5
+ft_step_upper = 1
+
 ; Levels 1 and 4 share this level layout stream. It contains 16 rows of
 ; three scenery descriptors per row; each descriptor is type, X, width.
 ; The six-byte trailer is copied to level_object_x_positions and
