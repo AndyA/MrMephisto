@@ -5339,91 +5339,55 @@ NEXT
     RTS
 
 ; Six offsets per level/set combination, relative to this table; zero means unused.
-; The first three groups list one offset per line.
+; The first three groups list two offsets per line.
 .demon_data
-    EQUW demon_a - demon_data
-    EQUW demon_b - demon_data
-    EQUW demon_a - demon_data
-    EQUW demon_b - demon_data
-    EQUW 0
-    EQUW 0
+    EQUW demon_a - demon_data, demon_b - demon_data
+    EQUW demon_a - demon_data, demon_b - demon_data
+    EQUW 0, 0
 
-    EQUW demon_a - demon_data
-    EQUW demon_b - demon_data
-    EQUW demon_a - demon_data
-    EQUW demon_b - demon_data
-    EQUW 0
-    EQUW 0
+    EQUW demon_a - demon_data, demon_b - demon_data
+    EQUW demon_a - demon_data, demon_b - demon_data
+    EQUW 0, 0
 
-    EQUW demon_a - demon_data
-    EQUW demon_b - demon_data
-    EQUW demon_a - demon_data
-    EQUW demon_b - demon_data
-    EQUW 0
-    EQUW 0
+    EQUW demon_a - demon_data, demon_b - demon_data
+    EQUW demon_a - demon_data, demon_b - demon_data
+    EQUW 0, 0
 
-    EQUW demon_a - demon_data
-    EQUW demon_b - demon_data
-    EQUW demon_a - demon_data
-    EQUW demon_b - demon_data
-    EQUW 0
-    EQUW 0
+    EQUW demon_a - demon_data, demon_b - demon_data
+    EQUW demon_a - demon_data, demon_b - demon_data
+    EQUW 0, 0
 
-    EQUW demon_h - demon_data
-    EQUW demon_h - demon_data
-    EQUW demon_h - demon_data
-    EQUW demon_h - demon_data
-    EQUW demon_g - demon_data
-    EQUW 0
+    EQUW demon_h - demon_data, demon_h - demon_data
+    EQUW demon_h - demon_data, demon_h - demon_data
+    EQUW demon_g - demon_data, 0
 
-    EQUW demon_h - demon_data
-    EQUW demon_d - demon_data
-    EQUW demon_h - demon_data
-    EQUW demon_h - demon_data
-    EQUW demon_g - demon_data
-    EQUW 0
+    EQUW demon_h - demon_data, demon_d - demon_data
+    EQUW demon_h - demon_data, demon_h - demon_data
+    EQUW demon_g - demon_data, 0
 
-    EQUW demon_c - demon_data
-    EQUW demon_d - demon_data
-    EQUW demon_c - demon_data
-    EQUW demon_d - demon_data
-    EQUW demon_g - demon_data
-    EQUW 0
+    EQUW demon_c - demon_data, demon_d - demon_data
+    EQUW demon_c - demon_data, demon_d - demon_data
+    EQUW demon_g - demon_data, 0
 
-    EQUW demon_c - demon_data
-    EQUW demon_d - demon_data
-    EQUW demon_c - demon_data
-    EQUW demon_d - demon_data
-    EQUW demon_g - demon_data
-    EQUW 0
+    EQUW demon_c - demon_data, demon_d - demon_data
+    EQUW demon_c - demon_data, demon_d - demon_data
+    EQUW demon_g - demon_data, 0
 
-    EQUW demon_f - demon_data
-    EQUW demon_f - demon_data
-    EQUW demon_e - demon_data
-    EQUW demon_f - demon_data
-    EQUW 0
-    EQUW 0
+    EQUW demon_f - demon_data, demon_f - demon_data
+    EQUW demon_e - demon_data, demon_f - demon_data
+    EQUW 0, 0
 
-    EQUW demon_e - demon_data
-    EQUW demon_f - demon_data
-    EQUW demon_e - demon_data
-    EQUW demon_f - demon_data
-    EQUW 0
-    EQUW 0
+    EQUW demon_e - demon_data, demon_f - demon_data
+    EQUW demon_e - demon_data, demon_f - demon_data
+    EQUW 0, 0
 
-    EQUW demon_e - demon_data
-    EQUW demon_f - demon_data
-    EQUW demon_e - demon_data
-    EQUW demon_f - demon_data
-    EQUW 0
-    EQUW 0
+    EQUW demon_e - demon_data, demon_f - demon_data
+    EQUW demon_e - demon_data, demon_f - demon_data
+    EQUW 0, 0
 
-    EQUW demon_e - demon_data
-    EQUW demon_f - demon_data
-    EQUW demon_e - demon_data
-    EQUW demon_f - demon_data
-    EQUW 0
-    EQUW 0
+    EQUW demon_e - demon_data, demon_f - demon_data
+    EQUW demon_e - demon_data, demon_f - demon_data
+    EQUW 0, 0
 
     EQUW 0, 0, 0, 0, 0, 0
     EQUW 0, 0, 0, 0, 0, 0
