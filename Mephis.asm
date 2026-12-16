@@ -291,6 +291,14 @@ MACRO HBS text
     NEXT
 ENDMACRO
 
+; OSWORD &07 sound block: four signed little-endian 16-bit values.
+MACRO SOUND channel, amplitude, pitch, duration
+    IF channel < -32768 OR channel > 32767 OR amplitude < -32768 OR amplitude > 32767 OR pitch < -32768 OR pitch > 32767 OR duration < -32768 OR duration > 32767
+        ERROR "SOUND requires signed 16-bit parameters"
+    ENDIF
+    EQUW channel AND &FFFF, amplitude AND &FFFF, pitch AND &FFFF, duration AND &FFFF
+ENDMACRO
+
 ; Demon actions are packed most-significant bit first across byte boundaries.
 ; Within a local scope, set demon_start to P% before DEMON_BEGIN and call
 ; DEMON_END to restore P%. Pass zero for actions that do not encode a count.
@@ -1105,7 +1113,7 @@ NEXT
 
 ; OSWORD sound parameter block.
 .sound_parameter_template
-    EQUB &01, &00, &01, &00, &00, &00, &06, &00 ; &0F69  ........
+    SOUND 1, 1, 0, 6 ; &0F69
 
 .play_tone
     LDX #&07
@@ -5638,9 +5646,9 @@ NEXT
 
 ; OSWORD sound parameter blocks.
 .sound_block_338e
-    EQUB &01, &00, &FD, &FF, &00, &00, &FF, &00 ; &338E
+    SOUND 1, -3, 0, 255 ; &338E
 .sound_block_10
-    EQUB &02, &00, &FD, &FF, &01, &00, &FF, &00 ; &3396
+    SOUND 2, -3, 1, 255 ; &3396
 .queue_player_movement_sound_a
     LDX #<sound_block_33a10
     LDY #>sound_block_33a10
@@ -5648,7 +5656,7 @@ NEXT
 
 ; OSWORD sound parameter block.
 .sound_block_33a10
-    EQUB &00, &00, &F1, &FF, &05, &00, &01, &00 ; &33A5  ........
+    SOUND 0, -15, 5, 1 ; &33A5
 .queue_player_movement_sound_b
     LDX #<sound_block_33b10
     LDY #>sound_block_33b10
@@ -5656,7 +5664,7 @@ NEXT
 
 ; OSWORD sound and envelope parameter blocks.
 .sound_block_33b10
-    EQUB &00, &00, &F1, &FF, &06, &00, &01, &00 ; &33B4
+    SOUND 0, -15, 6, 1 ; &33B4
 .envelope_33bc
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &7E, &F9, &3C, &FC ; &33BC
     EQUB &C8, &64                                                   ; &33C8
@@ -5675,7 +5683,7 @@ NEXT
 
 ; Sound parameter block and unclassified game data.
 .sound_block_33da
-    EQUB &03, &00, &01, &00, &C8, &00, &01, &00 ; &33DA
+    SOUND 3, 1, 200, 1 ; &33DA
 .level4_effect_0_bitmap
 ; Level 4 effect 0: 24x16 pixels, &33E2.
 {

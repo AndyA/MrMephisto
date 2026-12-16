@@ -94,6 +94,8 @@ references when renaming a routine.
   bytes `&A0-&FF` are not valid literal inputs.
 - `HBS` emits a non-empty 7-bit string with bit 7 set on its last
   byte. The control-key name table uses one such string per key code.
+- `SOUND channel, amplitude, pitch, duration` emits an OSWORD &07 sound
+  parameter block as four signed 16-bit little-endian values.
 
 ## Graphics
 
