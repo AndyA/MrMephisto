@@ -5002,7 +5002,7 @@ NEXT
 ; Entry: X is the object slot.
 ; Exit: advances its action sequence and applies its current action.
 .update_demon
-    LDA #&00
+    LDA #0
     STA object_on_stairs
     LDA object_y, X
     BEQ usobj40
@@ -5082,7 +5082,7 @@ NEXT
 .demon_action_move_left
     LDA object_x, X
     CLC
-    ADC #&0E
+    ADC #14
     STA work_x
     LDA object_y, X
     STA work_y
