@@ -4468,11 +4468,11 @@ NEXT
 ; Exit: queues its sound for supported actions; otherwise returns
 ;         without sound.
 .play_player_movement_sound
-    CMP #&01
+    CMP #1
     BNE ppms10
     JMP play_footstep_a
 .ppms10
-    CMP #&02
+    CMP #2
     BNE ppms20
     JMP play_footstep_b
 .ppms20
