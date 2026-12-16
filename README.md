@@ -92,6 +92,8 @@ references when renaming a routine.
   terminator. Space runs are normally compressed; `inline_text_literal_spaces`
   preserves literal spaces when required for a byte-identical result. NUL and
   bytes `&A0-&FF` are not valid literal inputs.
+- Teletext controls use `TTX_` constants; string forms end in `$` for use
+  with `PR`, while numeric forms can be used with `OSWRCH` or data tables.
 - `HBS` emits a non-empty 7-bit string with bit 7 set on its last
   byte. The control-key name table uses one such string per key code.
 - `SOUND channel, amplitude, pitch, duration` emits an OSWORD &07 sound
