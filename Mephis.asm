@@ -5340,58 +5340,75 @@ NEXT
 
 ; Six offsets per level/set combination, relative to this table; zero means unused.
 ; The first three groups list two offsets per line.
+; Sets are numbered 1-4 here; level_set_index is 0-3.
 .demon_data
+; Level 1, set 1
     EQUW demon_a - demon_data, demon_b - demon_data
     EQUW demon_a - demon_data, demon_b - demon_data
     EQUW 0, 0
 
+; Level 1, set 2
     EQUW demon_a - demon_data, demon_b - demon_data
     EQUW demon_a - demon_data, demon_b - demon_data
     EQUW 0, 0
 
+; Level 1, set 3
     EQUW demon_a - demon_data, demon_b - demon_data
     EQUW demon_a - demon_data, demon_b - demon_data
     EQUW 0, 0
 
+; Level 1, set 4
     EQUW demon_a - demon_data, demon_b - demon_data
     EQUW demon_a - demon_data, demon_b - demon_data
     EQUW 0, 0
 
+; Level 2, set 1
     EQUW demon_h - demon_data, demon_h - demon_data
     EQUW demon_h - demon_data, demon_h - demon_data
     EQUW demon_g - demon_data, 0
 
+; Level 2, set 2
     EQUW demon_h - demon_data, demon_d - demon_data
     EQUW demon_h - demon_data, demon_h - demon_data
     EQUW demon_g - demon_data, 0
 
+; Level 2, set 3
     EQUW demon_c - demon_data, demon_d - demon_data
     EQUW demon_c - demon_data, demon_d - demon_data
     EQUW demon_g - demon_data, 0
 
+; Level 2, set 4
     EQUW demon_c - demon_data, demon_d - demon_data
     EQUW demon_c - demon_data, demon_d - demon_data
     EQUW demon_g - demon_data, 0
 
+; Level 3, set 1
     EQUW demon_f - demon_data, demon_f - demon_data
     EQUW demon_e - demon_data, demon_f - demon_data
     EQUW 0, 0
 
+; Level 3, set 2
     EQUW demon_e - demon_data, demon_f - demon_data
     EQUW demon_e - demon_data, demon_f - demon_data
     EQUW 0, 0
 
+; Level 3, set 3
     EQUW demon_e - demon_data, demon_f - demon_data
     EQUW demon_e - demon_data, demon_f - demon_data
     EQUW 0, 0
 
+; Level 3, set 4
     EQUW demon_e - demon_data, demon_f - demon_data
     EQUW demon_e - demon_data, demon_f - demon_data
     EQUW 0, 0
 
+; Level 4, set 1
     EQUW 0, 0, 0, 0, 0, 0
+; Level 4, set 2
     EQUW 0, 0, 0, 0, 0, 0
+; Level 4, set 3
     EQUW 0, 0, 0, 0, 0, 0
+; Level 4, set 4
     EQUW 0, 0, 0, 0, 0, 0
 
     EQUB &00 ; Padding before the demon sequences.
