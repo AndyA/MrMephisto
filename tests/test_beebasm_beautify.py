@@ -107,6 +107,54 @@ class BeautifierTests(unittest.TestCase):
         )
         self.assertEqual(beautify(source), expected)
 
+    def test_single_line_loop_does_not_indent_following_labels(self):
+        source = 'FOR unused_key, 1, 14: HBS ": NEXT": NEXT\n.routine\nRTS\n'
+        expected = (
+            'FOR unused_key, 1, 14: HBS ": NEXT": NEXT\n'
+            ".routine\n"
+            "    RTS\n"
+        )
+        self.assertEqual(beautify(source), expected)
+        self.assertEqual(beautify(expected), expected)
+
+    def test_inline_block_directives_update_nested_indentation(self):
+        source = (
+            'MACRO TEST\nFOR outer, 1, 2\n'
+            'FOR inner, 1, 2: EQUS "x:y": NEXT ; loop\n'
+            'EQUS "NEXT: FOR"\n'
+            'FOR third, 1, 2: FOR fourth, 1, 2\n'
+            'EQUB third\nNEXT: NEXT\nEQUB 0\nNEXT\nENDMACRO\n.after\n'
+        )
+        expected = (
+            'MACRO TEST\n    FOR outer, 1, 2\n'
+            '        FOR inner, 1, 2: EQUS "x:y": NEXT ; loop\n'
+            '        EQUS "NEXT: FOR"\n'
+            '        FOR third, 1, 2: FOR fourth, 1, 2\n'
+            '                EQUB third\n            NEXT: NEXT\n'
+            '        EQUB 0\n    NEXT\nENDMACRO\n.after\n'
+        )
+        self.assertEqual(beautify(source), expected)
+        self.assertEqual(beautify(expected), expected)
+
+    def test_commented_inline_closer_does_not_close_loop(self):
+        source = "FOR i, 1, 2 ; : NEXT\n.loop\nNEXT\n.after\n"
+        expected = "FOR i, 1, 2 ; : NEXT\n    .loop\nNEXT\n.after\n"
+        self.assertEqual(beautify(source), expected)
+
+    def test_inline_if_and_loop_after_another_statement(self):
+        source = (
+            "IF 1: EQUB 1: ENDIF\n"
+            "EQUB 0: FOR i, 1, 2\n"
+            "EQUB i\nNEXT\n.after\n"
+        )
+        expected = (
+            "IF 1: EQUB 1: ENDIF\n"
+            "    EQUB 0: FOR i, 1, 2\n"
+            "    EQUB i\nNEXT\n.after\n"
+        )
+        self.assertEqual(beautify(source), expected)
+        self.assertEqual(beautify(expected), expected)
+
     def test_renumbering_continues_across_named_helper_entries(self):
         source = (
             ".routine\n.loop2\n    BNE loop2\n"

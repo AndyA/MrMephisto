@@ -412,6 +412,17 @@ def _block_keyword(code: str) -> str:
     return match.group(1).upper() if match else ""
 
 
+def _statements(code: str) -> list[str]:
+    statements: list[str] = []
+    start = 0
+    for token in _tokens(code):
+        if token.group() == ":":
+            statements.append(code[start:token.start()])
+            start = token.end()
+    statements.append(code[start:])
+    return statements
+
+
 def _brace_counts(code: str) -> tuple[int, int]:
     opens = closes = 0
     quote: str | None = None
@@ -471,15 +482,17 @@ def beautify(source: str) -> str:
             indent = 4 * max(1, depth)
         formatted.append((" " * indent + code, comment.strip(), bool(comment)))
 
-        if keyword in _OPEN_BLOCKS:
-            depth += 1
-        elif middle_directive:
-            continue
-        else:
-            opens, closes = _brace_counts(code)
-            if starts_closing_brace:
-                closes = max(0, closes - 1)
-            depth = max(0, depth + opens - closes)
+        for index, statement in enumerate(_statements(code)):
+            statement_keyword = _block_keyword(statement)
+            if index > 0 and statement_keyword in _CLOSE_BLOCKS:
+                depth = max(0, depth - 1)
+            if statement_keyword in _OPEN_BLOCKS:
+                depth += 1
+            elif statement_keyword not in _MIDDLE_BLOCKS:
+                opens, closes = _brace_counts(statement)
+                if index == 0 and starts_closing_brace:
+                    closes = max(0, closes - 1)
+                depth = max(0, depth + opens - closes)
 
     # Align consecutive trailing comments after the code has been formatted.
     index = 0

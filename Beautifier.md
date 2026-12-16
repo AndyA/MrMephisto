@@ -30,7 +30,8 @@ formatted output to stdout.
   longest code line in that run. Comment markers inside quoted strings are
   not treated as comments. Both `;` and `\` comment markers are recognized.
 - Indents brace blocks and BeebAsm compile-time blocks such as `MACRO`, `IF`,
-  `FOR`, `WHILE`, and `REPEAT`.
+  `FOR`, `WHILE`, and `REPEAT`, including directives on colon-separated
+  single-line blocks.
 
 ## Numbered labels
 
