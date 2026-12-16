@@ -4125,9 +4125,9 @@ NEXT
 .find_staircase_step_at_position
     TXA
     CLC
-    ADC #&04
-    STA scratch_a
-    STY scratch_b
+    ADC #4
+    STA scratch_a ; x + 4
+    STY scratch_b ; y
     LDA current_level
     ASL A
     TAY
@@ -4136,7 +4136,7 @@ NEXT
     LDA stairs_layout_pointers - 1, Y
     STA scratch_ptr + 1
     SEC
-    LDA #&B8
+    LDA #184
     SBC scratch_b
     AND #&F8
     STA scratch_b
@@ -4146,15 +4146,15 @@ NEXT
     CLC
     ADC scratch_b
     TAY
-    LDX #&00
+    LDX #0
 .fssap10
     LDA (scratch_ptr), Y
     STA staircase_step_lookup_buffer, X
     INY
     INX
-    CPX #&09
+    CPX #9
     BCC fssap10
-    LDX #&00
+    LDX #0
 .fssap20
     LDA staircase_step_lookup_buffer, X
     TAY
@@ -4162,16 +4162,16 @@ NEXT
     LDA staircase_step_lookup_buffer + 1, X
     CMP scratch_a
     BCS fssap40
-    LDA #&04
+    LDA #4
     CLC
     ADC staircase_step_lookup_buffer + 2, X
     ASL A
     ADC staircase_step_lookup_buffer + 1, X
     CMP scratch_a
     BCC fssap40
-    CPY #&01
+    CPY #1
     BEQ fssap30
-    CPY #&05
+    CPY #5
 .fssap30
     CLC
     RTS
@@ -4179,7 +4179,7 @@ NEXT
     INX
     INX
     INX
-    CPX #&09
+    CPX #9
     BCC fssap20
     RTS
 
@@ -4217,7 +4217,7 @@ NEXT
     JMP draw_player_sprite
 .up50
     PLA
-    LDX #&01
+    LDX #1
     BNE up30
 .up60
     LDA player_environment_type
@@ -4226,7 +4226,7 @@ NEXT
     BEQ up90
     TXA
     PHA
-    CPY #&01
+    CPY #1
     BNE up70
     LDA player_environment_type
     CMP #&02
@@ -4282,7 +4282,7 @@ NEXT
     STA player_x
     LDA player_animation_sequences - 2, Y
     LDX player_environment_type
-    CPX #&02
+    CPX #2
     BNE up130
     ASL A
 .up130
@@ -4295,7 +4295,7 @@ NEXT
     JSR check_sprite_collision
     LDA player_animation_offset
     CLC
-    ADC #&04
+    ADC #4
     STA player_animation_offset
     TAY
     LDA player_animation_sequences - 4, Y
@@ -4305,7 +4305,7 @@ NEXT
 ;         path.
 .stop_player_animation_if_needed
     LDA player_y
-    CMP #&28
+    CMP #40
     BCC spaik10
     LDA movement_start_environment
     CMP #&02
@@ -4369,7 +4369,7 @@ NEXT
     ADC player_y
     TAY
     JSR find_staircase_step_at_position
-    LDA #&01
+    LDA #1
     BCS gpeayo10
     LDA staircase_environment_lookup, Y
 .gpeayo10
