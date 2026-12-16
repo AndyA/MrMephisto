@@ -6355,9 +6355,9 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     STA screen_ptr
     LDA #>(screen_base + 6 * screen_row_bytes + 256)
     STA screen_ptr + 1
-    LDX #&03
+    LDX #3
 .dl4ii10
-    LDY #&7F
+    LDY #128 - 1
 .dl4ii20
     LDA (screen_ptr), Y
     AND #&0F
@@ -6367,10 +6367,10 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     JSR advance_screen_character_row
     DEX
     BNE dl4ii10
-    LDX #&44
-    LDA #&01
+    LDX #68
+    LDA #1
     JSR draw_rising_pixel_columns
-    LDX #&5B
+    LDX #91
     LDA #&FF
     JMP draw_rising_pixel_columns
 
@@ -6382,25 +6382,25 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     LDA #>(screen_base + 4 * screen_row_bytes)
     STA screen_ptr + 1
     LDX lives_remaining
-    CPX #&05
+    CPX #5
     BCC dlr10
-    LDX #&04
+    LDX #4
 .dlr10
-    LDY #&0F
+    LDY #16 - 1
 .dlr20
     LDA lives_icon_bitmap, Y
     STA (screen_ptr), Y
     DEY
     BPL dlr20
     LDA current_level
-    CMP #&04
+    CMP #4
     BEQ dlr30
     JSR advance_screen_character_row
     JMP dlr40
 .dlr30
     LDA screen_ptr
     CLC
-    ADC #&10
+    ADC #16
     STA screen_ptr
     BCC dlr40
     INC screen_ptr + 1
@@ -6411,7 +6411,7 @@ FOR unused_key, 1, 6: HBS " ": NEXT
 
 .frame_timer_irq
     LDA user_via_interrupt_flags
-    AND #&40
+    AND #1 << 6
     BEQ fti20
     DEC frame_timer_reloads_left
     BPL fti10
