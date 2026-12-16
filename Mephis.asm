@@ -814,8 +814,8 @@ ENDMACRO
     STY high_score_ptr
 .ihs10
     SEC
-    LDX #&03
-    LDY #&00
+    LDX #3
+    LDY #0
 .ihs20
     LDA score_bcd_0, Y
     SBC (high_score_ptr), Y
