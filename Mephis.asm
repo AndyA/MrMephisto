@@ -775,7 +775,7 @@ ENDMACRO
     HBS "Tab": HBS "Z": HBS "Space": HBS "V": HBS "B": HBS "M": HBS ",": HBS ".": HBS "/": HBS "Copy"
     FOR unused_key, 1, 6: HBS " ": NEXT
 ; Key codes &8F-&86.
-    HBS "Escape": HBS "f1": HBS "f2": HBS "f3": HBS "f5": HBS "f6": HBS "f8": HBS "f9": HBS CHR$(&5C): HBS "Right"
+    HBS "Escape": HBS "f1": HBS "f2": HBS "f3": HBS "f5": HBS "f6": HBS "f8": HBS "f9": HBS "\": HBS "Right"
 
 ; Entry: no arguments.
 ; Exit: copies the default high-score records into the live table.
