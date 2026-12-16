@@ -984,7 +984,7 @@ ENDMACRO
 .display_high_scores
     PR MODE$ + TELETEXT$ ; &0EBE
     JSR play_default_tone
-    LDX #&02
+    LDX #2
 .dhs10
     TXA
     PHA
@@ -997,7 +997,7 @@ ENDMACRO
     LDX #&00
 .dhs20
     JSR print_high_score_value
-    LDA #&20
+    LDA #ASC(" ")
     JSR OSWRCH
     TXA
     LSR A
