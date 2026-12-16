@@ -6036,6 +6036,7 @@ NEXT
     STA level4_object_y
 .level4_object_done
     RTS
+    
 .draw_level4_object
     LDA level4_object_x
     STA work_x
