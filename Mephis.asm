@@ -3169,10 +3169,11 @@ NEXT
 
 ; Feature types 
 ft_nothing = 0
-ft_platform_slant_left = 2
-ft_platform_sym = 4
-ft_step_lower = 5
-ft_step_upper = 1
+ft_stp_up = 1
+ft_plt_sl_l = 2
+ft_plt_sl_r = 3
+ft_plt_sym = 4
+ft_stp_lo = 5
 
 ; Levels 1 and 4 share this level layout stream. It contains 16 rows of
 ; three scenery descriptors per row; each descriptor is type, X, width.
