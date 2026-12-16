@@ -549,9 +549,9 @@ ENDMACRO
 ; BRK error block: error number and zero-terminated Escape message.
 .err_escape
     BRK
-    EQUB &11
+    EQUB 17
     EQUS "Escape"
-    EQUB &00
+    EQUB 0
 
 .display_error_and_wait_for_key
     LDA #&7E
