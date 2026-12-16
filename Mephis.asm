@@ -215,6 +215,15 @@
     INPUT_POS$ = CHR$(38) + CHR$(24)                  ; column 38, row 24
     BOUNDS$ = CHR$(1) + CHR$(21) + CHR$(38) + CHR$(3) ; left, bottom, right, top
 
+
+; Feature types
+    ft_nothing = 0 ; no feature
+    ft_stp_up = 1 ; upper edge of step
+    ft_plt_sl_l = 2 ; left slanting platform
+    ft_plt_sl_r = 3 ; right slanting platform
+    ft_plt_sym = 4 ; symmetrical platform
+    ft_stp_lo = 5 ; lower edge of step
+
 ; PR "text" calls print_inline, compressing each run of spaces
 ; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
 ; cannot be represented as literals in this encoding. Set
@@ -3167,14 +3176,6 @@ NEXT
     STA screen_ptr + 1
     RTS
 
-; Feature types 
-ft_nothing = 0
-ft_stp_up = 1
-ft_plt_sl_l = 2
-ft_plt_sl_r = 3
-ft_plt_sym = 4
-ft_stp_lo = 5
-
 ; Levels 1 and 4 share this level layout stream. It contains 16 rows of
 ; three scenery descriptors per row; each descriptor is type, X, width.
 ; The six-byte trailer is copied to level_object_x_positions and
@@ -3184,62 +3185,62 @@ ft_stp_lo = 5
 ; background-feature IDs before the copy; the copied fields feed exit/item
 ; logic.
 .level_layout_level1_and_4
-    EQUB 4, 0, 76, 0, 0, 0, 0, 0, 0
-    EQUB 5, 32, 40, 0, 0, 0, 0, 0, 0
-    EQUB 1, 34, 38, 0, 0, 0, 0, 0, 0
-    EQUB 5, 36, 36, 0, 0, 0, 0, 0, 0
-    EQUB 1, 38, 34, 0, 0, 0, 0, 0, 0
-    EQUB 5, 40, 32, 0, 0, 0, 0, 0, 0
-    EQUB 1, 42, 30, 0, 0, 0, 0, 0, 0
-    EQUB 5, 44, 28, 0, 0, 0, 0, 0, 0
-    EQUB 1, 46, 26, 0, 0, 0, 0, 0, 0
-    EQUB 5, 48, 24, 0, 0, 0, 0, 0, 0
-    EQUB 1, 50, 22, 0, 0, 0, 0, 0, 0
-    EQUB 5, 52, 20, 0, 0, 0, 0, 0, 0
-    EQUB 1, 54, 18, 0, 0, 0, 0, 0, 0
-    EQUB 5, 56, 16, 0, 0, 0, 0, 0, 0
-    EQUB 1, 58, 14, 0, 0, 0, 0, 0, 0
-    EQUB 4, 0, 76, 0, 0, 0, 0, 0, 0
+    EQUB ft_plt_sym, 0, 76, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 32, 40, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 34, 38, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 36, 36, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 38, 34, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 40, 32, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 42, 30, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 44, 28, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 46, 26, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 48, 24, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 50, 22, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 52, 20, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 54, 18, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 56, 16, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 58, 14, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_plt_sym, 0, 76, ft_nothing, 0, 0, ft_nothing, 0, 0
     EQUB 72, 255, 255, 2, 0, 0
 
 ; Level 2 layout stream, 150 bytes after the level-1/4 stream.
 .level_layout_level2
-    EQUB 4, 1, 20, 4, 52, 50, 0, 0, 0
-    EQUB 5, 6, 10, 5, 58, 10, 5, 100, 20
-    EQUB 1, 8, 8, 1, 60, 8, 1, 102, 18
-    EQUB 5, 10, 32, 0, 0, 0, 5, 104, 16
-    EQUB 1, 12, 30, 0, 0, 0, 1, 106, 14
-    EQUB 5, 14, 28, 0, 0, 0, 5, 108, 12
-    EQUB 1, 16, 26, 0, 0, 0, 1, 110, 10
-    EQUB 4, 14, 32, 0, 0, 0, 5, 112, 8
-    EQUB 0, 0, 0, 0, 0, 0, 1, 114, 6
-    EQUB 0, 0, 0, 0, 0, 0, 2, 86, 29
-    EQUB 4, 0, 50, 0, 0, 0, 0, 0, 0
-    EQUB 5, 4, 14, 5, 56, 14, 0, 0, 0
-    EQUB 1, 6, 12, 1, 58, 12, 0, 0, 0
-    EQUB 5, 8, 10, 5, 60, 10, 0, 0, 0
-    EQUB 1, 10, 8, 1, 62, 8, 0, 0, 0
-    EQUB 4, 0, 21, 4, 54, 49, 0, 0, 0
+    EQUB ft_plt_sym, 1, 20, ft_plt_sym, 52, 50, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 6, 10, ft_stp_lo, 58, 10, ft_stp_lo, 100, 20
+    EQUB ft_stp_up, 8, 8, ft_stp_up, 60, 8, ft_stp_up, 102, 18
+    EQUB ft_stp_lo, 10, 32, ft_nothing, 0, 0, ft_stp_lo, 104, 16
+    EQUB ft_stp_up, 12, 30, ft_nothing, 0, 0, ft_stp_up, 106, 14
+    EQUB ft_stp_lo, 14, 28, ft_nothing, 0, 0, ft_stp_lo, 108, 12
+    EQUB ft_stp_up, 16, 26, ft_nothing, 0, 0, ft_stp_up, 110, 10
+    EQUB ft_plt_sym, 14, 32, ft_nothing, 0, 0, ft_stp_lo, 112, 8
+    EQUB ft_nothing, 0, 0, ft_nothing, 0, 0, ft_stp_up, 114, 6
+    EQUB ft_nothing, 0, 0, ft_nothing, 0, 0, ft_plt_sl_l, 86, 29
+    EQUB ft_plt_sym, 0, 50, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 4, 14, ft_stp_lo, 56, 14, ft_nothing, 0, 0
+    EQUB ft_stp_up, 6, 12, ft_stp_up, 58, 12, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 8, 10, ft_stp_lo, 60, 10, ft_nothing, 0, 0
+    EQUB ft_stp_up, 10, 8, ft_stp_up, 62, 8, ft_nothing, 0, 0
+    EQUB ft_plt_sym, 0, 21, ft_plt_sym, 54, 49, ft_nothing, 0, 0
     EQUB 16, 80, 128, 3, 1, 2
 
 ; Level 3 layout stream, 150 bytes after the level-2 stream.
 .level_layout_level3
-    EQUB 4, 0, 76, 0, 0, 0, 0, 0, 0
-    EQUB 5, 0, 22, 5, 98, 22, 0, 0, 0
-    EQUB 1, 4, 20, 1, 100, 20, 0, 0, 0
-    EQUB 5, 6, 18, 5, 102, 18, 0, 0, 0
-    EQUB 1, 8, 16, 1, 104, 16, 0, 0, 0
-    EQUB 5, 10, 14, 5, 106, 14, 0, 0, 0
-    EQUB 1, 12, 12, 1, 108, 12, 0, 0, 0
-    EQUB 5, 14, 10, 5, 110, 10, 0, 0, 0
-    EQUB 1, 16, 8, 1, 112, 8, 0, 0, 0
-    EQUB 3, 4, 26, 2, 88, 26, 0, 0, 0
-    EQUB 4, 48, 28, 0, 0, 0, 0, 0, 0
-    EQUB 5, 52, 20, 0, 0, 0, 0, 0, 0
-    EQUB 1, 54, 18, 0, 0, 0, 0, 0, 0
-    EQUB 5, 56, 16, 0, 0, 0, 0, 0, 0
-    EQUB 1, 58, 14, 0, 0, 0, 0, 0, 0
-    EQUB 4, 0, 76, 0, 0, 0, 0, 0, 0
+    EQUB ft_plt_sym, 0, 76, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 0, 22, ft_stp_lo, 98, 22, ft_nothing, 0, 0
+    EQUB ft_stp_up, 4, 20, ft_stp_up, 100, 20, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 6, 18, ft_stp_lo, 102, 18, ft_nothing, 0, 0
+    EQUB ft_stp_up, 8, 16, ft_stp_up, 104, 16, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 10, 14, ft_stp_lo, 106, 14, ft_nothing, 0, 0
+    EQUB ft_stp_up, 12, 12, ft_stp_up, 108, 12, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 14, 10, ft_stp_lo, 110, 10, ft_nothing, 0, 0
+    EQUB ft_stp_up, 16, 8, ft_stp_up, 112, 8, ft_nothing, 0, 0
+    EQUB ft_plt_sl_r, 4, 26, ft_plt_sl_l, 88, 26, ft_nothing, 0, 0
+    EQUB ft_plt_sym, 48, 28, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 52, 20, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 54, 18, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_lo, 56, 16, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_stp_up, 58, 14, ft_nothing, 0, 0, ft_nothing, 0, 0
+    EQUB ft_plt_sym, 0, 76, ft_nothing, 0, 0, ft_nothing, 0, 0
     EQUB 16, 56, 128, 4, 2, 1
 
 ; Entry: level-1 object state is initialized.
@@ -3524,7 +3525,7 @@ ft_stp_lo = 5
     DEX
     BPL sgp10
     RTS
-; Entry: A selects the step style; work_x/work_y and width describe its
+; Entry: A is a platform feature type; work_x/work_y and width describe its
 ;         position.
 ; Exit: draws the step background.
 .draw_staircase_step_background
@@ -3534,7 +3535,7 @@ ft_stp_lo = 5
     LDX #&10
     LDY #&00
     PLA
-    CMP #&02
+    CMP #ft_plt_sl_l
     BNE dssbg10
     LDY #&20
 .dssbg10
@@ -3557,7 +3558,7 @@ ft_stp_lo = 5
     DEC staircase_step_width
     BNE dssbg20
     PLA
-    CMP #&03
+    CMP #ft_plt_sl_r
     BNE dssbg50
     LDX #&20
 .dssbg50
@@ -3585,8 +3586,8 @@ ft_stp_lo = 5
 .rnsb10
     RTS
 
-; Entry: Y is the step row and scratch_ptr addresses its data.
-; Exit: consumes the record and draws or records the step.
+; Entry: Y is the level row and scratch_ptr addresses the next feature record.
+; Exit: consumes the record, drawing its platform or recording its step.
 .process_staircase_step
     STY work_y
     JSR read_next_scratch_byte
@@ -3596,10 +3597,10 @@ ft_stp_lo = 5
     JSR read_next_scratch_byte
     STA staircase_step_width
     PLA
-    BEQ pss30
-    CMP #&01
+    BEQ pss30 ; ft_nothing
+    CMP #ft_stp_up
     BEQ pss10
-    CMP #&05
+    CMP #ft_stp_lo
     BEQ pss30
     JSR draw_staircase_step_background
     BNE pss30
@@ -3646,8 +3647,8 @@ ft_stp_lo = 5
     STA staircase_step_count
     RTS
 
-; Entry: scratch_ptr and the initial staircase row are set.
-; Exit: processes three step records and advances scratch_ptr.
+; Entry: scratch_ptr and the initial level row are set.
+; Exit: processes three feature records and advances scratch_ptr.
 .process_three_staircase_steps
     LDX #&03
 .ptss10
@@ -4140,7 +4141,7 @@ ft_stp_lo = 5
     JMP draw_player_sprite_and_collect_background
 
 ; Entry: X/Y give the test position.
-; Exit: carry clear and Y is the matching step type; carry set means no
+; Exit: carry clear and Y is the matching feature type; carry set means no
 ;         match.
 .find_staircase_step_at_position
     TXA
@@ -4178,7 +4179,7 @@ ft_stp_lo = 5
 .fssap20
     LDA staircase_step_lookup_buffer, X
     TAY
-    BEQ fssap40
+    BEQ fssap40 ; ft_nothing
     LDA staircase_step_lookup_buffer + 1, X
     CMP scratch_a
     BCS fssap40
@@ -4189,9 +4190,9 @@ ft_stp_lo = 5
     ADC staircase_step_lookup_buffer + 1, X
     CMP scratch_a
     BCC fssap40
-    CPY #1
+    CPY #ft_stp_up
     BEQ fssap30
-    CPY #5
+    CPY #ft_stp_lo
 .fssap30
     CLC
     RTS
@@ -4932,9 +4933,9 @@ ft_stp_lo = 5
     LDA object_x, X
     TAX
     JSR find_staircase_step_at_position
-    CPY #&01
+    CPY #ft_stp_up
     BEQ usobj10
-    CPY #&05
+    CPY #ft_stp_lo
     BNE usobj20
 .usobj10
     INC object_environment_flag
