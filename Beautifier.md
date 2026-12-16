@@ -45,10 +45,8 @@ labels.
 ## String and byte constants
 
 The source's choice of `EQUB` or `EQUS` is preserved, and data lines are never
-split. Numeric literals in `EQUB`, `EQUW`, and `EQUD` retain their original
-base and spelling. Quoted strings in `EQUB` are rendered as two-digit,
-uppercase hexadecimal bytes. For `EQUS`, printable byte literals and quoted
-strings are combined into string constants wherever possible; embedded double
-quotes use BeebAsm's doubled-quote form. Decimal, `&`-hex, and `%`-binary byte
-literals are recognized. Non-literal expressions and numeric values outside
-the byte range are left unchanged.
+split. Numeric literals in `EQUB`, `EQUS`, `EQUW`, and `EQUD` retain their
+original base and spelling. Quoted strings in `EQUB` are rendered as
+two-digit, uppercase hexadecimal bytes. For `EQUS`, adjacent quoted strings
+are combined; embedded double quotes use BeebAsm's doubled-quote form.
+Non-literal expressions are left unchanged apart from normal spacing.

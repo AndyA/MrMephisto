@@ -18,7 +18,6 @@ _NUMBERED_LABEL_RE = re.compile(r"^([a-z][A-Za-z0-9_]*?)(\d+)$")
 _BYTE_DATA_RE = re.compile(
     r"^(\s*)(\.?[A-Za-z_]\w*)?\s*(EQUB|EQUS)\b(.*)$", re.IGNORECASE
 )
-_NUMBER_RE = re.compile(r"(?:&([0-9A-Fa-f]+)|%([01]+)|(\d+))\Z")
 _STRING_RE = re.compile(r'"((?:""|[^"])*)"')
 
 _INSTRUCTIONS_AND_DIRECTIVES = {
@@ -281,17 +280,6 @@ def _split_operands(text: str) -> list[str]:
     return operands
 
 
-def _byte_value(operand: str) -> int | None:
-    match = _NUMBER_RE.fullmatch(operand.strip())
-    if not match:
-        return None
-    if match.group(1):
-        return int(match.group(1), 16)
-    if match.group(2):
-        return int(match.group(2), 2)
-    return int(match.group(3), 10)
-
-
 def _format_byte_data(code: str) -> str:
     match = _BYTE_DATA_RE.match(code)
     if not match:
@@ -321,15 +309,6 @@ def _format_byte_data(code: str) -> str:
             formatted.append(operand)
     else:
         for operand in operands:
-            value = _byte_value(operand)
-            if value is not None and 0 <= value <= 0xFF:
-                if 0x20 <= value <= 0x7E:
-                    string_run.append(chr(value))
-                else:
-                    flush_string_run()
-                    formatted.append(f"&{value:02X}")
-                continue
-
             string_match = _STRING_RE.fullmatch(operand)
             if string_match:
                 value = string_match.group(1).replace('""', '"')

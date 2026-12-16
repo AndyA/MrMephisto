@@ -52,11 +52,13 @@ class BeautifierTests(unittest.TestCase):
     def test_data_directives_preserve_literal_bases_and_expressions(self):
         source = (
             "EQUB 1,%001010,&0a,value,1+2,&100\n"
+            'EQUS &41,%01000010,067,&0a,0,"text",value,1+2,&100\n'
             "data EQUW 256,%0001,&abCD,value+2\n"
             "EQUD 65536,%1010,&abcdef,value+4\n"
         )
         expected = (
             "    EQUB 1, %001010, &0a, value, 1 + 2, &100\n"
+            '    EQUS &41, %01000010, 067, &0a, 0, "text", value, 1 + 2, &100\n'
             "    data EQUW 256, %0001, &abCD, value + 2\n"
             "    EQUD 65536, %1010, &abcdef, value + 4\n"
         )
@@ -67,14 +69,15 @@ class BeautifierTests(unittest.TestCase):
         source = 'data EQUB &11, "Escape", 0 ; message\nEQUS &43, &1B\n'
         expected = (
             "    data EQUB &11, &45, &73, &63, &61, &70, &65, 0 ; message\n"
-            '    EQUS "C", &1B\n'
+            "    EQUS &43, &1B\n"
         )
         self.assertEqual(beautify(source), expected)
 
-    def test_equs_uses_string_constants_when_possible(self):
-        source = 'EQUS &41, &42, "!", &1B, value\n'
-        expected = '    EQUS "AB!", &1B, value\n'
+    def test_equs_merges_strings_without_changing_numeric_operands(self):
+        source = 'EQUS "A", "B", &41, "C", "D", &1b, value\n'
+        expected = '    EQUS "AB", &41, "CD", &1b, value\n'
         self.assertEqual(beautify(source), expected)
+        self.assertEqual(beautify(expected), expected)
 
     def test_preserves_unary_operators_and_quoted_comments(self):
         source = 'LDA #<start+width*2-&03 ; value+1\nEQUS "a;b"\n'
