@@ -6326,6 +6326,7 @@ NEXT
     EQUB &01, &00, &00, &00, &00, &08, &30, &00, &02, &6E, &30, &02 ; &3AC5  ......0..n0.
     EQUB &05, &08, &68, &04, &02, &90, &68, &04, &05, &90, &38, &03 ; &3AD1  ..h...h...8.
     EQUB &00, &00, &00, &00, &00                                    ; &3ADD  .....
+
 ; Entry: X/Y are the pixel coordinates.
 ; Exit: plots the indicator pixel and restores X/Y.
 .plot_indicator_pixel
@@ -6634,22 +6635,22 @@ NEXT
 ;       matching exit whose objective is incomplete.
 .check_level_exit
     LDA player_y
-    CMP #&3C
+    CMP #60
     BCS cle40
     LDA current_level
-    CMP #&04
+    CMP #4
     BNE cle10
     LDA player_x
     SEC
-    SBC #&3E
-    CMP #&19
+    SBC #62
+    CMP #25
     BCS cle40
-    LDY #&00
+    LDY #0
     LDA level_object_state_flags
     BMI cle50
     BPL cle40
 .cle10
-    LDY #&02
+    LDY #2
 .cle20
     LDA level_object_x_positions, Y
     CMP #&FF
@@ -6658,8 +6659,8 @@ NEXT
     SEC
     SBC level_object_x_positions, Y
     CLC
-    ADC #&02
-    CMP #&0E
+    ADC #2
+    CMP #14
     BCS cle30
     LDA level_object_state_flags, Y
     BMI cle50
@@ -6668,18 +6669,18 @@ NEXT
     DEY
     BPL cle20
 .cle40
-    LDA #&01
+    LDA #1
     RTS
 .cle50
     LDA level_object_state_flags, Y
     AND #&7F
     STA level_exit_target
     INY
-    LDA #&02
+    LDA #2
     RTS
 .cle60
     INY
-    LDA #&03
+    LDA #3
     RTS
 
 ; Padding at the end of the relocated image.
