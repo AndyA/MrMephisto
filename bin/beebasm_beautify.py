@@ -15,8 +15,11 @@ _TOKEN_RE = re.compile(
 )
 _LABEL_RE = re.compile(r"^\s*\.?([A-Za-z_][A-Za-z0-9_]*)\s*:?\s*$")
 _NUMBERED_LABEL_RE = re.compile(r"^([a-z][A-Za-z_]*?)(\d+)$")
-_EQUB_RE = re.compile(r"^(\s*(?:\.?[A-Za-z_]\w*\s+)?EQUB\b)(.*)$", re.IGNORECASE)
+_BYTE_DATA_RE = re.compile(
+    r"^(\s*)(\.?[A-Za-z_]\w*)?\s*(EQUB|EQUS)\b(.*)$", re.IGNORECASE
+)
 _NUMBER_RE = re.compile(r"(?:&([0-9A-Fa-f]+)|%([01]+)|(\d+))\Z")
+_STRING_RE = re.compile(r'"((?:""|[^"])*)"')
 
 _INSTRUCTIONS_AND_DIRECTIVES = {
     "ADC",
@@ -289,36 +292,62 @@ def _byte_value(operand: str) -> int | None:
     return int(match.group(3), 10)
 
 
-def _stringify_eqb(code: str) -> str:
-    match = _EQUB_RE.match(code)
+def _format_byte_data(code: str) -> str:
+    match = _BYTE_DATA_RE.match(code)
     if not match:
         return code
-    prefix, operand_text = match.groups()
+    indentation, label, directive, operand_text = match.groups()
     operands = _split_operands(operand_text)
-    if not operands:
+    if not operand_text.strip() or not operands:
         return code
 
     formatted: list[str] = []
-    printable_run: list[str] = []
+    string_run: list[str] = []
 
-    def flush_run() -> None:
-        if printable_run:
-            formatted.append('"' + "".join(printable_run).replace('"', '""') + '"')
-            printable_run.clear()
+    def flush_string_run() -> None:
+        if string_run:
+            value = "".join(string_run).replace('"', '""')
+            formatted.append('"' + value + '"')
+            string_run.clear()
 
-    converted = False
-    for operand in operands:
-        value = _byte_value(operand)
-        if value is not None and 0x20 <= value <= 0x7E:
-            printable_run.append(chr(value))
-            converted = True
-        else:
-            flush_run()
+    if directive.upper() == "EQUB":
+        for operand in operands:
+            value = _byte_value(operand)
+            if value is not None and 0 <= value <= 0xFF:
+                formatted.append(f"&{value:02X}")
+                continue
+
+            string_match = _STRING_RE.fullmatch(operand)
+            if string_match:
+                value = string_match.group(1).replace('""', '"')
+                if value and all(ord(char) <= 0xFF for char in value):
+                    formatted.extend(f"&{ord(char):02X}" for char in value)
+                    continue
             formatted.append(operand)
-    flush_run()
-    if not converted:
-        return code
-    return prefix.rstrip() + " " + ", ".join(formatted)
+    else:
+        for operand in operands:
+            value = _byte_value(operand)
+            if value is not None and 0 <= value <= 0xFF:
+                if 0x20 <= value <= 0x7E:
+                    string_run.append(chr(value))
+                else:
+                    flush_string_run()
+                    formatted.append(f"&{value:02X}")
+                continue
+
+            string_match = _STRING_RE.fullmatch(operand)
+            if string_match:
+                value = string_match.group(1).replace('""', '"')
+                if all(ord(char) <= 0xFF for char in value):
+                    string_run.append(value)
+                    continue
+
+            flush_string_run()
+            formatted.append(operand)
+        flush_string_run()
+
+    prefix = indentation + (label + " " if label else "")
+    return prefix + directive + " " + ", ".join(formatted)
 
 
 def _label_declaration(code: str) -> str | None:
@@ -449,8 +478,7 @@ def beautify(source: str) -> str:
                 formatted.append(("", "", False))
             continue
 
-        code = _stringify_eqb(code)
-        code = _format_code(code)
+        code = _format_code(_format_byte_data(code))
         keyword = _block_keyword(code)
         closing_directive = keyword in _CLOSE_BLOCKS
         middle_directive = keyword in _MIDDLE_BLOCKS

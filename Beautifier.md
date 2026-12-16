@@ -40,10 +40,12 @@ order for each prefix across the file, using increments of ten. For example,
 are updated outside strings and comments. Out-of-order suffixes are reordered
 to match declaration order. The extra gaps make it easier to insert labels.
 
-## Printable byte runs
+## String and byte constants
 
-In `EQUB` lists, consecutive literal byte operands whose values are in
-`&20-&7E` are replaced by the equivalent string literal. Decimal, `&`-hex, and
-`%`-binary byte literals are recognized. Runs containing a double quote use
-BeebAsm's doubled-quote form. Non-literal expressions and bytes outside this
-range are left as operands; existing `EQUS` strings are not rewritten.
+The source's choice of `EQUB` or `EQUS` is preserved, and data lines are never
+split. `EQUB` byte literals and the contents of quoted strings are rendered
+as two-digit, uppercase hexadecimal constants. For `EQUS`, printable byte
+literals and quoted strings are combined into string constants wherever
+possible; embedded double quotes use BeebAsm's doubled-quote form. Decimal,
+`&`-hex, and `%`-binary byte literals are recognized. Non-literal expressions
+and numeric values outside the byte range are left unchanged.

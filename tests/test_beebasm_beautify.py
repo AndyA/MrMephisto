@@ -30,9 +30,27 @@ class BeautifierTests(unittest.TestCase):
         )
         self.assertEqual(beautify(source), expected)
 
-    def test_stringifies_printable_equb_runs_and_escapes_quotes(self):
+    def test_equb_keeps_hex_bytes_and_preserves_directive(self):
         source = 'EQUB &41, &42, &22, &43, &1B ; "preview"\n'
-        expected = '    EQUB "AB""C", &1B ; "preview"\n'
+        expected = '    EQUB &41, &42, &22, &43, &1B ; "preview"\n'
+        self.assertEqual(beautify(source), expected)
+
+    def test_canonicalizes_byte_literals_and_preserves_expressions(self):
+        source = "EQUB 1, %1010, &41, value, &100\n"
+        expected = "    EQUB &01, &0A, &41, value, &100\n"
+        self.assertEqual(beautify(source), expected)
+
+    def test_equb_strings_become_hex_bytes_without_splitting_line(self):
+        source = 'data EQUB &11, "Escape", 0 ; message\nEQUS &43, &1B\n'
+        expected = (
+            "    data EQUB &11, &45, &73, &63, &61, &70, &65, &00 ; message\n"
+            '    EQUS "C", &1B\n'
+        )
+        self.assertEqual(beautify(source), expected)
+
+    def test_equs_uses_string_constants_when_possible(self):
+        source = 'EQUS &41, &42, "!", &1B, value\n'
+        expected = '    EQUS "AB!", &1B, value\n'
         self.assertEqual(beautify(source), expected)
 
     def test_preserves_unary_operators_and_quoted_comments(self):
@@ -45,7 +63,7 @@ class BeautifierTests(unittest.TestCase):
 
     def test_indents_brace_blocks_and_is_idempotent(self):
         source = "{\nEQUB &41\n}\n"
-        formatted = "{\n    EQUB \"A\"\n}\n"
+        formatted = "{\n    EQUB &41\n}\n"
         self.assertEqual(beautify(source), formatted)
         self.assertEqual(beautify(formatted), formatted)
 
@@ -55,9 +73,9 @@ class BeautifierTests(unittest.TestCase):
             "    * = &1900\n"
             "MACRO FOO, X\n"
             "    IF X\n"
-            "        EQUB \"A\"\n"
+            "        EQUB &41\n"
             "    ELSE\n"
-            "        EQUB \"B\"\n"
+            "        EQUB &42\n"
             "    ENDIF\n"
             "ENDMACRO\n"
         )
