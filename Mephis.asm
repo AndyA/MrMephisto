@@ -225,15 +225,15 @@
     ft_stp_lo = 5   ; lower edge of step
 
 ; Demon actions
-    act_move_right   = 0
-    act_move_left    = 1
-    act_stand        = 2
-    act_nop1         = 3
-    act_nop2         = 4
+    act_move_right = 0
+    act_move_left = 1
+    act_stand = 2
+    act_nop1 = 3
+    act_nop2 = 4
     act_step_down = 5
-    act_drop         = 6
-    act_disappear    = 7
-    act_synchronise  = 8
+    act_drop = 6
+    act_disappear = 7
+    act_synchronise = 8
 
 
 ; PR "text" calls print_inline, compressing each run of spaces
@@ -1173,13 +1173,13 @@ NEXT
 ; Main game loop: arm the frame timer, update the world and player, then
 ; check for collisions or a level exit.
 .game_loop
-    JSR start_frame_timer       ; Start the timer for this iteration
-    JSR update_level            ; Update level and bonus
-    JSR update_demons           ; Update demons
-    JSR handle_controls         ; Read controls and handle game options
-    JSR update_player           ; Update the player
-    JSR process_nearby_objects  ; Handle nearby interactive objects
-    JSR check_player_status     ; Check for a collision or level exit
+    JSR start_frame_timer      ; Start the timer for this iteration
+    JSR update_level           ; Update level and bonus
+    JSR update_demons          ; Update demons
+    JSR handle_controls        ; Read controls and handle game options
+    JSR update_player          ; Update the player
+    JSR process_nearby_objects ; Handle nearby interactive objects
+    JSR check_player_status    ; Check for a collision or level exit
     LDA player_dead
     BEQ gl20
 
@@ -5034,7 +5034,7 @@ NEXT
     CMP #act_step_down
     BCS usobj30
     LDY #8 ; Read optional 8 bit counter
-    JSR read_demon_bits 
+    JSR read_demon_bits
     STA demon_counter, X
 .usobj30
     LDA demon_action, X
@@ -5192,15 +5192,15 @@ NEXT
     JMP reset_demon
 
 .demon_action_address
-    EQUW demon_action_move_right   ; 0
-    EQUW demon_action_move_left    ; 1
-    EQUW demon_action_stand        ; 2
-    EQUW 0                          ; 3
-    EQUW 0                          ; 4
-    EQUW demon_action_step_down ; 5
-    EQUW demon_action_descend      ; 6
-    EQUW demon_action_disappear    ; 7
-    EQUW demon_action_synchronise  ; 8 (!)
+    EQUW demon_action_move_right  ; 0
+    EQUW demon_action_move_left   ; 1
+    EQUW demon_action_stand       ; 2
+    EQUW 0                        ; 3
+    EQUW 0                        ; 4
+    EQUW demon_action_step_down   ; 5
+    EQUW demon_action_descend     ; 6
+    EQUW demon_action_disappear   ; 7
+    EQUW demon_action_synchronise ; 8 (!)
 
 ; Entry: demon state is initialized.
 ; Exit: updates all active demons.
@@ -5335,7 +5335,7 @@ NEXT
     LDY #8
     JSR read_demon_bits
     STA object_y, X
-    LDY #act_synchronise 
+    LDY #act_synchronise
     STY demon_action, X
     LDA #70
     STA demon_counter, X
