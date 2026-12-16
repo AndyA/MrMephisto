@@ -1497,7 +1497,7 @@ NEXT
 
 ; Packed staircase-step animation: 16 frames per table, 16 bytes per frame.
 ; unpack_four_staircase_step_scanlines expands each byte into four consecutive scanlines.
-.staircase_step_animation_frames_a
+.staircase_left_caps
 ; Frame 0: 8x16 pixels, &14A5.
 ; |....8...|
 ; |....8...|
@@ -1786,7 +1786,7 @@ NEXT
 ; |.8888888|
 ; |.8......|
     EQUB &00, &00, &00, &00, &55, &55, &00, &0F, &00, &05, &05, &FC, &FF, &FC, &FF, &FC
-.staircase_step_animation_frames_b
+.staircase_right_caps
 ; Frame 0: 8x16 pixels, &15A5.
 ; |...8....|
 ; |...8....|
@@ -2974,13 +2974,13 @@ NEXT
     STA scratch_ptr
     TYA
     PHA
-    LDA staircase_step_animation_frames_a, X
+    LDA staircase_left_caps, X
     JSR unpack_four_staircase_step_scanlines
     PLA
     TAY
     LDA #<staircase_step_right_buffer
     STA scratch_ptr
-    LDA staircase_step_animation_frames_b, X
+    LDA staircase_right_caps, X
     JSR unpack_four_staircase_step_scanlines
     INX
     CPY #&40
