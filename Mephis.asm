@@ -4406,7 +4406,7 @@ NEXT
     ADC player_y
     STA player_y
     LDA player_animation_sequences - 1, Y
-    JSR play_player_movement_sound
+    JSR play_footstep
     JSR adjust_player_y_for_environment
     JSR check_sprite_collision
     LDA player_animation_offset
@@ -4467,7 +4467,7 @@ NEXT
 ; Entry: A identifies the movement action.
 ; Exit: queues its sound for supported actions; otherwise returns
 ;         without sound.
-.play_player_movement_sound
+.play_footstep
     CMP #1
     BNE ppms10
     JMP play_footstep_a
