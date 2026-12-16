@@ -503,19 +503,19 @@ ENDMACRO
     STA key_left
     STA key_right
     LDX #&B9
-.rdc10
+.rcd10
     JSR test_available_key
-    BCS rdc10
+    BCS rcd10
     JSR play_default_tone
     LDX #&02
-.rdc20
+.rcd20
     TXA
     PHA
     PR CHR$(&83) + CHR$(&9D) + CHR$(&84) + CHR$(&8D) + "           Key definer" + CR$ ; &0A91
     PLA
     TAX
     DEX
-    BNE rdc20
+    BNE rcd20
     PR CR$ + CR$ + CR$ + CHR$(&81) + "  Press key for" + CR$ + CR$ + CHR$(&83) + "    Up    :" + CHR$(&88) ; &0AAB
     JSR select_control_key
     STX key_up
@@ -844,17 +844,17 @@ NEXT
 ; Exit: copies the default high-score records into the live table.
 .initialise_high_scores
     LDX #&00
-.ihs10
+.ihsi10
     LDY #&00
-.ihs20
+.ihsi20
     LDA initial_high_score_entry, Y
     STA high_scores, X
     INX
     INY
     CPY #high_score_entry_size
-    BCC ihs20
+    BCC ihsi20
     TXA
-    BNE ihs10
+    BNE ihsi10
     RTS
 
 ; Initial high-score entry, copied to high_scores.
@@ -873,40 +873,40 @@ NEXT
     STY high_score_ptr + 1
     LDY #<high_scores
     STY high_score_ptr
-.ins10
+.ihs10
     SEC
     LDX #&03
     LDY #&00
-.ins20
+.ihs20
     LDA score_bcd_0, Y
     SBC (high_score_ptr), Y
     INY
     DEX
-    BNE ins20
-    BCS ins30
-    JMP ins110
-.ins30
+    BNE ihs20
+    BCS ihs30
+    JMP ihs110
+.ihs30
     LDX #&E0
-.ins40
+.ihs40
     LDA high_scores, X
     STA high_scores + high_score_entry_size, X
     DEX
     CPX high_score_ptr
-    BNE ins40
+    BNE ihs40
     LDA high_scores, X
     STA high_scores + high_score_entry_size, X
     LDY #(high_score_entry_size - 1)
     LDA #&00
-.ins50
+.ihs50
     STA (high_score_ptr), Y
     DEY
-    BPL ins50
+    BPL ihs50
     LDY #&03
-.ins60
+.ihs60
     LDA score_bcd_0, Y
     STA (high_score_ptr), Y
     DEY
-    BPL ins60
+    BPL ihs60
     LDA high_score_ptr
     PHA
     JSR display_high_scores
@@ -929,49 +929,49 @@ NEXT
     LDA #&88
     JSR OSWRCH
     LDY #&04
-.ins70
+.ihs70
     JSR OSRDCH
-    BCC ins80
+    BCC ihs80
     TYA
     PHA
     LDA #&7E
     JSR OSBYTE ; &7E: acknowledge Escape
     PLA
     TAY
-    BNE ins70
-.ins80
+    BNE ihs70
+.ihs80
     CMP #&0D
-    BEQ ins100
+    BEQ ihs100
     CMP #&7F
-    BNE ins90
+    BNE ihs90
     CPY #&04
-    BEQ ins70
+    BEQ ihs70
     JSR OSWRCH
     LDA #&00
     DEY
     STA (high_score_ptr), Y
-    BNE ins70
-.ins90
+    BNE ihs70
+.ihs90
     CPY #high_score_entry_size
-    BCS ins70
+    BCS ihs70
     CMP #&20
-    BCC ins70
+    BCC ihs70
     CMP #&7E
-    BCS ins70
+    BCS ihs70
     STA (high_score_ptr), Y
     JSR OSWRCH
     INY
-    BNE ins70
-.ins100
+    BNE ihs70
+.ihs100
     RTS
-.ins110
+.ihs110
     LDA high_score_ptr
     CLC
     ADC #high_score_entry_size
     STA high_score_ptr
-    BCS ins120
-    JMP ins10
-.ins120
+    BCS ihs120
+    JMP ihs10
+.ihs120
     RTS
 
 ; Entry: A is a packed BCD byte.
@@ -2929,12 +2929,12 @@ NEXT
 ; Exit: configures the display and clears the playfield memory.
 .configure_display_and_clear_playfield
     LDX #&0D
-.cdcp10
+.cdacp10
     LDA crtc_register_values, X
     STX crtc_register_select
     STA crtc_register_data
     DEX
-    BPL cdcp10
+    BPL cdacp10
     LDA #&9A
     LDX #&14
     JSR OSBYTE ; &9A: write video ULA control register
@@ -2944,12 +2944,12 @@ NEXT
     STA screen_ptr + 1
     LDY #&00
     TYA
-.cdcp20
+.cdacp20
     STA (screen_ptr), Y
     DEY
-    BNE cdcp20
+    BNE cdacp20
     INC screen_ptr + 1
-    BPL cdcp20
+    BPL cdacp20
     RTS
 
 ; Fourteen CRTC register values.
@@ -3159,25 +3159,25 @@ NEXT
     INC level_animation_phase
     LDA level_animation_phase
     CMP #4
-    BNE us10
+    BNE ul10
     LDA #0
     STA level_animation_phase
-.us10
+.ul10
     LDA current_level
     CMP #2
-    BNE us20
+    BNE ul20
     LDA #&2C
     STA work_x
     LDA #&7C
     STA work_y
     JSR update_level2_effect
-.us20
+.ul20
     LDA current_level
     CMP #1
-    BNE us30
+    BNE ul30
     LDA frame_count
     AND #&03
-    BNE us30
+    BNE ul30
     LDA level_animation_phase
     PHA
     LDA frame_count
@@ -3188,23 +3188,23 @@ NEXT
     JSR update_level1_object
     PLA
     STA level_animation_phase
-.us30
+.ul30
     LDA current_level
     CMP #4
-    BNE us40
+    BNE ul40
     JSR update_level4_effect
     JSR update_level4_object
-    JMP us50
-.us40
+    JMP ul50
+.ul40
     LDA current_level
     CMP #3
-    BNE us50
+    BNE ul50
     JSR update_level3_object
-.us50
+.ul50
     JSR unpack_staircase_step_frames
     LDX #&00
     STX staircase_step_index
-.us60
+.ul60
     LDA staircase_step_x_positions, X
     STA work_x
     LDA staircase_step_y_positions, X
@@ -3212,33 +3212,33 @@ NEXT
     LDA staircase_step_widths, X
     STA level_layout_feature_width
     LDA staircase_step_states, X
-    BEQ us70
-    BMI us70
+    BEQ ul70
+    BMI ul70
     JSR draw_animated_staircase_step
-.us70
+.ul70
     INC staircase_step_index
     LDX staircase_step_index
     CPX #&14
-    BCC us60
+    BCC ul60
     INC frame_count
     LDA current_level
     CMP #&04
-    BNE us100
+    BNE ul100
     LDX #&13
-.us80
+.ul80
     LDA staircase_step_states, X
-    BPL us90
+    BPL ul90
     SEC
     LDA staircase_step_y_positions, X
     SBC player_y
     CMP #&10
-    BCS us90
+    BCS ul90
     LDA #&01
     STA staircase_step_states, X
-.us90
+.ul90
     DEX
-    BPL us80
-.us100
+    BPL ul80
+.ul100
     JMP update_bonus
 
 ; After advancing 16 scanlines, move to the next column at the original Y.
@@ -3340,7 +3340,7 @@ NEXT
     STA work_y
     LDA level1_object_x
     CMP #&10
-    BCS us1o10
+    BCS ul1o10
     LDA #&08
     STA work_x
     LDA level1_object_x
@@ -3348,10 +3348,10 @@ NEXT
     SEC
     ADC #&00
     JSR draw_demon_with_offset
-    JMP us1o30
-.us1o10
+    JMP ul1o30
+.ul1o10
     CMP #&90
-    BCS us1o20
+    BCS ul1o20
     SEC
     SBC #&08
     TAX
@@ -3361,23 +3361,23 @@ NEXT
     JSR clear_low_nibble_16_scanlines
     LDY #&3A
     JSR draw_demon_facing_left
-    JMP us1o30
-.us1o20
+    JMP ul1o30
+.ul1o20
     CMP #&A0
-    BCS us1o30
+    BCS ul1o30
     SBC #&8F
     LDX #&88
     STX work_x
     JSR draw_demon_with_offset
-.us1o30
+.ul1o30
     DEC level1_object_x
     DEC level1_object_x
     LDA level1_object_x
     CMP #&FA
-    BCC us1o40
+    BCC ul1o40
     LDA #&B4
     STA level1_object_x
-.us1o40
+.ul1o40
     RTS
 
 ; Entry: A is the vertical drawing offset and work_x/work_y identify the
@@ -3423,34 +3423,34 @@ NEXT
 ; A specifies how many scanlines to blank at the top of each sprite column.
 .draw_offset_16x16_sprite
     STA scratch_b
-    JSR dos16s10
+    JSR do16x16s10
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
-.dos16s10
-    JSR dos16s20
+.do16x16s10
+    JSR do16x16s20
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
-.dos16s20
-    JSR dos16s30
+.do16x16s20
+    JSR do16x16s30
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
-.dos16s30
+.do16x16s30
     LDX #&00
     LDY #&00
-.dos16s40
+.do16x16s40
     CPX scratch_b
-    BCC dos16s50
+    BCC do16x16s50
     LDA (scratch_ptr), Y
     INC scratch_ptr
-    BNE dos16s60
+    BNE do16x16s60
     INC scratch_ptr + 1
-    BNE dos16s60
-.dos16s50
+    BNE do16x16s60
+.do16x16s50
     TYA
-.dos16s60
+.do16x16s60
     STA scratch_a
     LDA (screen_ptr), Y
     AND #&F0
@@ -3459,16 +3459,16 @@ NEXT
     INX
     JSR advance_screen_scanline
     CPX #&10
-    BCC dos16s40
+    BCC do16x16s40
     CLC
     LDA scratch_b
     ADC scratch_ptr
     STA scratch_ptr
-    BCC dos16s70
+    BCC do16x16s70
     INC scratch_ptr + 1
-.dos16s70
+.do16x16s70
     JSR next_screen_column_after_16_scanlines
-.dos16s80
+.do16x16s80
     RTS
 
 ; Entry: level-2 effect position and animation state are set.
@@ -3480,13 +3480,13 @@ NEXT
     CLC
     ADC level2_effect_offset
     STA level2_effect_offset
-    BEQ us2e10
+    BEQ ul2e10
     CMP #&0F
-    BNE dos16s80
+    BNE do16x16s80
     LDA #(-1 AND &FF)
     STA level2_effect_direction
     RTS
-.us2e10
+.ul2e10
     LDA #1
     STA level2_effect_direction
     RTS
@@ -3631,42 +3631,42 @@ NEXT
     LDY #&00
     PLA
     CMP #ft_plt_sl_l
-    BNE dlfb10
+    BNE dllfb10
     LDY #&20
-.dlfb10
+.dllfb10
     LDA level_layout_feature_background_tile, Y
     STA (screen_ptr), Y
     INY
     DEX
-    BNE dlfb10
+    BNE dllfb10
     LDA #&30
-.dlfb20
+.dllfb20
     LDX #&08
-.dlfb30
+.dllfb30
     STA (screen_ptr), Y
     INY
-    BNE dlfb40
+    BNE dllfb40
     INC screen_ptr + 1
-.dlfb40
+.dllfb40
     DEX
-    BNE dlfb30
+    BNE dllfb30
     DEC level_layout_feature_width
-    BNE dlfb20
+    BNE dllfb20
     PLA
     CMP #ft_plt_sl_r
-    BNE dlfb50
+    BNE dllfb50
     LDX #&20
-.dlfb50
+.dllfb50
     LDA level_layout_feature_end_tile, X
     STA (screen_ptr), Y
     INY
-    BNE dlfb60
+    BNE dllfb60
     INC screen_ptr + 1
-.dlfb60
+.dllfb60
     INX
     TXA
     AND #&10
-    BEQ dlfb50
+    BEQ dllfb50
     RTS
 
 ; Return the byte at scratch_ptr in A and advance the pointer.
@@ -3692,14 +3692,14 @@ NEXT
     JSR read_next_scratch_byte
     STA level_layout_feature_width
     PLA
-    BEQ plf30 ; ft_nothing
+    BEQ pllf30 ; ft_nothing
     CMP #ft_stp_up
-    BEQ plf10
+    BEQ pllf10
     CMP #ft_stp_lo
-    BEQ plf30
+    BEQ pllf30
     JSR draw_level_layout_feature_background
-    BNE plf30
-.plf10
+    BNE pllf30
+.pllf10
     LDX staircase_step_count
     LDA work_x
     STA staircase_step_x_positions, X
@@ -3710,14 +3710,14 @@ NEXT
     LDY #1
     LDA #4
     CMP current_level
-    BNE plf20
+    BNE pllf20
     DEY
     DEY
-.plf20
+.pllf20
     TYA
     STA staircase_step_states, X
     INC staircase_step_count
-.plf30
+.pllf30
     RTS
 
 ; Entry: no arguments.
@@ -3725,20 +3725,20 @@ NEXT
 ;         state.
 .prepare_level_display
     LDX #&0F
-.psd10
+.pld10
     TXA
     JSR shift_a_left_four
     ORA #&07
     STA video_ula_palette
     DEX
-    BPL psd10
+    BPL pld10
     JSR configure_display_and_clear_playfield
     LDX #&4F
     LDA #0
-.psd20
+.pld20
     STA staircase_step_x_positions, X
     DEX
-    BPL psd20
+    BPL pld20
     STA staircase_step_count
     RTS
 
@@ -3746,7 +3746,7 @@ NEXT
 ; Exit: processes three feature records and advances scratch_ptr.
 .process_three_level_layout_features
     LDX #3
-.ptlf10
+.ptllf10
     TXA
     PHA
     LDY level_layout_row_y
@@ -3754,7 +3754,7 @@ NEXT
     PLA
     TAX
     DEX
-    BNE ptlf10
+    BNE ptllf10
     RTS
 
 ; Entry: A is the screen row, X is the repeat count, and scratch_ptr
@@ -3799,7 +3799,7 @@ NEXT
 .draw_standard_level_background
     LDX #&05
     LDY #&40
-.dssb10
+.dslb10
     LDscratch level_background_wide_tile_a
     TXA
     PHA
@@ -3816,7 +3816,7 @@ NEXT
     PLA
     TAX
     DEX
-    BNE dssb10
+    BNE dslb10
     LDscratch level_background_wide_tile_b
     TYA
     LDX #20 - 1
@@ -3824,13 +3824,13 @@ NEXT
     LDscratch level_background_narrow_tile
     JSR copy_16_bytes_to_screen
     LDY #&0F
-.dssb20
+.dslb20
     LDA level_background_narrow_tile_a, Y
     STA screen_base + 9 * screen_row_bytes - 16, Y
     LDA level_background_narrow_tile_b, Y
     STA screen_base + 3 * screen_row_bytes + 16, Y
     DEY
-    BPL dssb20
+    BPL dslb20
     RTS
 
 ; Entry: current_level and level_set_index identify the level.
@@ -3876,7 +3876,7 @@ NEXT
     LDA #&00
     STA level2_effect_offset
     LDX #&10
-.is10
+.il10
     TXA
     PHA
     JSR process_three_level_layout_features
@@ -3887,54 +3887,54 @@ NEXT
     SBC #&08
     STA level_layout_row_y
     DEX
-    BNE is10
+    BNE il10
     LDA scratch_ptr
     PHA
     LDA scratch_ptr + 1
     PHA
     LDA current_level
     CMP #&04
-    BNE is20
+    BNE il20
     LDA #&30
     JSR draw_level4_background
-    JMP is30
-.is20
+    JMP il30
+.il20
     JSR draw_standard_level_background
-.is30
+.il30
     JSR draw_status_panel_bitmaps
     PLA
     STA scratch_ptr + 1
     PLA
     STA scratch_ptr
     LDY #&07
-.is40
+.il40
     LDA (scratch_ptr), Y
     STA level_layout_metadata_buffer, Y
     DEY
-    BPL is40
+    BPL il40
     LDA current_level
     CMP #&04
-    BEQ is50
+    BEQ il50
     JSR draw_level_background_feature_if_present
     JSR draw_level_background_feature_if_present
     JSR draw_level_background_feature_if_present
-.is50
+.il50
     LDX current_level
     DEX
-    BNE is60
-.is60
+    BNE il60
+.il60
     DEX
-    BNE is70
-.is70
+    BNE il70
+.il70
     DEX
-    BNE is80
+    BNE il80
     JSR initialise_level3_object
-.is80
+.il80
     DEX
-    BNE is90
+    BNE il90
     JSR initialise_level4_effect
     JSR reset_level4_object_if_due
-.is90
+.il90
     JSR draw_level_items
     JSR draw_lives_remaining
     JSR set_game_palette
@@ -3947,9 +3947,9 @@ NEXT
 .draw_level_background_feature_if_present
     JSR read_next_scratch_byte
     CMP #&FF
-    BEQ dsbfip10
+    BEQ dlbfip10
     JMP draw_level_background_feature
-.dsbfip10
+.dlbfip10
     RTS
 
 ; Entry: A is the BCD increment and X is the repetition count.
@@ -4075,29 +4075,29 @@ NEXT
     STA work_y
     JSR calculate_screen_address
     LDY #&3F
-.dsbf10
+.dlbf10
     LDA level_background_feature_bitmap, Y
     STA (screen_ptr), Y
     DEY
-    BPL dsbf10
+    BPL dlbf10
     LDX #&03
-.dsbf20
+.dlbf20
     JSR advance_screen_character_row
     LDY #&00
-.dsbf30
+.dlbf30
     LDA level_background_narrow_tile, Y
     STA (screen_ptr), Y
     INY
     CPY #&10
-    BCC dsbf30
+    BCC dlbf30
     LDA #&00
-.dsbf40
+.dlbf40
     STA (screen_ptr), Y
     INY
     CPY #&40
-    BCC dsbf40
+    BCC dlbf40
     DEX
-    BNE dsbf20
+    BNE dlbf20
     RTS
 
 ; Entry: no arguments.
@@ -4106,7 +4106,7 @@ NEXT
     LDA #&00
     STA control_state
     LDX #&06
-.rct10
+.rc10
     TXA
     PHA
     LDA key_up, X ; X also selects other control keys
@@ -4120,16 +4120,16 @@ NEXT
     PLA
     TAX
     DEX
-    BMI rct20
+    BMI rc20
     CPX #&04
-    BCS rct10
+    BCS rc10
     LDA control_selection
-    BNE rct30
+    BNE rc30
     TXA
-    BPL rct10
-.rct20
+    BPL rc10
+.rc20
     RTS
-.rct30
+.rc30
     ASL A
     PHA
     TAX
@@ -4263,40 +4263,40 @@ NEXT
     ADC scratch_b
     TAY
     LDX #0
-.fssap10
+.ffap10
     LDA (scratch_ptr), Y
     STA level_layout_feature_lookup_buffer, X
     INY
     INX
     CPX #9
-    BCC fssap10
+    BCC ffap10
     LDX #0
-.fssap20
+.ffap20
     LDA level_layout_feature_lookup_buffer, X
     TAY
-    BEQ fssap40 ; ft_nothing
+    BEQ ffap40 ; ft_nothing
     LDA level_layout_feature_lookup_buffer + 1, X
     CMP scratch_a
-    BCS fssap40
+    BCS ffap40
     LDA #4
     CLC
     ADC level_layout_feature_lookup_buffer + 2, X
     ASL A
     ADC level_layout_feature_lookup_buffer + 1, X
     CMP scratch_a
-    BCC fssap40
+    BCC ffap40
     CPY #ft_stp_up
-    BEQ fssap30
+    BEQ ffap30
     CPY #ft_stp_lo
-.fssap30
+.ffap30
     CLC
     RTS
-.fssap40
+.ffap40
     INX
     INX
     INX
     CPX #9
-    BCC fssap20
+    BCC ffap20
     RTS
 
 ; Entry: player position, controls, and animation state are current.
@@ -4416,27 +4416,28 @@ NEXT
     TAY
     LDA player_animation_sequences - 4, Y
     JMP draw_player_sprite
+
 ; Entry: player position and animation state are current.
 ; Exit: stops/resets animation when required; A is &FF on the reset
 ;         path.
 .stop_player_animation_if_needed
     LDA player_y
     CMP #40
-    BCC spaik10
+    BCC spain10
     LDA movement_start_environment
     CMP #2
-    BNE spaik20
+    BNE spain20
     LDA player_environment_type
     CMP #3
-    BNE spaik20
+    BNE spain20
     LDA player_y
     AND #&F8
     ORA #&04
     STA player_y
-.spaik10
+.spain10
     LDA #&FF
     STA player_animation_offset
-.spaik20
+.spain20
     RTS
 
 ; Lookup table.
@@ -4453,6 +4454,7 @@ NEXT
     INC player_y
 .apyfe10
     RTS
+
 ; Entry: player_x/player_y identify the player.
 ; Exit: returns the environment code in A.
 .get_player_environment
@@ -4464,18 +4466,19 @@ NEXT
     JSR get_player_environment_at_y_offset
 .gpe10
     RTS
+
 ; Entry: A identifies the movement action.
 ; Exit: queues its sound for supported actions; otherwise returns
 ;         without sound.
 .play_footstep
     CMP #1
-    BNE ppms10
+    BNE pf10
     JMP play_footstep_a
-.ppms10
+.pf10
     CMP #2
-    BNE ppms20
+    BNE pf20
     JMP play_footstep_b
-.ppms20
+.pf20
     RTS
 ; Entry: A is a vertical offset from player_y.
 ; Exit: returns the environment code in A, using 1 when no step is
@@ -4664,14 +4667,14 @@ NEXT
     TYA
     PHA
     LDX #&03
-.ds4br10
+.dl4br10
     PLA
     TAY
     PHA
     JSR copy_graphics_row_to_screen
     JSR advance_screen_character_row
     DEX
-    BNE ds4br10
+    BNE dl4br10
     BEQ advance_level4_bitmap_position
 
 ; Entry: screen_ptr and work_x identify the tile row/position.
@@ -4680,13 +4683,13 @@ NEXT
     LDX #&03
     LDA #&3F
     PHA
-.ds4rbt10
+.dl4rbt10
     LDscratch level4_background_tile
     LDY #&3F
     JSR copy_graphics_row_to_screen
     JSR advance_screen_character_row
     DEX
-    BNE ds4rbt10
+    BNE dl4rbt10
 .advance_level4_bitmap_position
     PLA
     CLC
@@ -4891,18 +4894,18 @@ NEXT
     LDA #>level_graphic_tile_table
     ADC scratch_b
     STA scratch_ptr + 1
-    JSR dsgt10
+    JSR dlgt10
 ; Entry: screen_ptr and scratch_ptr identify the tile
 ;         destination/source.
 ; Exit: draws the tile rows and advances the source pointer.
-.dsgt10
-    JSR dsgt20
+.dlgt10
+    JSR dlgt20
 ; Entry: screen_ptr and scratch_ptr identify the tile
 ;         destination/source.
 ; Exit: draws the tile rows and advances the source pointer.
-.dsgt20
+.dlgt20
     LDY #&00
-.dsgt30
+.dlgt30
     LDA (screen_ptr, X)
     AND #&F0
     ORA (scratch_ptr), Y
@@ -4910,15 +4913,15 @@ NEXT
     JSR advance_screen_scanline
     INY
     CPY #&08
-    BCC dsgt30
+    BCC dlgt30
     JSR next_screen_column_after_8_scanlines
     LDA scratch_ptr
     CLC
     ADC #&08
     STA scratch_ptr
-    BCC dsgt40
+    BCC dlgt40
     INC scratch_ptr + 1
-.dsgt40
+.dlgt40
     RTS
 
 ; Entry: screen_ptr is after eight tile columns.
@@ -4986,15 +4989,15 @@ NEXT
     ASL A
     TAX
     LDA demon_bits_remaining, X
-    BNE rsb10
+    BNE rdb10
     LDA #8
     STA demon_bits_remaining, X
     LDA (demon_pointer, X)
     STA demon_bit_buffer, X
     INC demon_pointer, X
-    BNE rsb10
+    BNE rdb10
     INC demon_pointer + 1, X
-.rsb10
+.rdb10
     LDA #0
     ASL demon_bit_buffer, X
     DEC demon_bits_remaining, X
@@ -5008,10 +5011,10 @@ NEXT
 ; Exit: returns the assembled bits in A.
 .read_demon_bits
     LDA #0
-.rsbs10
+.rdbs10
     JSR read_demon_bit
     DEY
-    BNE rsbs10
+    BNE rdbs10
     RTS
 
 ; Entry: X is the object slot.
@@ -5020,7 +5023,7 @@ NEXT
     LDA #0
     STA object_on_stairs
     LDA object_y, X
-    BEQ usobj40
+    BEQ ud40
     TAY
     DEY
     DEY
@@ -5031,27 +5034,27 @@ NEXT
     TAX
     JSR find_feature_at_position
     CPY #ft_stp_up
-    BEQ usobj10
+    BEQ ud10
     CPY #ft_stp_lo
-    BNE usobj20
-.usobj10
+    BNE ud20
+.ud10
     INC object_on_stairs
-.usobj20
+.ud20
     PLA
     TAX
     LDA demon_counter, X
-    BNE usobj30
+    BNE ud30
     LDA #8 ; Set default counter
     STA demon_counter, X
     LDY #3 ; Read 3 bit opcode
     JSR read_demon_bits
     STA demon_action, X
     CMP #act_step_down
-    BCS usobj30
+    BCS ud30
     LDY #8 ; Read optional 8 bit counter
     JSR read_demon_bits
     STA demon_counter, X
-.usobj30
+.ud30
     LDA demon_action, X
     ASL A
     TAY
@@ -5065,7 +5068,7 @@ NEXT
     PLA
     TAX
     DEC demon_counter, X
-.usobj40
+.ud40
     RTS
 
 ; Entry: X is the object slot and dispatch_ptr addresses its action
@@ -5081,12 +5084,12 @@ NEXT
     STA work_y
     JSR clear_low_nibble_16_scanlines
     LDA object_on_stairs
-    BEQ samr10
+    BEQ damr10
     LDA object_x, X
     STA work_x
     JSR clear_low_nibble_two_scanlines
     INC object_y, X
-.samr10
+.damr10
     INC object_x, X
     INC object_x, X
     LDA object_x, X
@@ -5103,12 +5106,12 @@ NEXT
     STA work_y
     JSR clear_low_nibble_16_scanlines
     LDA object_on_stairs
-    BEQ saml10
+    BEQ daml10
     LDA object_x, X
     STA work_x
     JSR clear_low_nibble_two_scanlines
     INC object_y, X
-.saml10
+.daml10
     DEC object_x, X
     DEC object_x, X
     LDA object_x, X
@@ -5118,14 +5121,14 @@ NEXT
 
 .demon_action_stand
     LDA object_on_stairs
-    BEQ sas10
+    BEQ das10
     LDA object_x, X
     STA work_x
     LDA object_y, X
     STA work_y
     JSR clear_low_nibble_two_scanlines
     INC object_y, X
-.sas10
+.das10
     LDA object_x, X
     STA work_x
     LDA object_y, X
@@ -5162,24 +5165,24 @@ NEXT
 .demon_action_synchronise
     LDA demon_counter, X
     CMP #1
-    BNE sasy30
+    BNE dasyn30
     TXA
     PHA
     LDX #5
     LDA #act_synchronise
     LDY #100
-.sasy10
+.dasyn10
     CMP demon_action, X
-    BNE sasy20
+    BNE dasyn20
     STY demon_counter, X
-.sasy20
+.dasyn20
     DEX
-    BPL sasy10
+    BPL dasyn10
     PLA
     TAX
     LDA #1
     STA demon_counter, X
-.sasy30
+.dasyn30
     RTS
 
 .demon_action_disappear
@@ -5221,10 +5224,10 @@ NEXT
 ; Exit: updates all active demons.
 .update_demons
     LDX #&05
-.uso10
+.uds10
     JSR update_demon
     DEX
-    BPL uso10
+    BPL uds10
     RTS
 
 ; Speak the character in Y when sound and the speech processor are available.
@@ -5288,7 +5291,7 @@ NEXT
     ADC #&00
     STA scratch_ptr + 1
     LDY #&00
-.ios10
+.id10
     LDA (scratch_ptr), Y
     STA scratch_a
     CLC
@@ -5297,29 +5300,29 @@ NEXT
     INY
     LDA (scratch_ptr), Y
     ORA scratch_a
-    BNE ios20
+    BNE id20
     STA demon_address_table, Y
     STA demon_address_table - 1, Y
-    BEQ ios30
-.ios20
+    BEQ id30
+.id20
     LDA (scratch_ptr), Y
     ADC #>demon_data
     STA demon_address_table, Y
-.ios30
+.id30
     INY
     CPY #&0C
-    BCC ios10
+    BCC id10
     LDX #&17
     LDA #&00
-.ios40
+.id40
     STA demon_bits_remaining, X
     DEX
-    BPL ios40
+    BPL id40
     LDX #&05
-.ios50
+.id50
     JSR reset_demon
     DEX
-    BPL ios50
+    BPL id50
     RTS
 
 ; Entry: X is the object slot.
@@ -5342,7 +5345,7 @@ NEXT
     PLA
     TAX
     LDA scratch_a
-    BEQ ros10
+    BEQ rd10
 ; Demon sequences start with two bytes giving the initial XY position.
     LDY #8
     JSR read_demon_bits
@@ -5355,7 +5358,7 @@ NEXT
     LDA #70
     STA demon_counter, X
     RTS
-.ros10
+.rd10
     LDA #0
     STA object_y, X
     RTS
@@ -5794,39 +5797,39 @@ NEXT
     PHP
     JSR prepare_level4_effect_sprite
     PLP
-    JSR docs4e10
-    JSR docs4e10
+    JSR docl4e10
+    JSR docl4e10
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
-.docs4e10
-    JSR docs4e20
+.docl4e10
+    JSR docl4e20
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
-.docs4e20
-    JSR docs4e30
+.docl4e20
+    JSR docl4e30
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
-.docs4e30
+.docl4e30
     LDX #&10
     LDY #&00
-.docs4e40
+.docl4e40
     LDA (screen_ptr), Y
     AND #&F0
-    BCS docs4e50
+    BCS docl4e50
     ORA (scratch_ptr), Y
     INC scratch_ptr
-    BNE docs4e50
+    BNE docl4e50
     INC scratch_ptr + 1
-.docs4e50
+.docl4e50
     STA (screen_ptr), Y
     PHP
     JSR advance_screen_scanline
     PLP
     DEX
-    BNE docs4e40
+    BNE docl4e40
     PHP
     JSR next_screen_column_after_16_scanlines
     PLP
@@ -5850,11 +5853,11 @@ NEXT
     LDX level4_effect_x_index
     LDA level4_effect_x_positions, X
     CMP #&FF
-    BNE is4e10
+    BNE snl4ep10
     LDA #&00
     STA level4_effect_x_index
     LDA level4_effect_x_positions
-.is4e10
+.snl4ep10
     STA level4_effect_x
 
 ; Entry: level-4 effect state is initialized.
@@ -5863,26 +5866,26 @@ NEXT
     INC level4_effect_ticks
     LDA level4_effect_ticks
     CMP #&10
-    BEQ us4e10
-    BCS us4e20
+    BEQ ul4e10
+    BCS ul4e20
     AND #&03
     TAX
     LDA level4_effect_frame_patterns, X
     LDX level4_effect_x
     JSR draw_or_clear_level4_effect
-    JMP us4e20
-.us4e10
+    JMP ul4e20
+.ul4e10
     LDA #&80
     LDX level4_effect_x
     JSR draw_or_clear_level4_effect
-.us4e20
+.ul4e20
     LDA level4_effect_ticks
     CMP #&3C
-    BCC us4e30
+    BCC ul4e30
     LDA #&00
     STA level4_effect_ticks
     BEQ select_next_level4_effect_position
-.us4e30
+.ul4e30
     RTS
 
 ; Entry: player death state is active.
@@ -5991,14 +5994,14 @@ NEXT
 .update_level4_object
     LDA level4_object_x
     CMP #&4A
-    BCC us4o10
+    BCC ul4o10
     DEC level4_object_x
     LDA level4_object_x
     LSR A
     BCS level4_object_done
     LDscratch level4_object_sprite_a
     JMP draw_level4_object
-.us4o10
+.ul4o10
     LDA level4_object_y
     CMP #&C8
     BCS reset_level4_object_if_due
@@ -6077,41 +6080,41 @@ NEXT
     CLC
     ADC scratch_ptr
     STA scratch_ptr
-    BCC ds3o10
+    BCC dl3o10
     INC scratch_ptr + 1
-.ds3o10
+.dl3o10
     LDA level3_object_x
     STA work_x
     LDA #&44
     STA work_y
     JSR calculate_screen_address
-    JSR ds3o20
-    JSR ds3o20
+    JSR dl3o20
+    JSR dl3o20
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
-.ds3o20
-    JSR ds3o30
+.dl3o20
+    JSR dl3o30
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
-.ds3o30
-    JSR ds3o40
+.dl3o30
+    JSR dl3o40
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
-.ds3o40
+.dl3o40
     LDX #&08
     LDY #&00
-.ds3o50
+.dl3o50
     LDA (screen_ptr), Y
     AND #&F0
     ORA (scratch_ptr), Y
     STA (screen_ptr), Y
     INC scratch_ptr
-    BNE ds3o60
+    BNE dl3o60
     INC scratch_ptr + 1
-.ds3o60
+.dl3o60
     JSR advance_screen_scanline
     DEX
-    BNE ds3o50
+    BNE dl3o50
     JSR next_screen_column_after_8_scanlines
     RTS
 ; Entry: level-3 object state is initialized.
@@ -6119,16 +6122,16 @@ NEXT
 .update_level3_object
     LDA frame_count
     LSR A
-    BCC us3o20
+    BCC ul3o20
     LDA player_y
     CMP #&78
-    BCS us3o20
+    BCS ul3o20
     SEC
     LDA player_x
     SBC level3_object_x
-    BCC us3o10
+    BCC ul3o10
     CMP #&10
-    BCC us3o20
+    BCC ul3o20
     LDA level3_object_x
     STA work_x
     LDA #&34
@@ -6137,7 +6140,7 @@ NEXT
     INC level3_object_x
     INC level3_object_phase
     JMP draw_level3_object
-.us3o10
+.ul3o10
     LDA level3_object_x
     CLC
     ADC #&16
@@ -6147,7 +6150,7 @@ NEXT
     JSR clear_low_nibble_24_scanlines
     DEC level3_object_x
     INC level3_object_phase
-.us3o20
+.ul3o20
     JMP draw_level3_object
 ; Entry: no arguments.
 ; Exit: sets the initial level-3 object position/phase and draws it.
@@ -6250,7 +6253,7 @@ NEXT
     TAX
     JSR calculate_screen_address
     LDY #&00
-.dsis10
+.dlis10
     LDA object_sprite_table, X
     JSR shift_a_left_four
     AND (screen_ptr), Y
@@ -6260,7 +6263,7 @@ NEXT
     INX
     INY
     CPY #&20
-    BCC dsis10
+    BCC dlis10
     RTS
 
 ; Entry: current_level selects the item records.
@@ -6273,22 +6276,22 @@ NEXT
     ASL A
     ASL A
     TAX
-    JSR dsi10
+    JSR dli10
 
 ; Entry: X is an item-record offset.
 ; Exit: draws that item when present and advances X to the next record.
-.dsi10
+.dli10
     TXA
     PHA
     LDY level_item_y_positions, X
-    BEQ dsi20
+    BEQ dli20
     LDA level_item_sprite_ids, X
     PHA
     LDA level_item_x_positions, X
     TAX
     PLA
     JSR draw_level_item_sprite
-.dsi20
+.dli20
     PLA
     CLC
     ADC #&04
@@ -6373,17 +6376,17 @@ NEXT
     LDA #>(screen_base + 6 * screen_row_bytes + 256)
     STA screen_ptr + 1
     LDX #&03
-.ds4ii10
+.dl4ii10
     LDY #&7F
-.ds4ii20
+.dl4ii20
     LDA (screen_ptr), Y
     AND #&0F
     STA (screen_ptr), Y
     DEY
-    BPL ds4ii20
+    BPL dl4ii20
     JSR advance_screen_character_row
     DEX
-    BNE ds4ii10
+    BNE dl4ii10
     LDX #&44
     LDA #&01
     JSR draw_rising_pixel_columns
@@ -6539,12 +6542,12 @@ NEXT
     STA work_y
     JSR calculate_screen_address
     LDY #&1F
-.csis10
+.clis10
     LDA (screen_ptr), Y
     AND #&0F
     STA (screen_ptr), Y
     DEY
-    BPL csis10
+    BPL clis10
     RTS
 
 ; Entry: X is the nearby item-record offset; A is its objective bitmask.
@@ -6615,49 +6618,49 @@ NEXT
 .check_level_exit
     LDA player_y
     CMP #&3C
-    BCS cse40
+    BCS cle40
     LDA current_level
     CMP #&04
-    BNE cse10
+    BNE cle10
     LDA player_x
     SEC
     SBC #&3E
     CMP #&19
-    BCS cse40
+    BCS cle40
     LDY #&00
     LDA level_object_state_flags
-    BMI cse50
-    BPL cse40
-.cse10
+    BMI cle50
+    BPL cle40
+.cle10
     LDY #&02
-.cse20
+.cle20
     LDA level_object_x_positions, Y
     CMP #&FF
-    BEQ cse30
+    BEQ cle30
     LDA player_x
     SEC
     SBC level_object_x_positions, Y
     CLC
     ADC #&02
     CMP #&0E
-    BCS cse30
+    BCS cle30
     LDA level_object_state_flags, Y
-    BMI cse50
-    BPL cse60
-.cse30
+    BMI cle50
+    BPL cle60
+.cle30
     DEY
-    BPL cse20
-.cse40
+    BPL cle20
+.cle40
     LDA #&01
     RTS
-.cse50
+.cle50
     LDA level_object_state_flags, Y
     AND #&7F
     STA level_exit_target
     INY
     LDA #&02
     RTS
-.cse60
+.cle60
     INY
     LDA #&03
     RTS
