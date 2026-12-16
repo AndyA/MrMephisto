@@ -732,7 +732,7 @@ ENDMACRO
     PHA
     PR TX_WINDOW$ + BOUNDS$ + CLS$ ; &0CA7
 ; TODO why copy the control block? It doesn't change.
-    LDX #&12
+    LDX #sfcb_end - score_file_control_block
 .ths10
     LDA score_file_control_block, X
     STA osfile_control_block_buffer, X
@@ -751,6 +751,7 @@ ENDMACRO
 .score_file_control_block
     EQUW score_filename
     EQUD high_scores, &0000, high_scores, high_scores + &0100
+.sfcb_end
 
 ; The key-name scan increments Y before indexing this table.
 .control_key_name_table
