@@ -157,7 +157,7 @@
     object_x = &40
     object_y = &46
     demon_counter = &4C
-    object_environment_flag = &52
+    object_on_stairs = &52
     demon_action = &53
 
     level1_object_x = &59
@@ -5003,7 +5003,7 @@ NEXT
 ; Exit: advances its action sequence and applies its current action.
 .update_demon
     LDA #&00
-    STA object_environment_flag
+    STA object_on_stairs
     LDA object_y, X
     BEQ usobj40
     TAY
@@ -5020,7 +5020,7 @@ NEXT
     CPY #ft_stp_lo
     BNE usobj20
 .usobj10
-    INC object_environment_flag
+    INC object_on_stairs
 .usobj20
     PLA
     TAX
@@ -5065,7 +5065,7 @@ NEXT
     LDA object_y, X
     STA work_y
     JSR clear_low_nibble_16_scanlines
-    LDA object_environment_flag
+    LDA object_on_stairs
     BEQ samr10
     LDA object_x, X
     STA work_x
@@ -5087,7 +5087,7 @@ NEXT
     LDA object_y, X
     STA work_y
     JSR clear_low_nibble_16_scanlines
-    LDA object_environment_flag
+    LDA object_on_stairs
     BEQ saml10
     LDA object_x, X
     STA work_x
@@ -5102,7 +5102,7 @@ NEXT
     JMP draw_demon_facing_left
 
 .demon_action_stand
-    LDA object_environment_flag
+    LDA object_on_stairs
     BEQ sas10
     LDA object_x, X
     STA work_x
