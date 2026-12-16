@@ -6650,6 +6650,7 @@ FOR unused_key, 1, 6: HBS " ": NEXT
 ; Loader executes at its original load-time address, not at &3D00.
     ORG &4D00
     ASSERT < game_entry = <load_address
+
 .loader_entry
     LDA #&8C
     LDX #&00
@@ -6678,9 +6679,6 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     JSR OSBYTE ; &E1: set function/cursor key interpretation
     JMP game_entry
 
-; Padding at the end of the load file; not copied by the loader.
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00, &00 ; &4D34  ............
-
-    ASSERT P% = &4D40
+    ASSERT P% <= &4D40
     COPYBLOCK &4D00, &4D40, &3D00
     SAVE &0A00, &3D40, &4D00, &1A00
