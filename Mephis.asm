@@ -549,9 +549,7 @@ ENDMACRO
 ; BRK error block: error number and zero-terminated Escape message.
 .err_escape
     BRK
-    EQUB 17
-    EQUS "Escape"
-    EQUB 0
+    EQUS &11, "Escape", &00
 
 .display_error_and_wait_for_key
     LDA #&7E
@@ -746,7 +744,7 @@ ENDMACRO
 
 ; Filename "SCORE<CR>"
 .score_filename
-    EQUB &53, &43, &4F, &52, &45, &0D
+    EQUS "SCORE", &0D
 
 ; OSFILE control block used to transfer the score file.
 .score_file_control_block
