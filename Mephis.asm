@@ -4229,29 +4229,29 @@ NEXT
     CPY #1
     BNE up70
     LDA player_environment_type
-    CMP #&02
+    CMP #2
     BEQ up80
     LDA #&FB
     JSR get_player_environment_at_y_offset
-    CMP #&02
+    CMP #2
     BNE up80
     LDA frame_count
     AND #&0F
-    CMP #&0C
+    CMP #12
     BEQ up80
     PLA
     JMP up40
 .up70
     LDA player_environment_type
-    CMP #&02
+    CMP #2
     BEQ up50
-    LDA #&05
+    LDA #5
     JSR get_player_environment_at_y_offset
-    CMP #&02
+    CMP #2
     BNE up80
     LDA frame_count
     AND #&0F
-    CMP #&0C
+    CMP #12
     BEQ up80
     PLA
     JMP up40
@@ -4308,10 +4308,10 @@ NEXT
     CMP #40
     BCC spaik10
     LDA movement_start_environment
-    CMP #&02
+    CMP #2
     BNE spaik20
     LDA player_environment_type
-    CMP #&03
+    CMP #3
     BNE spaik20
     LDA player_y
     AND #&F8
@@ -4326,12 +4326,13 @@ NEXT
 ; Lookup table.
 .player_movement_environment_lookup
     EQUB &00, &00, &01, &02, &01, &01, &02, &02 ; &2B9C  ........
+
 ; Entry: player position is set.
 ; Exit: increments player_y when the environment requires the
 ;         adjustment.
 .adjust_player_y_for_environment
     JSR get_player_environment
-    CMP #&02
+    CMP #2
     BNE apyfe10
     INC player_y
 .apyfe10
