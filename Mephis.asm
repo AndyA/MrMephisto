@@ -4129,17 +4129,17 @@ NEXT
     LDY #&00
     JSR OSBYTE ; &80: read an ADC channel
     STY joystick_x_high
-    LDA #&32
+    LDA #50
     CMP joystick_x_high
     ROL control_state
     LDA joystick_x_high
-    CMP #&CD
+    CMP #205
     ROL control_state
-    LDA #&32
+    LDA #50
     CMP joystick_y_high
     ROL control_state
     LDA joystick_y_high
-    CMP #&CD
+    CMP #205
     ROL control_state
     RTS
 
