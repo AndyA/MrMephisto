@@ -422,8 +422,8 @@ ENDMACRO
     EQUB &B7, &97, &9E, &BD, &AE, &EF, &8F, &AB
 
 ; Entry: X is a key code.
-; Exit: carry is set if it is down and not a configured control key;
-;         registers are restored.
+; Exit: carry is set if the key is down, not already configured, and not
+;       in the excluded range &F6-&FD; A, X, and Y are preserved.
 .test_available_key
     CPX #&FE
     BCS tak10
@@ -490,8 +490,7 @@ ENDMACRO
     JMP select_control_key
 
 ; Entry: no arguments.
-; Exit: prompts for and stores all control keys, then restores the
-;         control-key display.
+; Exit: prompts for and stores all control keys and restores Escape handling.
 .redefine_controls
     PR MODE$ + TELETEXT$ ; &0A6C
     LDA #&E5
@@ -670,8 +669,8 @@ ENDMACRO
     JMP start_game
 
 ; Entry: no arguments.
-; Exit: carry set means timeout; otherwise A identifies keyboard or
-;         joystick input.
+; Exit: carry set means timeout; otherwise A is 1 for keyboard or 2 for
+;       joystick input, and X contains the key code or joystick buttons.
 .poll_menu_input
     LDX #&14
 .pmi10
@@ -1254,7 +1253,8 @@ NEXT
     JSR restore_system_irq
     JMP record_high_score_and_show_menu
 ; Entry: no arguments.
-; Exit: saves and replaces the IRQ vector with the game handler.
+; Exit: saves and replaces the IRQ vector and initializes the frame timer
+;       period and reload count.
 .install_game_irq
     PHP
     SEI
@@ -1276,7 +1276,8 @@ NEXT
     RTS
 
 ; Entry: no arguments.
-; Exit: restores the saved system IRQ vector.
+; Exit: disables the user VIA timer 1 interrupt and restores the saved IRQ
+;       vector.
 .restore_system_irq
     PHP
     SEI
@@ -2868,7 +2869,7 @@ NEXT
 
 ; Entry: work_x and work_y contain screen coordinates.
 ; Exit: screen_ptr addresses the pixel byte and screen_x_low_bit records
-;         its horizontal position.
+;       its horizontal position; work_x is shifted right by one.
 .calculate_screen_address
     LDA #&00
     STA scratch_a
@@ -2987,9 +2988,9 @@ NEXT
     BCC ussf10
     RTS
 
-; Entry: A is packed scanline data; X and Y identify source and
-;         destination positions.
-; Exit: writes four expanded scanlines and advances Y.
+; Entry: A is packed scanline data; scratch_ptr and Y address the
+;        destination.
+; Exit: writes four expanded scanlines, advances Y by four, and preserves X.
 .unpack_four_staircase_step_scanlines
     STA scratch_a
     TXA
@@ -3064,7 +3065,8 @@ NEXT
     BNE dse10
     RTS
 
-; Entry: staircase step geometry and frame state are set.
+; Entry: work_x/work_y, level_layout_feature_width, staircase_step_index,
+;        and the staircase step and frame state are set.
 ; Exit: draws the active step and updates its animation state.
 .draw_animated_staircase_step
     JSR calculate_screen_address
@@ -3414,8 +3416,8 @@ NEXT
     EQUB &00, &0A, &01, &02, &00, &03, &00, &00 ; |..3..11...11....|
     END_SPRITE sprite_address, 8, 16
 }
-; Entry: work_x/work_y and level-2 effect state identify the effect
-;         position/frame.
+; Entry: screen_ptr addresses the destination and level2_effect_offset
+;        specifies 0-15 blank scanlines at the top of each column.
 ; Exit: draws the effect sprite.
 .draw_level2_effect
     LDscratch level2_effect_bitmap
@@ -3424,19 +3426,19 @@ NEXT
 .draw_offset_16x16_sprite
     STA scratch_b
     JSR do16x16s10
-; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
-;         sprite.
-; Exit: composites its scanlines and advances the drawing pointers.
+; Entry: screen_ptr/scratch_ptr address the destination/source and
+;        scratch_b specifies blank scanlines per column (0-15).
+; Exit: composites four 16-scanline columns and advances the drawing pointers.
 .do16x16s10
     JSR do16x16s20
-; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
-;         sprite.
-; Exit: composites its scanlines and advances the drawing pointers.
+; Entry: screen_ptr/scratch_ptr address the destination/source and
+;        scratch_b specifies blank scanlines per column (0-15).
+; Exit: composites two 16-scanline columns and advances the drawing pointers.
 .do16x16s20
     JSR do16x16s30
-; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
-;         sprite.
-; Exit: composites its scanlines and advances the drawing pointers.
+; Entry: screen_ptr/scratch_ptr address the destination/source and
+;        scratch_b specifies blank scanlines per column (0-15).
+; Exit: composites one 16-scanline column and advances the drawing pointers.
 .do16x16s30
     LDX #&00
     LDY #&00
@@ -3471,7 +3473,7 @@ NEXT
 .do16x16s80
     RTS
 
-; Entry: level-2 effect position and animation state are set.
+; Entry: work_x/work_y and level-2 effect animation state are set.
 ; Exit: advances the effect frame/direction and draws it.
 .update_level2_effect
     JSR calculate_screen_address
@@ -3526,7 +3528,8 @@ NEXT
     JSR calculate_screen_address
     JSR cln2sap10
 ; Entry: screen_ptr addresses the region to clear.
-; Exit: clears its low nibbles over two scanlines and eight columns.
+; Exit: clears its low nibbles over one scanline and eight columns, then
+;       advances screen_ptr to the next scanline.
 .cln2sap10
     LDX #&08
     LDY #&00
@@ -3578,15 +3581,15 @@ NEXT
     JSR calculate_screen_address
     JSR dpsacb10
 ; Entry: screen_ptr and scratch_ptr describe the player sprite and
-;         destination.
-; Exit: draws sprite pixels and accumulates the covered background
-;         pixels.
+;        destination; player_background_pixels is the accumulator.
+; Exit: draws two 16-scanline columns and accumulates the covered
+;       background pixels.
 .dpsacb10
     JSR dpsacb20
 ; Entry: screen_ptr and scratch_ptr describe the player sprite and
-;         destination.
-; Exit: draws sprite pixels and accumulates the covered background
-;         pixels.
+;        destination; player_background_pixels is the accumulator.
+; Exit: draws one 16-scanline column and accumulates the covered
+;       background pixels.
 .dpsacb20
     LDX #16
     LDY #0
@@ -3621,9 +3624,10 @@ NEXT
     DEX
     BPL sgp10
     RTS
-; Entry: A is a platform feature type; work_x/work_y and width describe its
-;         position.
-; Exit: draws the feature background.
+; Entry: A is a platform feature type; work_x/work_y and
+;        level_layout_feature_width describe the feature.
+; Exit: draws the feature background, consumes the width, and returns
+;       A = &10 with zero clear.
 .draw_level_layout_feature_background
     PHA
     PHA
@@ -3953,9 +3957,10 @@ NEXT
 .dlbfip10
     RTS
 
-; Entry: A is the BCD increment and X is the repetition count.
-; Exit: applies the increment and refreshes the displayed score each
-;         time.
+; Entry: A is the BCD increment, X is a nonzero repetition count, and
+;        carry is the initial carry-in.
+; Exit: repeatedly adds the increment with the carry supplied by the
+;       preceding iteration and refreshes the displayed score.
 .add_score_repeated
     STA scratch_a
     STX scratch_b
@@ -3987,7 +3992,7 @@ NEXT
     BPL dspb10
     RTS
 
-; Entry: A is a packed BCD score increment.
+; Entry: A is a packed BCD score increment; carry is the incoming carry.
 ; Exit: updates the score and redraws it; decimal mode is cleared.
 .add_score_and_display
     SED
@@ -4418,9 +4423,10 @@ NEXT
     LDA player_animation_sequences - 4, Y
     JMP draw_player_sprite
 
-; Entry: player position and animation state are current.
+; Entry: player position and environment state are current; Y is the
+;        animation offset to resume.
 ; Exit: stops/resets animation when required; A is &FF on the reset
-;         path.
+;       path, and Y is preserved.
 .stop_player_animation_if_needed
     LDA player_y
     CMP #40
@@ -4469,8 +4475,8 @@ NEXT
     RTS
 
 ; Entry: A identifies the movement action.
-; Exit: queues its sound for supported actions; otherwise returns
-;         without sound.
+; Exit: queues the corresponding footstep for actions 1 or 2 when sound
+;       is enabled; otherwise returns without sound.
 .play_footstep
     CMP #1
     BNE pf10
@@ -4517,13 +4523,15 @@ NEXT
     STA scratch_ptr + 1
     JSR csc10
 ; Entry: collision screen/source pointers and player_collision_mask are
-;         initialized.
-; Exit: scans/composites the sprite and records collisions.
+;        initialized.
+; Exit: scans two 16-scanline columns, clears colliding pixels, and
+;       records collisions.
 .csc10
     JSR csc20
 ; Entry: collision screen/source pointers and player_collision_mask are
-;         initialized.
-; Exit: scans/composites the sprite and records collisions.
+;        initialized.
+; Exit: scans one 16-scanline column, clears colliding pixels, and
+;       records collisions.
 .csc20
     LDX #&10
     LDY #&00
@@ -4614,8 +4622,8 @@ NEXT
     EQUB &D0, &3A ; &2D0C  .:
 
 ; Entry: scratch_ptr/screen_ptr address source/destination and Y is the
-;         last byte index.
-; Exit: copies Y+1 bytes and advances scratch_ptr.
+;        last byte index (0 to &7F).
+; Exit: copies Y+1 bytes, advances scratch_ptr, and preserves screen_ptr.
 .copy_graphics_row_to_screen
     TYA
     PHA
@@ -4645,22 +4653,22 @@ NEXT
     STA screen_ptr + 1
     RTS
 
-; Entry: no arguments.
-; Exit: selects and draws the 24x24 level-4 background graphic.
+; Entry: screen_ptr is the destination and work_x/work_y give its position.
+; Exit: draws the 24x24 level-4 graphic and advances to the next position.
 .draw_level4_24x24_background
     LDscratch level4_background_bitmap_c
     LDY #&5F
     BNE draw_level4_bitmap_rows
 
-; Entry: no arguments.
-; Exit: selects and draws level-4 background graphic A.
+; Entry: screen_ptr is the destination and work_x/work_y give its position.
+; Exit: draws level-4 background graphic A and advances to the next position.
 .draw_level4_16x24_background_a
     LDscratch level4_background_bitmap_a
     LDY #&3F
     BNE draw_level4_bitmap_rows
 
-; Entry: no arguments.
-; Exit: selects and draws level-4 background graphic B.
+; Entry: screen_ptr is the destination and work_x/work_y give its position.
+; Exit: draws level-4 background graphic B and advances to the next position.
 .draw_level4_16x24_background_b
     LDscratch level4_background_bitmap_b
     LDY #&3F
@@ -4678,8 +4686,9 @@ NEXT
     BNE dl4br10
     BEQ advance_level4_bitmap_position
 
-; Entry: screen_ptr and work_x identify the tile row/position.
-; Exit: repeats the background tile over the configured rows.
+; Entry: screen_ptr is the destination and work_x/work_y give its position.
+; Exit: repeats the background tile over three rows and advances to the
+;       next position.
 .draw_level4_repeated_background_tile
     LDX #&03
     LDA #&3F
@@ -4896,14 +4905,14 @@ NEXT
     ADC scratch_b
     STA scratch_ptr + 1
     JSR dlgt10
-; Entry: screen_ptr and scratch_ptr identify the tile
-;         destination/source.
-; Exit: draws the tile rows and advances the source pointer.
+; Entry: screen_ptr and scratch_ptr identify the tile destination/source;
+;        X is zero.
+; Exit: draws two eight-scanline columns and advances both pointers.
 .dlgt10
     JSR dlgt20
-; Entry: screen_ptr and scratch_ptr identify the tile
-;         destination/source.
-; Exit: draws the tile rows and advances the source pointer.
+; Entry: screen_ptr and scratch_ptr identify the tile destination/source;
+;        X is zero.
+; Exit: draws one eight-scanline column and advances both pointers.
 .dlgt20
     LDY #&00
 .dlgt30
@@ -4981,8 +4990,9 @@ NEXT
 .demon_right_bottom_tiles
     EQUB &08, &0A, &08, &0A ; &2FAF  ....
 
-; Entry: X is the object slot.
-; Exit: returns the next demon sequence bit in A bit 0 and preserves X.
+; Entry: X is the object slot and A is the bit accumulator.
+; Exit: shifts A left, inserts the next demon sequence bit in bit 0, and
+;       preserves X and Y.
 .read_demon_bit
     PHA
     TXA
@@ -5008,8 +5018,8 @@ NEXT
     ROL A
     RTS
 
-; Entry: X is the object slot and Y is the bit count.
-; Exit: returns the assembled bits in A.
+; Entry: X is the object slot and Y is the bit count (1 to 8).
+; Exit: returns the assembled bits in A, with X preserved and Y zero.
 .read_demon_bits
     LDA #0
 .rdbs10
@@ -5261,7 +5271,7 @@ NEXT
 
 ; X and Y contain the caller's sound parameter block address.
 ; Entry: X/Y address an OSWORD sound block.
-; Exit: submits it when sound is enabled; otherwise returns unchanged.
+; Exit: submits it when sound is enabled; otherwise returns with A = 0.
 .play_sound_if_enabled
     LDA sound_enabled
     BEQ psie10
@@ -5642,7 +5652,8 @@ NEXT
 }
 
 ; Entry: no arguments.
-; Exit: queues the two level-start sound effects.
+; Exit: flushes buffers and queues the two level-start effects if sound
+;       is enabled.
 .play_drone
     LDA #&0F
     LDX #&00
@@ -5691,7 +5702,7 @@ NEXT
     JMP OSWORD ; &08: define a sound envelope
 
 ; Entry: no arguments.
-; Exit: submits the item-collected sound block.
+; Exit: submits the item-collected sound block if sound is enabled.
 .play_item_collected_sound
     LDX #<item_collected_sound
     LDY #>item_collected_sound
@@ -5800,19 +5811,19 @@ NEXT
     PLP
     JSR docl4e10
     JSR docl4e10
-; Entry: screen_ptr, scratch_ptr, and carry describe the effect
-;         draw/clear operation.
-; Exit: composites the effect scanlines.
+; Entry: screen_ptr and scratch_ptr address the effect; carry clear draws
+;        from scratch_ptr, carry set clears the destination.
+; Exit: processes four 16-scanline columns and preserves carry.
 .docl4e10
     JSR docl4e20
-; Entry: screen_ptr, scratch_ptr, and carry describe the effect
-;         draw/clear operation.
-; Exit: composites the effect scanlines.
+; Entry: screen_ptr and scratch_ptr address the effect; carry clear draws
+;        from scratch_ptr, carry set clears the destination.
+; Exit: processes two 16-scanline columns and preserves carry.
 .docl4e20
     JSR docl4e30
-; Entry: screen_ptr, scratch_ptr, and carry describe the effect
-;         draw/clear operation.
-; Exit: composites the effect scanlines.
+; Entry: screen_ptr and scratch_ptr address the effect; carry clear draws
+;        from scratch_ptr, carry set clears the destination.
+; Exit: processes one 16-scanline column and preserves carry.
 .docl4e30
     LDX #&10
     LDY #&00
@@ -5844,7 +5855,7 @@ NEXT
     EQUB &FF                                                        ; &3689  .
 
 ; Entry: no arguments.
-; Exit: initializes the level-4 effect position and timer.
+; Exit: initializes the level-4 effect position and starts its first update.
 .initialise_level4_effect
     LDA #&00
     STA level4_effect_x_index
@@ -5890,8 +5901,8 @@ NEXT
     RTS
 
 ; Entry: player death state is active.
-; Exit: animates the fall and restores the game display when the
-;         sequence ends.
+; Exit: applies the death palette and animates the fall until player_y
+;       is at least &C8.
 .animate_player_death
     LDA #&0F
     LDX #&00
@@ -5958,15 +5969,15 @@ NEXT
     JSR calculate_screen_address
     JSR d16x48s10
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
-; Exit: composites the sprite scanlines and advances its pointers.
+; Exit: composites four 48-scanline columns and advances the pointers.
 .d16x48s10
     JSR d16x48s20
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
-; Exit: composites the sprite scanlines and advances its pointers.
+; Exit: composites two 48-scanline columns and advances the pointers.
 .d16x48s20
     JSR d16x48s30
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
-; Exit: composites the sprite scanlines and advances its pointers.
+; Exit: composites one 48-scanline column and advances the pointers.
 .d16x48s30
     LDX #&30
     LDY #&00
@@ -6010,7 +6021,8 @@ NEXT
     LDscratch level4_object_sprite_b
     JMP draw_level4_object
 ; Entry: level-4 object state and frame_count are current.
-; Exit: resets its position when the reset frame is due.
+; Exit: sets its Y position to &C8, or resets both coordinates when the
+;       reset frame is due.
 .reset_level4_object_if_due
     LDA #&C8
     STA level4_object_y
@@ -6036,15 +6048,15 @@ NEXT
     JSR d24x16s10
     JSR d24x16s10
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
-; Exit: composites its scanlines and advances its pointers.
+; Exit: composites four 16-scanline columns and advances the pointers.
 .d24x16s10
     JSR d24x16s20
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
-; Exit: composites its scanlines and advances its pointers.
+; Exit: composites two 16-scanline columns and advances the pointers.
 .d24x16s20
     JSR d24x16s30
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
-; Exit: composites its scanlines and advances its pointers.
+; Exit: composites one 16-scanline column and advances the pointers.
 .d24x16s30
     LDX #&10
     LDY #&00
@@ -6092,15 +6104,15 @@ NEXT
     JSR dl3o20
     JSR dl3o20
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
-; Exit: composites the scanlines and advances its pointers.
+; Exit: composites four eight-scanline columns and advances the pointers.
 .dl3o20
     JSR dl3o30
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
-; Exit: composites the scanlines and advances its pointers.
+; Exit: composites two eight-scanline columns and advances the pointers.
 .dl3o30
     JSR dl3o40
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
-; Exit: composites the scanlines and advances its pointers.
+; Exit: composites one eight-scanline column and advances the pointers.
 .dl3o40
     LDX #&08
     LDY #&00
@@ -6395,7 +6407,7 @@ NEXT
     LDA #&FF
     JMP draw_rising_pixel_columns
 
-; Entry: lives_remaining and current_level are set.
+; Entry: lives_remaining is nonzero and current_level is set.
 ; Exit: draws the available life icons.
 .draw_lives_remaining
     LDA #<(screen_base + 4 * screen_row_bytes)
