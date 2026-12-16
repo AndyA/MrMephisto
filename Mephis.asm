@@ -5151,7 +5151,7 @@ NEXT
     TXA
     PHA
     LDX #5
-    LDA #8
+    LDA #act_synchronise
     LDY #100
 .sasy10
     CMP demon_action, X
