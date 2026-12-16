@@ -96,6 +96,9 @@ references when renaming a routine.
   byte. The control-key name table uses one such string per key code.
 - `SOUND channel, amplitude, pitch, duration` emits an OSWORD &07 sound
   parameter block as four signed 16-bit little-endian values.
+- `ENVELOPE` emits an OSWORD &08 block from 14 signed bytes in MOS parameter
+  order: envelope number, time step, three pitch steps, three pitch counts,
+  four amplitude changes, and two amplitude levels.
 
 ## Graphics
 

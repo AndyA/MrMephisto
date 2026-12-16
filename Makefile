@@ -17,6 +17,7 @@ test: verify
 	sh tests/check_sprite_rows.sh "$(BEEBASM)"
 	sh tests/check_object_scripts.sh "$(BEEBASM)"
 	sh tests/check_sound.sh "$(BEEBASM)"
+	sh tests/check_envelope.sh "$(BEEBASM)"
 
 ssd: $(SSD_IMAGE)
 

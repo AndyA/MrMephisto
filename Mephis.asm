@@ -299,6 +299,14 @@ MACRO SOUND channel, amplitude, pitch, duration
     EQUW channel AND &FFFF, amplitude AND &FFFF, pitch AND &FFFF, duration AND &FFFF
 ENDMACRO
 
+; OSWORD &08 envelope block: 14 signed bytes in MOS parameter order.
+MACRO ENVELOPE number, time_step, pitch_step_1, pitch_step_2, pitch_step_3, pitch_count_1, pitch_count_2, pitch_count_3, attack, decay, sustain, release, attack_level, decay_level
+    IF number < -128 OR number > 127 OR time_step < -128 OR time_step > 127 OR pitch_step_1 < -128 OR pitch_step_1 > 127 OR pitch_step_2 < -128 OR pitch_step_2 > 127 OR pitch_step_3 < -128 OR pitch_step_3 > 127 OR pitch_count_1 < -128 OR pitch_count_1 > 127 OR pitch_count_2 < -128 OR pitch_count_2 > 127 OR pitch_count_3 < -128 OR pitch_count_3 > 127 OR attack < -128 OR attack > 127 OR decay < -128 OR decay > 127 OR sustain < -128 OR sustain > 127 OR release < -128 OR release > 127 OR attack_level < -128 OR attack_level > 127 OR decay_level < -128 OR decay_level > 127
+        ERROR "ENVELOPE requires signed 8-bit parameters"
+    ENDIF
+    EQUB number AND &FF, time_step AND &FF, pitch_step_1 AND &FF, pitch_step_2 AND &FF, pitch_step_3 AND &FF, pitch_count_1 AND &FF, pitch_count_2 AND &FF, pitch_count_3 AND &FF, attack AND &FF, decay AND &FF, sustain AND &FF, release AND &FF, attack_level AND &FF, decay_level AND &FF
+ENDMACRO
+
 ; Demon actions are packed most-significant bit first across byte boundaries.
 ; Within a local scope, set demon_start to P% before DEMON_BEGIN and call
 ; DEMON_END to restore P%. Pass zero for actions that do not encode a count.
@@ -1099,15 +1107,14 @@ NEXT
     RTS
 
 ; OSWORD sound/envelope parameter blocks.
-.envelope_0f10
-    EQUB &01, &01, &00, &00, &00, &00, &00, &00, &64, &FE, &FE, &FE ; &0F52  ........d...
-    EQUB &7E, &1E                                                   ; &0F5E  ~.
+.default_envelope
+    ENVELOPE 1, 1, 0, 0, 0, 0, 0, 0, 100, -2, -2, -2, 126, 30 ; &0F52
 
 ; Entry: no arguments.
 ; Exit: submits the game envelope definition to OSWORD.
 .define_envelope
-    LDX #<envelope_0f10
-    LDY #>envelope_0f10
+    LDX #<default_envelope
+    LDY #>default_envelope
     LDA #&08
     JMP OSWORD ; &08: define a sound envelope
 
@@ -5668,10 +5675,11 @@ NEXT
 .footstep_b
     SOUND 0, -15, 6, 1 ; &33B4
 
+; Unused
 .item_collected_envelope
-    EQUB &01, &01, &00, &00, &00, &00, &00, &00, &7E, &F9, &3C, &FC ; &33BC
-    EQUB &C8, &64                                                   ; &33C8
+    ENVELOPE 1, 1, 0, 0, 0, 0, 0, 0, 126, -7, 60, -4, -56, 100 ; &33BC
 
+; Unused
 .define_item_collected_envelope
     LDX #<item_collected_envelope
     LDY #>item_collected_envelope
