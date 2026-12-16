@@ -6036,7 +6036,7 @@ NEXT
     STA level4_object_y
 .level4_object_done
     RTS
-    
+
 .draw_level4_object
     LDA level4_object_x
     STA work_x
@@ -6075,6 +6075,7 @@ NEXT
     BNE d24x16s40
     JSR next_screen_column_after_16_scanlines
     RTS
+
 .draw_level3_object
     LDA level3_object_phase
     LSR A
@@ -6131,6 +6132,7 @@ NEXT
     BNE dl3o50
     JSR next_screen_column_after_8_scanlines
     RTS
+
 ; Entry: level-3 object state is initialized.
 ; Exit: advances its animation/position and draws the object.
 .update_level3_object
@@ -6243,6 +6245,7 @@ NEXT
     EQUB &00, &00, &00, &00, &05, &00, &0A, &05, &00, &00, &00, &00 ; |.........3..3..3........|
     END_SPRITE sprite_address, 12, 8
 }
+
 ; Entry: work_x/work_y identify the screen position.
 ; Exit: clears the low nibble for 24 scanlines.
 .clear_low_nibble_24_scanlines
