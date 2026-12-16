@@ -994,7 +994,7 @@ ENDMACRO
     DEX
     BNE dhs10
     PR CR$ + CR$ + CR$ ; &0EE8
-    LDX #&00
+    LDX #0
 .dhs20
     JSR print_high_score_value
     LDA #ASC(" ")
@@ -1009,7 +1009,7 @@ ENDMACRO
     TAY
     LDA teletext_colour_codes, Y
     JSR OSWRCH
-    LDY #&1C
+    LDY #ASC(TX_WINDOW$)
 .dhs30
     LDA high_scores, X
     JSR OSWRCH
