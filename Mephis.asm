@@ -3512,6 +3512,7 @@ NEXT
     PLA
     TAX
     RTS
+
 ; Clear eight byte-columns on each of two scanlines, preserving X.
 ; Entry: work_x/work_y identify the screen position.
 ; Exit: clears the low nibble across the two-line, eight-column region
