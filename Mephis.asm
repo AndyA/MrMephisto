@@ -5021,13 +5021,13 @@ NEXT
     BNE usobj30
     LDA #8 ; Set default counter
     STA demon_counter, X
-    LDY #3 ; Read 3 action bits
+    LDY #3 ; Read 3 bit opcode
     JSR read_demon_bits
     STA demon_action, X
     CMP #act_drop_delayed
     BCS usobj30
-    LDY #8
-    JSR read_demon_bits
+    LDY #8 ; Read optional 8 bit counter
+    JSR read_demon_bits 
     STA demon_counter, X
 .usobj30
     LDA demon_action, X
