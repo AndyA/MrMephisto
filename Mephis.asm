@@ -800,7 +800,7 @@ ENDMACRO
 .initial_high_score_entry
     EQUD &1000
     EQUS "Euro-Byte Software"
-    EQUB &00, &00, &00, &00, &00, &00, &00, &00, &00, &00
+    EQUB 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
 ; Entry: current score is set.
 ; Exit: inserts qualifying scores and obtains a name when required.
