@@ -5965,6 +5965,7 @@ NEXT
     CMP #&C8
     BCC apd50
     RTS
+
 .draw_16x48_sprite
     JSR calculate_screen_address
     JSR d16x48s10
@@ -6043,6 +6044,7 @@ NEXT
     LDA level4_object_y
     STA work_y
     JMP draw_16x48_sprite
+
 ; Entry: screen_ptr and scratch_ptr address destination/source data.
 ; Exit: draws the 24x16 sprite.
 .draw_24x16_sprite
