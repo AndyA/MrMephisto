@@ -5328,7 +5328,7 @@ NEXT
     LDY #8
     JSR read_demon_bits
     STA object_y, X
-    LDY #8 ; synchronise
+    LDY #act_synchronise 
     STY demon_action, X
     LDA #70
     STA demon_counter, X
