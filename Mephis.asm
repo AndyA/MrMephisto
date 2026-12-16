@@ -20,7 +20,7 @@
 ; &0F8D-&0FFF  unclassified text/data fragment
 ; &10E5-&209C  graphics and game tables
 ; &210E-&211B  CRTC register values
-; &22F5-&24B6  stairs layout streams
+; &22F5-&24B6  level layout streams
 ; &2516-&2595  graphics
 ; &2C30-&2CCF  tables and game data
 ; &2D90-&2F0F  graphics
@@ -3167,15 +3167,15 @@ NEXT
     STA screen_ptr + 1
     RTS
 
-; Levels 1 and 4 share this stairs layout stream. It contains 16 rows of
-; three staircase descriptors per row; each descriptor is type, X, width.
+; Levels 1 and 4 share this level layout stream. It contains 16 rows of
+; three scenery descriptors per row; each descriptor is type, X, width.
 ; The six-byte trailer is copied to level_object_x_positions and
 ; level_object_state_flags; two further bytes are copied to &0601-&0602,
 ; overlapping the next stream's first record (or code after level 3).
 ; For levels 1-3, the source's first three bytes are also consumed as
 ; background-feature IDs before the copy; the copied fields feed exit/item
 ; logic.
-.stairs_layout_level1_and_4
+.level_layout_level1_and_4
     EQUB 4, 0, 76, 0, 0, 0, 0, 0, 0
     EQUB 5, 32, 40, 0, 0, 0, 0, 0, 0
     EQUB 1, 34, 38, 0, 0, 0, 0, 0, 0
@@ -3194,8 +3194,8 @@ NEXT
     EQUB 4, 0, 76, 0, 0, 0, 0, 0, 0
     EQUB 72, 255, 255, 2, 0, 0
 
-; Level 2 stairs stream, 150 bytes after the level-1/4 stream.
-.stairs_layout_level10
+; Level 2 layout stream, 150 bytes after the level-1/4 stream.
+.level_layout_level2
     EQUB 4, 1, 20, 4, 52, 50, 0, 0, 0
     EQUB 5, 6, 10, 5, 58, 10, 5, 100, 20
     EQUB 1, 8, 8, 1, 60, 8, 1, 102, 18
@@ -3214,8 +3214,8 @@ NEXT
     EQUB 4, 0, 21, 4, 54, 49, 0, 0, 0
     EQUB 16, 80, 128, 3, 1, 2
 
-; Level 3 stairs stream, 150 bytes after the level-2 stream.
-.stairs_layout_level20
+; Level 3 layout stream, 150 bytes after the level-2 stream.
+.level_layout_level3
     EQUB 4, 0, 76, 0, 0, 0, 0, 0, 0
     EQUB 5, 0, 22, 5, 98, 22, 0, 0, 0
     EQUB 1, 4, 20, 1, 100, 20, 0, 0, 0
@@ -3760,9 +3760,9 @@ NEXT
     LDA current_level
     ASL A
     TAY
-    LDA stairs_layout_pointers - 2, Y
+    LDA level_layout_pointers - 2, Y
     STA scratch_ptr
-    LDA stairs_layout_pointers - 1, Y
+    LDA level_layout_pointers - 1, Y
     STA scratch_ptr + 1
     JSR prepare_level_display
     LDA #&C0
@@ -3861,13 +3861,13 @@ NEXT
     BNE asr10
     RTS
 
-; One-based level pointers into the stairs layouts; levels 1 and 4 share
+; One-based level pointers into the level layouts; levels 1 and 4 share
 ; the first stream. Lookups use this table's base -2/-1.
-.stairs_layout_pointers
-    EQUW stairs_layout_level1_and_4
-    EQUW stairs_layout_level10
-    EQUW stairs_layout_level20
-    EQUW stairs_layout_level1_and_4
+.level_layout_pointers
+    EQUW level_layout_level1_and_4
+    EQUW level_layout_level2
+    EQUW level_layout_level3
+    EQUW level_layout_level1_and_4
 
 ; Entry: no arguments.
 ; Exit: copies the status-panel bitmaps to their screen locations.
@@ -4143,9 +4143,9 @@ NEXT
     LDA current_level
     ASL A
     TAY
-    LDA stairs_layout_pointers - 2, Y
+    LDA level_layout_pointers - 2, Y
     STA scratch_ptr
-    LDA stairs_layout_pointers - 1, Y
+    LDA level_layout_pointers - 1, Y
     STA scratch_ptr + 1
     SEC
     LDA #184
