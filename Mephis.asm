@@ -1091,15 +1091,15 @@ NEXT
     RTS
 
 ; OSWORD sound/envelope parameter blocks.
-.envelope_0f52
+.envelope_0f10
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &64, &FE, &FE, &FE ; &0F52  ........d...
     EQUB &7E, &1E                                                   ; &0F5E  ~.
 
 ; Entry: no arguments.
 ; Exit: submits the game envelope definition to OSWORD.
 .define_envelope
-    LDX #<envelope_0f52
-    LDY #>envelope_0f52
+    LDX #<envelope_0f10
+    LDY #>envelope_0f10
     LDA #&08
     JMP OSWORD ; &08: define a sound envelope
 
@@ -3259,7 +3259,7 @@ NEXT
 ; For levels 1-3, the source's first three bytes are also consumed as
 ; background-feature IDs before the copy; the copied fields feed exit/item
 ; logic.
-.level_layout_level1_and_4
+.level_layout_level1_and_10
     EQUB ft_plt_sym, 0, 76, ft_nothing, 0, 0, ft_nothing, 0, 0
     EQUB ft_stp_lo, 32, 40, ft_nothing, 0, 0, ft_nothing, 0, 0
     EQUB ft_stp_up, 34, 38, ft_nothing, 0, 0, ft_nothing, 0, 0
@@ -3325,7 +3325,7 @@ NEXT
     STA work_y
     LDA level1_object_x
     CMP #&10
-    BCS us1o1
+    BCS us1o10
     LDA #&08
     STA work_x
     LDA level1_object_x
@@ -3333,10 +3333,10 @@ NEXT
     SEC
     ADC #&00
     JSR draw_demon_with_offset
-    JMP us1o3
-.us1o1
+    JMP us1o30
+.us1o10
     CMP #&90
-    BCS us1o2
+    BCS us1o20
     SEC
     SBC #&08
     TAX
@@ -3346,23 +3346,23 @@ NEXT
     JSR clear_low_nibble_16_scanlines
     LDY #&3A
     JSR draw_demon_facing_left
-    JMP us1o3
-.us1o2
+    JMP us1o30
+.us1o20
     CMP #&A0
-    BCS us1o3
+    BCS us1o30
     SBC #&8F
     LDX #&88
     STX work_x
     JSR draw_demon_with_offset
-.us1o3
+.us1o30
     DEC level1_object_x
     DEC level1_object_x
     LDA level1_object_x
     CMP #&FA
-    BCC us1o4
+    BCC us1o40
     LDA #&B4
     STA level1_object_x
-.us1o4
+.us1o40
     RTS
 
 ; Entry: A is the vertical drawing offset and work_x/work_y identify the
@@ -3408,34 +3408,34 @@ NEXT
 ; A specifies how many scanlines to blank at the top of each sprite column.
 .draw_offset_16x16_sprite
     STA scratch_b
-    JSR dos16s1
+    JSR dos16s10
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
-.dos16s1
-    JSR dos16s2
+.dos16s10
+    JSR dos16s20
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
-.dos16s2
-    JSR dos16s3
+.dos16s20
+    JSR dos16s30
 ; Entry: screen_ptr, scratch_ptr, and scratch_b describe the 16x16
 ;         sprite.
 ; Exit: composites its scanlines and advances the drawing pointers.
-.dos16s3
+.dos16s30
     LDX #&00
     LDY #&00
-.dos16s4
+.dos16s40
     CPX scratch_b
-    BCC dos16s5
+    BCC dos16s50
     LDA (scratch_ptr), Y
     INC scratch_ptr
-    BNE dos16s6
+    BNE dos16s60
     INC scratch_ptr + 1
-    BNE dos16s6
-.dos16s5
+    BNE dos16s60
+.dos16s50
     TYA
-.dos16s6
+.dos16s60
     STA scratch_a
     LDA (screen_ptr), Y
     AND #&F0
@@ -3444,16 +3444,16 @@ NEXT
     INX
     JSR advance_screen_scanline
     CPX #&10
-    BCC dos16s4
+    BCC dos16s40
     CLC
     LDA scratch_b
     ADC scratch_ptr
     STA scratch_ptr
-    BCC dos16s7
+    BCC dos16s70
     INC scratch_ptr + 1
-.dos16s7
+.dos16s70
     JSR next_screen_column_after_16_scanlines
-.dos16s8
+.dos16s80
     RTS
 
 ; Entry: level-2 effect position and animation state are set.
@@ -3465,13 +3465,13 @@ NEXT
     CLC
     ADC level2_effect_offset
     STA level2_effect_offset
-    BEQ us2e1
+    BEQ us2e10
     CMP #&0F
-    BNE dos16s8
+    BNE dos16s80
     LDA #(-1 AND &FF)
     STA level2_effect_direction
     RTS
-.us2e1
+.us2e10
     LDA #1
     STA level2_effect_direction
     RTS
@@ -3484,13 +3484,13 @@ NEXT
     JSR calculate_screen_address
     LDX #&10
     LDY #&00
-.cln16s1
+.cln16s10
     LDA (screen_ptr), Y
     AND #&F0
     STA (screen_ptr), Y
     JSR advance_screen_scanline
     DEX
-    BNE cln16s1
+    BNE cln16s10
     PLA
     TAX
     RTS
@@ -3509,13 +3509,13 @@ NEXT
 ; Exit: clears the low nibble across the two-line, eight-column region.
 .clear_low_nibble_two_scanlines_at_position
     JSR calculate_screen_address
-    JSR cln2sap1
+    JSR cln2sap10
 ; Entry: screen_ptr addresses the region to clear.
 ; Exit: clears its low nibbles over two scanlines and eight columns.
-.cln2sap1
+.cln2sap10
     LDX #&08
     LDY #&00
-.cln2sap2
+.cln2sap20
     LDA (screen_ptr), Y
     AND #&F0
     STA (screen_ptr), Y
@@ -3523,11 +3523,11 @@ NEXT
     LDA screen_ptr
     ADC #&08
     STA screen_ptr
-    BCC cln2sap3
+    BCC cln2sap30
     INC screen_ptr + 1
-.cln2sap3
+.cln2sap30
     DEX
-    BNE cln2sap2
+    BNE cln2sap20
 
 ; Adjust screen_ptr before moving down a whole scanline
     LDA screen_ptr
@@ -3750,18 +3750,18 @@ NEXT
     LDA #4
     STA work_x
     JSR calculate_screen_address
-.r32btosr1
+.r32btosr10
     LDY #&1F
     JSR copy_bytes_to_screen
     LDA screen_ptr
     CLC
     ADC #&20
     STA screen_ptr
-    BCC r32btosr2
+    BCC r32btosr20
     INC screen_ptr + 1
-.r32btosr2
+.r32btosr20
     DEX
-    BNE r32btosr1
+    BNE r32btosr10
     RTS
 
 ; Entry: scratch_ptr and screen_ptr address source and destination.
@@ -3953,10 +3953,10 @@ NEXT
 ; One-based level pointers into the level layouts; levels 1 and 4 share
 ; the first stream. Lookups use this table's base -2/-1.
 .level_layout_pointers
-    EQUW level_layout_level1_and_4
+    EQUW level_layout_level1_and_10
     EQUW level_layout_level10
     EQUW level_layout_level20
-    EQUW level_layout_level1_and_4
+    EQUW level_layout_level1_and_10
 
 ; Entry: no arguments.
 ; Exit: copies the status-panel bitmaps to their screen locations.
@@ -4649,14 +4649,14 @@ NEXT
     TYA
     PHA
     LDX #&03
-.ds4br1
+.ds4br10
     PLA
     TAY
     PHA
     JSR copy_graphics_row_to_screen
     JSR advance_screen_character_row
     DEX
-    BNE ds4br1
+    BNE ds4br10
     BEQ advance_level4_bitmap_position
 
 ; Entry: screen_ptr and work_x identify the tile row/position.
@@ -4665,13 +4665,13 @@ NEXT
     LDX #&03
     LDA #&3F
     PHA
-.ds4rbt1
+.ds4rbt10
     LDscratch level4_background_tile
     LDY #&3F
     JSR copy_graphics_row_to_screen
     JSR advance_screen_character_row
     DEX
-    BNE ds4rbt1
+    BNE ds4rbt10
 .advance_level4_bitmap_position
     PLA
     CLC
@@ -5642,20 +5642,20 @@ NEXT
 .sound_block_10
     EQUB &02, &00, &FD, &FF, &01, &00, &FF, &00 ; &3396
 .queue_player_movement_sound_a
-    LDX #<sound_block_33a5
-    LDY #>sound_block_33a5
+    LDX #<sound_block_33a10
+    LDY #>sound_block_33a10
     JMP play_sound_if_enabled
 
 ; OSWORD sound parameter block.
-.sound_block_33a5
+.sound_block_33a10
     EQUB &00, &00, &F1, &FF, &05, &00, &01, &00 ; &33A5  ........
 .queue_player_movement_sound_b
-    LDX #<sound_block_33b4
-    LDY #>sound_block_33b4
+    LDX #<sound_block_33b10
+    LDY #>sound_block_33b10
     JMP play_sound_if_enabled
 
 ; OSWORD sound and envelope parameter blocks.
-.sound_block_33b4
+.sound_block_33b10
     EQUB &00, &00, &F1, &FF, &06, &00, &01, &00 ; &33B4
 .envelope_33bc
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &7E, &F9, &3C, &FC ; &33BC
@@ -5774,39 +5774,39 @@ NEXT
     PHP
     JSR prepare_level4_effect_sprite
     PLP
-    JSR docs4e1
-    JSR docs4e1
+    JSR docs4e10
+    JSR docs4e10
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
-.docs4e1
-    JSR docs4e2
+.docs4e10
+    JSR docs4e20
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
-.docs4e2
-    JSR docs4e3
+.docs4e20
+    JSR docs4e30
 ; Entry: screen_ptr, scratch_ptr, and carry describe the effect
 ;         draw/clear operation.
 ; Exit: composites the effect scanlines.
-.docs4e3
+.docs4e30
     LDX #&10
     LDY #&00
-.docs4e4
+.docs4e40
     LDA (screen_ptr), Y
     AND #&F0
-    BCS docs4e5
+    BCS docs4e50
     ORA (scratch_ptr), Y
     INC scratch_ptr
-    BNE docs4e5
+    BNE docs4e50
     INC scratch_ptr + 1
-.docs4e5
+.docs4e50
     STA (screen_ptr), Y
     PHP
     JSR advance_screen_scanline
     PLP
     DEX
-    BNE docs4e4
+    BNE docs4e40
     PHP
     JSR next_screen_column_after_16_scanlines
     PLP
@@ -5830,11 +5830,11 @@ NEXT
     LDX level4_effect_x_index
     LDA level4_effect_x_positions, X
     CMP #&FF
-    BNE is4e2
+    BNE is4e10
     LDA #&00
     STA level4_effect_x_index
     LDA level4_effect_x_positions
-.is4e2
+.is4e10
     STA level4_effect_x
 
 ; Entry: level-4 effect state is initialized.
@@ -5843,26 +5843,26 @@ NEXT
     INC level4_effect_ticks
     LDA level4_effect_ticks
     CMP #&10
-    BEQ us4e1
-    BCS us4e2
+    BEQ us4e10
+    BCS us4e20
     AND #&03
     TAX
     LDA level4_effect_frame_patterns, X
     LDX level4_effect_x
     JSR draw_or_clear_level4_effect
-    JMP us4e2
-.us4e1
+    JMP us4e20
+.us4e10
     LDA #&80
     LDX level4_effect_x
     JSR draw_or_clear_level4_effect
-.us4e2
+.us4e20
     LDA level4_effect_ticks
     CMP #&3C
-    BCC us4e3
+    BCC us4e30
     LDA #&00
     STA level4_effect_ticks
     BEQ select_next_level4_effect_position
-.us4e3
+.us4e30
     RTS
 
 ; Entry: player death state is active.
@@ -5932,32 +5932,32 @@ NEXT
     RTS
 .draw_16x48_sprite
     JSR calculate_screen_address
-    JSR d16x48s1
+    JSR d16x48s10
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
 ; Exit: composites the sprite scanlines and advances its pointers.
-.d16x48s1
-    JSR d16x48s2
+.d16x48s10
+    JSR d16x48s20
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
 ; Exit: composites the sprite scanlines and advances its pointers.
-.d16x48s2
-    JSR d16x48s3
+.d16x48s20
+    JSR d16x48s30
 ; Entry: screen_ptr and scratch_ptr describe a 16x48 sprite.
 ; Exit: composites the sprite scanlines and advances its pointers.
-.d16x48s3
+.d16x48s30
     LDX #&30
     LDY #&00
-.d16x48s4
+.d16x48s40
     LDA (screen_ptr), Y
     AND #&F0
     ORA (scratch_ptr), Y
     STA (screen_ptr), Y
     INC scratch_ptr
-    BNE d16x48s5
+    BNE d16x48s50
     INC scratch_ptr + 1
-.d16x48s5
+.d16x48s50
     JSR advance_screen_scanline
     DEX
-    BNE d16x48s4
+    BNE d16x48s40
     SEC
     LDA screen_ptr
     SBC #<(6 * screen_row_bytes - &08)
@@ -5971,14 +5971,14 @@ NEXT
 .update_level4_object
     LDA level4_object_x
     CMP #&4A
-    BCC us4o1
+    BCC us4o10
     DEC level4_object_x
     LDA level4_object_x
     LSR A
     BCS level4_object_done
     LDscratch level4_object_sprite_a
     JMP draw_level4_object
-.us4o1
+.us4o10
     LDA level4_object_y
     CMP #&C8
     BCS reset_level4_object_if_due
@@ -6009,33 +6009,33 @@ NEXT
 ; Entry: screen_ptr and scratch_ptr address destination/source data.
 ; Exit: draws the 24x16 sprite.
 .draw_24x16_sprite
-    JSR d24x16s1
-    JSR d24x16s1
+    JSR d24x16s10
+    JSR d24x16s10
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
 ; Exit: composites its scanlines and advances its pointers.
-.d24x16s1
-    JSR d24x16s2
+.d24x16s10
+    JSR d24x16s20
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
 ; Exit: composites its scanlines and advances its pointers.
-.d24x16s2
-    JSR d24x16s3
+.d24x16s20
+    JSR d24x16s30
 ; Entry: screen_ptr and scratch_ptr describe the 24x16 sprite.
 ; Exit: composites its scanlines and advances its pointers.
-.d24x16s3
+.d24x16s30
     LDX #&10
     LDY #&00
-.d24x16s4
+.d24x16s40
     LDA (screen_ptr), Y
     AND #&F0
     ORA (scratch_ptr), Y
     STA (screen_ptr), Y
     INC scratch_ptr
-    BNE d24x16s5
+    BNE d24x16s50
     INC scratch_ptr + 1
-.d24x16s5
+.d24x16s50
     JSR advance_screen_scanline
     DEX
-    BNE d24x16s4
+    BNE d24x16s40
     JSR next_screen_column_after_16_scanlines
     RTS
 .draw_level3_object
@@ -6057,41 +6057,41 @@ NEXT
     CLC
     ADC scratch_ptr
     STA scratch_ptr
-    BCC ds3o1
+    BCC ds3o10
     INC scratch_ptr + 1
-.ds3o1
+.ds3o10
     LDA level3_object_x
     STA work_x
     LDA #&44
     STA work_y
     JSR calculate_screen_address
-    JSR ds3o2
-    JSR ds3o2
+    JSR ds3o20
+    JSR ds3o20
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
-.ds3o2
-    JSR ds3o3
+.ds3o20
+    JSR ds3o30
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
-.ds3o3
-    JSR ds3o4
+.ds3o30
+    JSR ds3o40
 ; Entry: screen_ptr and scratch_ptr describe the level-3 object sprite.
 ; Exit: composites the scanlines and advances its pointers.
-.ds3o4
+.ds3o40
     LDX #&08
     LDY #&00
-.ds3o5
+.ds3o50
     LDA (screen_ptr), Y
     AND #&F0
     ORA (scratch_ptr), Y
     STA (screen_ptr), Y
     INC scratch_ptr
-    BNE ds3o6
+    BNE ds3o60
     INC scratch_ptr + 1
-.ds3o6
+.ds3o60
     JSR advance_screen_scanline
     DEX
-    BNE ds3o5
+    BNE ds3o50
     JSR next_screen_column_after_8_scanlines
     RTS
 ; Entry: level-3 object state is initialized.
@@ -6099,16 +6099,16 @@ NEXT
 .update_level3_object
     LDA frame_count
     LSR A
-    BCC us3o2
+    BCC us3o20
     LDA player_y
     CMP #&78
-    BCS us3o2
+    BCS us3o20
     SEC
     LDA player_x
     SBC level3_object_x
-    BCC us3o1
+    BCC us3o10
     CMP #&10
-    BCC us3o2
+    BCC us3o20
     LDA level3_object_x
     STA work_x
     LDA #&34
@@ -6117,7 +6117,7 @@ NEXT
     INC level3_object_x
     INC level3_object_phase
     JMP draw_level3_object
-.us3o1
+.us3o10
     LDA level3_object_x
     CLC
     ADC #&16
@@ -6127,7 +6127,7 @@ NEXT
     JSR clear_low_nibble_24_scanlines
     DEC level3_object_x
     INC level3_object_phase
-.us3o2
+.us3o20
     JMP draw_level3_object
 ; Entry: no arguments.
 ; Exit: sets the initial level-3 object position/phase and draws it.
@@ -6212,13 +6212,13 @@ NEXT
     JSR calculate_screen_address
     LDX #&18
     LDY #&00
-.cln24s1
+.cln24s10
     LDA (screen_ptr), Y
     AND #&F0
     STA (screen_ptr), Y
     JSR advance_screen_scanline
     DEX
-    BNE cln24s1
+    BNE cln24s10
     RTS
 
 ; Entry: A is the item sprite ID, X/Y are its coordinates.
@@ -6353,17 +6353,17 @@ NEXT
     LDA #>(screen_base + 6 * screen_row_bytes + 256)
     STA screen_ptr + 1
     LDX #&03
-.ds4ii1
+.ds4ii10
     LDY #&7F
-.ds4ii2
+.ds4ii20
     LDA (screen_ptr), Y
     AND #&0F
     STA (screen_ptr), Y
     DEY
-    BPL ds4ii2
+    BPL ds4ii20
     JSR advance_screen_character_row
     DEX
-    BNE ds4ii1
+    BNE ds4ii10
     LDX #&44
     LDA #&01
     JSR draw_rising_pixel_columns

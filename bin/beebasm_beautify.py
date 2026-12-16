@@ -14,7 +14,7 @@ _TOKEN_RE = re.compile(
     r"[A-Za-z_][A-Za-z0-9_$]*|\d+|<<|>>|<=|>=|<>|==|!=|[+\-*/=<>(),:#]|\S"
 )
 _LABEL_RE = re.compile(r"^\s*\.?([A-Za-z_][A-Za-z0-9_]*)\s*:?\s*$")
-_NUMBERED_LABEL_RE = re.compile(r"^([a-z][A-Za-z_]*?)(\d+)$")
+_NUMBERED_LABEL_RE = re.compile(r"^([a-z][A-Za-z0-9_]*?)(\d+)$")
 _BYTE_DATA_RE = re.compile(
     r"^(\s*)(\.?[A-Za-z_]\w*)?\s*(EQUB|EQUS)\b(.*)$", re.IGNORECASE
 )

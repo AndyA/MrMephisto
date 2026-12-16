@@ -30,6 +30,20 @@ class BeautifierTests(unittest.TestCase):
         )
         self.assertEqual(beautify(source), expected)
 
+    def test_renumbers_labels_with_digits_in_their_prefix(self):
+        source = (
+            '.r32btosr1\n BCC r32btosr2 ; r32btosr1\n'
+            '.r32btosr2\n BNE r32btosr1\n'
+            '.r16btosr5\n EQUS "r32btosr1"\n'
+        )
+        expected = (
+            '.r32btosr10\n    BCC r32btosr20 ; r32btosr1\n'
+            '.r32btosr20\n    BNE r32btosr10\n'
+            '.r16btosr10\n    EQUS "r32btosr1"\n'
+        )
+        self.assertEqual(beautify(source), expected)
+        self.assertEqual(beautify(expected), expected)
+
     def test_equb_keeps_hex_bytes_and_preserves_directive(self):
         source = 'EQUB &41, &42, &22, &43, &1B ; "preview"\n'
         expected = '    EQUB &41, &42, &22, &43, &1B ; "preview"\n'

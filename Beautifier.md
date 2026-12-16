@@ -38,7 +38,9 @@ Lowercase-prefixed labels ending in decimal digits are renumbered in source
 order for each prefix across the file, using increments of ten. For example,
 `.psd1` and `.psd2` become `.psd10` and `.psd20`. References to renamed labels
 are updated outside strings and comments. Out-of-order suffixes are reordered
-to match declaration order. The extra gaps make it easier to insert labels.
+to match declaration order. Prefixes may contain digits, as in `.r32btosr1`;
+the final run of digits is the suffix. The extra gaps make it easier to insert
+labels.
 
 ## String and byte constants
 
