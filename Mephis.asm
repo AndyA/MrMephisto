@@ -2959,7 +2959,7 @@ NEXT
 
 ; Entry: frame_count selects the compressed frame.
 ; Exit: expands its staircase data into the working buffers.
-.unpack_staircase_step_frames
+.unpack_staircase_end_caps
     LDA #>staircase_step_left_buffer
     STA scratch_ptr + 1
     LDY #&00
@@ -2983,7 +2983,7 @@ NEXT
     LDA staircase_right_caps, X
     JSR unpack_four_staircase_step_scanlines
     INX
-    CPY #&40
+    CPY #64
     BCC ussf10
     RTS
 
@@ -2994,7 +2994,7 @@ NEXT
     STA scratch_a
     TXA
     PHA
-    LDX #&04
+    LDX #4
 .ufsss10
     ASL scratch_a
     ROL A
@@ -3201,8 +3201,8 @@ NEXT
     BNE ul50
     JSR update_level3_object
 .ul50
-    JSR unpack_staircase_step_frames
-    LDX #&00
+    JSR unpack_staircase_end_caps
+    LDX #0
     STX staircase_step_index
 .ul60
     LDA staircase_step_x_positions, X
