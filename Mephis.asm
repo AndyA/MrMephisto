@@ -800,9 +800,9 @@ FOR unused_key, 1, 6: HBS " ": NEXT
 ; Entry: no arguments.
 ; Exit: copies the default high-score records into the live table.
 .initialise_high_scores
-    LDX #&00
+    LDX #0
 .ihsi10
-    LDY #&00
+    LDY #0
 .ihsi20
     LDA initial_high_score_entry, Y
     STA high_scores, X
