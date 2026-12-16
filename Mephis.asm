@@ -3588,8 +3588,8 @@ NEXT
 ; Exit: draws sprite pixels and accumulates the covered background
 ;         pixels.
 .dpsacb20
-    LDX #&10
-    LDY #&00
+    LDX #16
+    LDY #0
 .dpsacb30
     LDA (screen_ptr), Y
     PHA
