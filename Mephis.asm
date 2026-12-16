@@ -3249,10 +3249,10 @@ NEXT
 .next_screen_column_after_16_scanlines
     SEC
     LDA screen_ptr
-    SBC #<(2 * screen_row_bytes - &08)
+    SBC #<(2 * screen_row_bytes - 8)
     STA screen_ptr
     LDA screen_ptr + 1
-    SBC #>(2 * screen_row_bytes - &08)
+    SBC #>(2 * screen_row_bytes - 8)
     STA screen_ptr + 1
     RTS
 
@@ -3262,10 +3262,10 @@ NEXT
 .next_screen_column_after_8_scanlines
     SEC
     LDA screen_ptr
-    SBC #<(screen_row_bytes - &08)
+    SBC #<(screen_row_bytes - 8)
     STA screen_ptr
     LDA screen_ptr + 1
-    SBC #>(screen_row_bytes - &08)
+    SBC #>(screen_row_bytes - 8)
     STA screen_ptr + 1
     RTS
 
