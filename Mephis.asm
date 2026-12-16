@@ -1131,7 +1131,7 @@ NEXT
 ; Entry: no arguments.
 ; Exit: submits the default tone block to OSWORD.
 .play_default_tone
-    LDY #&64
+    LDY #100
     JMP play_tone
 
 ; A bit of the BASIC source that got included. Decoded at the top of this file to line
@@ -5668,25 +5668,25 @@ NEXT
 .footstep_b
     SOUND 0, -15, 6, 1 ; &33B4
 
-.envelope_33bc
+.item_collected_envelope
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &7E, &F9, &3C, &FC ; &33BC
     EQUB &C8, &64                                                   ; &33C8
 
-.define_game_sound_envelope
-    LDX #<envelope_33bc
-    LDY #>envelope_33bc
+.define_item_collected_envelope
+    LDX #<item_collected_envelope
+    LDY #>item_collected_envelope
     LDA #&08
     JMP OSWORD ; &08: define a sound envelope
 
 ; Entry: no arguments.
 ; Exit: submits the item-collected sound block.
 .play_item_collected_sound
-    LDX #<sound_block_33da
-    LDY #>sound_block_33da
+    LDX #<item_collected_sound
+    LDY #>item_collected_sound
     JMP play_sound_if_enabled
 
 ; Sound parameter block and unclassified game data.
-.sound_block_33da
+.item_collected_sound
     SOUND 3, 1, 200, 1 ; &33DA
 .level4_effect_0_bitmap
 ; Level 4 effect 0: 24x16 pixels, &33E2.
