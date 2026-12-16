@@ -3143,9 +3143,9 @@ NEXT
 .update_level
     INC level_animation_phase
     LDA level_animation_phase
-    CMP #&04
+    CMP #4
     BNE us10
-    LDA #&00
+    LDA #0
     STA level_animation_phase
 .us10
     LDA current_level
@@ -3692,8 +3692,8 @@ NEXT
     STA staircase_step_y_positions, X
     LDA level_layout_feature_width
     STA staircase_step_widths, X
-    LDY #&01
-    LDA #&04
+    LDY #1
+    LDA #4
     CMP current_level
     BNE plf20
     DEY
