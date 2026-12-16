@@ -319,7 +319,8 @@ ENDMACRO
 
 ; Initial key codes and settings.
 .initial_control_key_settings
-    EQUB &B7, &97, &9E, &BD, &AE, &EF, &8F, &AB ; &0A09  ........
+    EQUB &B7, &97, &9E, &BD, &AE, &EF, &8F, &AB
+
 ; Entry: X is a key code.
 ; Exit: carry is set if it is down and not a configured control key;
 ;         registers are restored.
@@ -358,6 +359,7 @@ ENDMACRO
 .tak20
     CLC
     RTS
+
 ; Entry: no arguments.
 ; Exit: waits for a key and returns its code in X.
 .select_control_key
@@ -1173,6 +1175,7 @@ NEXT
     STA frame_timer_reload_count
     PLP
     RTS
+
 ; Entry: no arguments.
 ; Exit: restores the saved system IRQ vector.
 .restore_system_irq
@@ -3830,6 +3833,7 @@ NEXT
     JMP draw_level_background_feature
 .dsbfip10
     RTS
+
 ; Entry: A is the BCD increment and X is the repetition count.
 ; Exit: applies the increment and refreshes the displayed score each
 ;         time.
