@@ -88,7 +88,7 @@
     speech_parameter_buffer = &05D0 ; 8-byte OSWORD speech block
 ; &05D8-&05E3 is not used by the game.
     level_layout_feature_lookup_buffer = &05E4 ; Three 3-byte feature descriptors
-    object_script_address_table = &05ED        ; Six 16-bit script addresses
+    script_address_table = &05ED        ; Six 16-bit script addresses
     saved_irq1v = &05F9                        ; Saved two-byte IRQ vector
 ; Eight bytes are copied here; the final two extend beyond page &05.
     level_layout_metadata_buffer = &05FB
@@ -151,14 +151,14 @@
 
 ; Six interleaved script pointers and bit-reader states, followed by
 ; six-element arrays for each scripted object's position and action.
-    object_script_pointer = &28
-    object_script_bits_remaining = &34
-    object_script_bit_buffer = &35
+    script_pointer = &28
+    script_bits_remaining = &34
+    script_bit_buffer = &35
     object_x = &40
     object_y = &46
-    object_script_counter = &4C
+    script_counter = &4C
     object_environment_flag = &52
-    object_script_action = &53
+    script_action = &53
 
     level1_object_x = &59
     sound_enabled = &5A
@@ -1164,7 +1164,7 @@ NEXT
     JSR initialise_level
     JSR handle_controls
     JSR update_player
-    JSR initialise_object_scripts
+    JSR initialise_scripts
     LDY #0
     STY level_animation_phase
     DEY
@@ -4963,19 +4963,19 @@ NEXT
     PHA
     ASL A
     TAX
-    LDA object_script_bits_remaining, X
+    LDA script_bits_remaining, X
     BNE rsb10
     LDA #8
-    STA object_script_bits_remaining, X
-    LDA (object_script_pointer, X)
-    STA object_script_bit_buffer, X
-    INC object_script_pointer, X
+    STA script_bits_remaining, X
+    LDA (script_pointer, X)
+    STA script_bit_buffer, X
+    INC script_pointer, X
     BNE rsb10
-    INC object_script_pointer + 1, X
+    INC script_pointer + 1, X
 .rsb10
     LDA #0
-    ASL object_script_bit_buffer, X
-    DEC object_script_bits_remaining, X
+    ASL script_bit_buffer, X
+    DEC script_bits_remaining, X
     PLA
     TAX
     PLA
@@ -5017,20 +5017,20 @@ NEXT
 .usobj20
     PLA
     TAX
-    LDA object_script_counter, X
+    LDA script_counter, X
     BNE usobj30
     LDA #8 ; Set default counter
-    STA object_script_counter, X
+    STA script_counter, X
     LDY #3 ; Read 3 bits of script
     JSR read_script_bits
-    STA object_script_action, X
+    STA script_action, X
     CMP #5
     BCS usobj30
     LDY #8
     JSR read_script_bits
-    STA object_script_counter, X
+    STA script_counter, X
 .usobj30
-    LDA object_script_action, X
+    LDA script_action, X
     ASL A
     TAY
     LDA script_action_address, Y
@@ -5042,7 +5042,7 @@ NEXT
     JSR dispatch_script_action
     PLA
     TAX
-    DEC object_script_counter, X
+    DEC script_counter, X
 .usobj40
     RTS
 
@@ -5114,13 +5114,13 @@ NEXT
     JMP draw_offset_16x16_sprite
 
 .script_action_drop_delayed
-    LDA object_script_counter, X
+    LDA script_counter, X
     CMP #&08
     BNE script_action_drop
     LDA frame_count
     AND #&0F
     BEQ script_action_drop
-    INC object_script_counter, X
+    INC script_counter, X
     RTS
 
 .script_action_drop
@@ -5138,7 +5138,7 @@ NEXT
     JMP draw_scripted_object_with_offset
 
 .script_action_synchronise
-    LDA object_script_counter, X
+    LDA script_counter, X
     CMP #1
     BNE sasy30
     TXA
@@ -5147,21 +5147,21 @@ NEXT
     LDA #8
     LDY #100
 .sasy10
-    CMP object_script_action, X
+    CMP script_action, X
     BNE sasy20
-    STY object_script_counter, X
+    STY script_counter, X
 .sasy20
     DEX
     BPL sasy10
     PLA
     TAX
     LDA #1
-    STA object_script_counter, X
+    STA script_counter, X
 .sasy30
     RTS
 
 .script_action_disappear
-    LDA object_script_counter, X
+    LDA script_counter, X
     ASL A
     SEC
     SBC #&01
@@ -5179,10 +5179,10 @@ NEXT
     JSR draw_scripted_object_with_offset
     PLA
     TAX
-    LDA object_script_counter, X
+    LDA script_counter, X
     CMP #1
     BNE script_action_synchronise
-    JMP reset_object_script
+    JMP reset_script
 
 .script_action_address
     EQUW script_action_move_right   ; 0
@@ -5246,7 +5246,7 @@ NEXT
 
 ; Entry: current_level and level_set_index identify the scripts.
 ; Exit: initializes the six object script pointers and states.
-.initialise_object_scripts
+.initialise_scripts
     LDY current_level ; 1-4
     DEY
     TYA
@@ -5260,9 +5260,9 @@ NEXT
     CLC
     ADC scratch_ptr ; 0-180/12
     CLC
-    ADC #<object_script_data
+    ADC #<script_data
     STA scratch_ptr
-    LDA #>object_script_data
+    LDA #>script_data
     ADC #&00
     STA scratch_ptr + 1
     LDY #&00
@@ -5270,19 +5270,19 @@ NEXT
     LDA (scratch_ptr), Y
     STA scratch_a
     CLC
-    ADC #<object_script_data
-    STA object_script_address_table, Y
+    ADC #<script_data
+    STA script_address_table, Y
     INY
     LDA (scratch_ptr), Y
     ORA scratch_a
     BNE ios20
-    STA object_script_address_table, Y
-    STA object_script_address_table - 1, Y
+    STA script_address_table, Y
+    STA script_address_table - 1, Y
     BEQ ios30
 .ios20
     LDA (scratch_ptr), Y
-    ADC #>object_script_data
-    STA object_script_address_table, Y
+    ADC #>script_data
+    STA script_address_table, Y
 .ios30
     INY
     CPY #&0C
@@ -5290,12 +5290,12 @@ NEXT
     LDX #&17
     LDA #&00
 .ios40
-    STA object_script_bits_remaining, X
+    STA script_bits_remaining, X
     DEX
     BPL ios40
     LDX #&05
 .ios50
-    JSR reset_object_script
+    JSR reset_script
     DEX
     BPL ios50
     RTS
@@ -5303,20 +5303,20 @@ NEXT
 ; Entry: X is the object slot.
 ; Exit: resets its bit reader, initial position/action, and script
 ;         timer.
-.reset_object_script
+.reset_script
     TXA
     PHA
     ASL A
     TAX
-    LDA object_script_address_table, X
-    STA object_script_pointer, X
-    LDA object_script_address_table + 1, X
-    STA object_script_pointer + 1, X
-    ORA object_script_pointer, X
+    LDA script_address_table, X
+    STA script_pointer, X
+    LDA script_address_table + 1, X
+    STA script_pointer + 1, X
+    ORA script_pointer, X
     STA scratch_a
     LDA #&00
-    STA object_script_bits_remaining, X
-    STA object_script_bit_buffer, X
+    STA script_bits_remaining, X
+    STA script_bit_buffer, X
     PLA
     TAX
     LDA scratch_a
@@ -5329,9 +5329,9 @@ NEXT
     JSR read_script_bits
     STA object_y, X
     LDY #8 ; synchronise
-    STY object_script_action, X
+    STY script_action, X
     LDA #70
-    STA object_script_counter, X
+    STA script_counter, X
     RTS
 .ros10
     LDA #0
@@ -5339,43 +5339,91 @@ NEXT
     RTS
 
 ; Six offsets per level/set combination, relative to this table; zero means unused.
-; The first three groups use two EQUW lines per combination.
-.object_script_data
-    EQUW object_script_a - object_script_data, object_script_b - object_script_data, object_script_a - object_script_data
-    EQUW object_script_b - object_script_data, 0, 0
+; The first three groups list one offset per line.
+.script_data
+    EQUW script_a - script_data
+    EQUW script_b - script_data
+    EQUW script_a - script_data
+    EQUW script_b - script_data
+    EQUW 0
+    EQUW 0
 
-    EQUW object_script_a - object_script_data, object_script_b - object_script_data, object_script_a - object_script_data
-    EQUW object_script_b - object_script_data, 0, 0
+    EQUW script_a - script_data
+    EQUW script_b - script_data
+    EQUW script_a - script_data
+    EQUW script_b - script_data
+    EQUW 0
+    EQUW 0
 
-    EQUW object_script_a - object_script_data, object_script_b - object_script_data, object_script_a - object_script_data
-    EQUW object_script_b - object_script_data, 0, 0
+    EQUW script_a - script_data
+    EQUW script_b - script_data
+    EQUW script_a - script_data
+    EQUW script_b - script_data
+    EQUW 0
+    EQUW 0
 
-    EQUW object_script_a - object_script_data, object_script_b - object_script_data, object_script_a - object_script_data
-    EQUW object_script_b - object_script_data, 0, 0
+    EQUW script_a - script_data
+    EQUW script_b - script_data
+    EQUW script_a - script_data
+    EQUW script_b - script_data
+    EQUW 0
+    EQUW 0
 
-    EQUW object_script_h - object_script_data, object_script_h - object_script_data, object_script_h - object_script_data
-    EQUW object_script_h - object_script_data, object_script_g - object_script_data, 0
+    EQUW script_h - script_data
+    EQUW script_h - script_data
+    EQUW script_h - script_data
+    EQUW script_h - script_data
+    EQUW script_g - script_data
+    EQUW 0
 
-    EQUW object_script_h - object_script_data, object_script_d - object_script_data, object_script_h - object_script_data
-    EQUW object_script_h - object_script_data, object_script_g - object_script_data, 0
+    EQUW script_h - script_data
+    EQUW script_d - script_data
+    EQUW script_h - script_data
+    EQUW script_h - script_data
+    EQUW script_g - script_data
+    EQUW 0
 
-    EQUW object_script_c - object_script_data, object_script_d - object_script_data, object_script_c - object_script_data
-    EQUW object_script_d - object_script_data, object_script_g - object_script_data, 0
+    EQUW script_c - script_data
+    EQUW script_d - script_data
+    EQUW script_c - script_data
+    EQUW script_d - script_data
+    EQUW script_g - script_data
+    EQUW 0
 
-    EQUW object_script_c - object_script_data, object_script_d - object_script_data, object_script_c - object_script_data
-    EQUW object_script_d - object_script_data, object_script_g - object_script_data, 0
+    EQUW script_c - script_data
+    EQUW script_d - script_data
+    EQUW script_c - script_data
+    EQUW script_d - script_data
+    EQUW script_g - script_data
+    EQUW 0
 
-    EQUW object_script_f - object_script_data, object_script_f - object_script_data, object_script_e - object_script_data
-    EQUW object_script_f - object_script_data, 0, 0
+    EQUW script_f - script_data
+    EQUW script_f - script_data
+    EQUW script_e - script_data
+    EQUW script_f - script_data
+    EQUW 0
+    EQUW 0
 
-    EQUW object_script_e - object_script_data, object_script_f - object_script_data, object_script_e - object_script_data
-    EQUW object_script_f - object_script_data, 0, 0
+    EQUW script_e - script_data
+    EQUW script_f - script_data
+    EQUW script_e - script_data
+    EQUW script_f - script_data
+    EQUW 0
+    EQUW 0
 
-    EQUW object_script_e - object_script_data, object_script_f - object_script_data, object_script_e - object_script_data
-    EQUW object_script_f - object_script_data, 0, 0
+    EQUW script_e - script_data
+    EQUW script_f - script_data
+    EQUW script_e - script_data
+    EQUW script_f - script_data
+    EQUW 0
+    EQUW 0
 
-    EQUW object_script_e - object_script_data, object_script_f - object_script_data, object_script_e - object_script_data
-    EQUW object_script_f - object_script_data, 0, 0
+    EQUW script_e - script_data
+    EQUW script_f - script_data
+    EQUW script_e - script_data
+    EQUW script_f - script_data
+    EQUW 0
+    EQUW 0
 
     EQUW 0, 0, 0, 0, 0, 0
     EQUW 0, 0, 0, 0, 0, 0
@@ -5385,7 +5433,7 @@ NEXT
     EQUB &00 ; Padding before the scripts.
 
 
-.object_script_a
+.script_a
 {
     script_start = P%
     SCRIPT_BEGIN 8, 60
@@ -5406,7 +5454,7 @@ NEXT
     SCRIPT_ACTION act_disappear, 0
     SCRIPT_END
 }
-.object_script_b
+.script_b
 {
     script_start = P%
     SCRIPT_BEGIN 8, 60
@@ -5429,7 +5477,7 @@ NEXT
     SCRIPT_END
     EQUB &00 ; Unused trailing byte in the original data.
 }
-.object_script_c
+.script_c
 {
     script_start = P%
     SCRIPT_BEGIN 8, 60
@@ -5454,7 +5502,7 @@ NEXT
     SCRIPT_ACTION act_disappear, 0
     SCRIPT_END
 }
-.object_script_d
+.script_d
 {
     script_start = P%
     SCRIPT_BEGIN 144, 60
@@ -5480,7 +5528,7 @@ NEXT
     SCRIPT_ACTION act_disappear, 0
     SCRIPT_END
 }
-.object_script_e
+.script_e
 {
     script_start = P%
     SCRIPT_BEGIN 8, 60
@@ -5508,7 +5556,7 @@ NEXT
     SCRIPT_ACTION act_disappear, 0
     SCRIPT_END
 }
-.object_script_f
+.script_f
 {
     script_start = P%
     SCRIPT_BEGIN 8, 60
@@ -5535,7 +5583,7 @@ NEXT
     SCRIPT_ACTION act_disappear, 0
     SCRIPT_END
 }
-.object_script_g
+.script_g
 {
     script_start = P%
     SCRIPT_BEGIN 8, 60
@@ -5560,7 +5608,7 @@ NEXT
     SCRIPT_ACTION act_disappear, 0
     SCRIPT_END
 }
-.object_script_h
+.script_h
 {
     script_start = P%
     SCRIPT_BEGIN 8, 60
