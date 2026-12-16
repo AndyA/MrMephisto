@@ -3719,7 +3719,7 @@ NEXT
     BPL psd10
     JSR configure_display_and_clear_playfield
     LDX #&4F
-    LDA #&00
+    LDA #0
 .psd20
     STA staircase_step_x_positions, X
     DEX
@@ -3730,7 +3730,7 @@ NEXT
 ; Entry: scratch_ptr and the initial level row are set.
 ; Exit: processes three feature records and advances scratch_ptr.
 .process_three_level_layout_features
-    LDX #&03
+    LDX #3
 .ptlf10
     TXA
     PHA
@@ -3747,7 +3747,7 @@ NEXT
 ; Exit: draws the repeated tiles and advances screen_ptr.
 .repeat_32_byte_tile_on_screen_row
     STA work_y
-    LDA #&04
+    LDA #4
     STA work_x
     JSR calculate_screen_address
 .r32btosr1
