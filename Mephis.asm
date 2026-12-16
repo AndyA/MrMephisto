@@ -3610,6 +3610,7 @@ NEXT
     AND player_background_pixels
     STA player_background_pixels
     RTS
+
 ; Entry: no arguments.
 ; Exit: writes the game palette to the video hardware.
 .set_game_palette
