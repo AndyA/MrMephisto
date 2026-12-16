@@ -224,6 +224,18 @@
     ft_plt_sym = 4  ; symmetrical platform
     ft_stp_lo = 5   ; lower edge of step
 
+; Script actions
+    act_move_right   = 0
+    act_move_left    = 1
+    act_stand        = 2
+    act_nop1         = 3
+    act_nop2         = 4
+    act_drop_delayed = 5
+    act_drop         = 6
+    act_disappear    = 7
+    act_synchronise  = 8
+
+
 ; PR "text" calls print_inline, compressing each run of spaces
 ; into counts of up to 96. Use CHR$ for control bytes; &00 and &A0-&FF
 ; cannot be represented as literals in this encoding. Set
@@ -277,6 +289,69 @@ MACRO HBS text
             EQUB char
         ENDIF
     NEXT
+ENDMACRO
+
+; Script actions are packed most-significant bit first across byte boundaries.
+; Within a local scope, set script_start to P% before SCRIPT_BEGIN and call
+; SCRIPT_END to restore P%. Pass zero for actions that do not encode a count.
+; While encoding, P% holds the emitted-byte count and a leading-one sentinel
+; followed by the pending bits; no bytes are written at this temporary origin.
+MACRO SCRIPT_BEGIN x, y
+    IF script_start <> P% OR x < 0 OR x > 255 OR y < 0 OR y > 255
+        ERROR "SCRIPT_BEGIN requires script_start at P% and byte coordinates"
+    ENDIF
+    EQUB x, y
+    ORG 1
+ENDMACRO
+
+MACRO SCRIPT_ACTION action, count
+    IF P% MOD 256 = 0 OR action < act_move_right OR action > act_disappear
+        ERROR "SCRIPT_ACTION requires a script and an encodable action"
+    ENDIF
+    IF count < 0 OR count > 255 OR (action >= act_drop_delayed AND count <> 0)
+        ERROR "SCRIPT_ACTION requires a byte count, or zero for an uncounted action"
+    ENDIF
+    script_marker = P% MOD 256
+    script_used = 0 - (script_marker >= 2) - (script_marker >= 4) - (script_marker >= 8) - (script_marker >= 16) - (script_marker >= 32) - (script_marker >= 64) - (script_marker >= 128)
+    script_bytes = P% DIV 256
+    IF action < act_drop_delayed
+        script_width = 11
+        script_value = (action << 8) OR count
+    ELSE
+        script_width = 3
+        script_value = action
+    ENDIF
+    script_packed = ((script_marker - (1 << script_used)) << script_width) OR script_value
+    script_total = script_used + script_width
+    script_complete = script_total DIV 8
+    script_remaining = script_total MOD 8
+    IF script_bytes + script_complete > 255
+        ERROR "SCRIPT_ACTION exceeds 255 packed bytes"
+    ENDIF
+    IF script_complete > 0
+        ORG script_start + 2 + script_bytes
+        EQUB (script_packed >> (script_remaining + 8 * (script_complete - 1))) AND &FF
+        IF script_complete = 2
+            EQUB (script_packed >> script_remaining) AND &FF
+        ENDIF
+    ENDIF
+    ORG (script_bytes + script_complete) * 256 + (1 << script_remaining) + (script_packed AND ((1 << script_remaining) - 1))
+ENDMACRO
+
+MACRO SCRIPT_END
+    script_marker = P% MOD 256
+    IF script_marker = 0
+        ERROR "SCRIPT_END requires a script"
+    ENDIF
+    script_used = 0 - (script_marker >= 2) - (script_marker >= 4) - (script_marker >= 8) - (script_marker >= 16) - (script_marker >= 32) - (script_marker >= 64) - (script_marker >= 128)
+    script_bytes = P% DIV 256
+    IF script_bytes = 255 AND script_used > 0
+        ERROR "SCRIPT_END exceeds 255 packed bytes"
+    ENDIF
+    ORG script_start + 2 + script_bytes
+    IF script_used > 0
+        EQUB (script_marker - (1 << script_used)) << (8 - script_used)
+    ENDIF
 ENDMACRO
 
 ; Load a 16-bit address into the shared scratch pointer.
@@ -5246,19 +5321,20 @@ NEXT
     TAX
     LDA scratch_a
     BEQ ros10
-    LDY #&08
+; Scripts start with two bytes giving the initial XY position of the object
+    LDY #8
     JSR read_script_bits
     STA object_x, X
-    LDY #&08
+    LDY #8
     JSR read_script_bits
     STA object_y, X
-    LDY #&08
+    LDY #8 ; synchronise
     STY object_script_action, X
-    LDA #&46
+    LDA #70
     STA object_script_counter, X
     RTS
 .ros10
-    LDA #&00
+    LDA #0
     STA object_y, X
     RTS
 
@@ -5307,34 +5383,208 @@ NEXT
     EQUW 0, 0, 0, 0, 0, 0
 
     EQUB &00 ; Padding before the scripts.
-.object_scripts
+
+
 .object_script_a
-    EQUB &08, &3C, &04, &75, &05, &10, &54, &14, &01, &50, &29, &06
-    EQUB &01, &08, &50, &86, &20, &A0, &29, &B8
+{
+    script_start = P%
+    SCRIPT_BEGIN 8, 60
+    SCRIPT_ACTION act_move_right, 35
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_right, 5
+    SCRIPT_ACTION act_stand, 5
+    SCRIPT_ACTION act_move_left, 6
+    SCRIPT_ACTION act_move_right, 8
+    SCRIPT_ACTION act_stand, 20
+    SCRIPT_ACTION act_move_left, 12
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_right, 20
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_disappear, 0
+    SCRIPT_END
+}
 .object_script_b
-    EQUB &08, &3C, &04, &75, &05, &10, &54, &14, &01, &90, &51, &07
-    EQUB &01, &68, &78, &86, &20, &A0, &14, &45, &37, &00
+{
+    script_start = P%
+    SCRIPT_BEGIN 8, 60
+    SCRIPT_ACTION act_move_right, 35
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_right, 6
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_left, 7
+    SCRIPT_ACTION act_move_right, 11
+    SCRIPT_ACTION act_stand, 30
+    SCRIPT_ACTION act_move_left, 12
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_right, 10
+    SCRIPT_ACTION act_move_left, 20
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_disappear, 0
+    SCRIPT_END
+    EQUB &00 ; Unused trailing byte in the original data.
+}
 .object_script_c
-    EQUB &08, &3C, &00, &F5, &07, &90, &54, &1E, &01, &90, &78, &22
-    EQUB &C0, &3A, &A1, &42, &0A, &82, &00, &61, &0F, &01, &FB, &80
+{
+    script_start = P%
+    SCRIPT_BEGIN 8, 60
+    SCRIPT_ACTION act_move_right, 7
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 15
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 15
+    SCRIPT_ACTION act_move_right, 6
+    SCRIPT_ACTION act_stand, 15
+    SCRIPT_ACTION act_move_right, 34
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_move_right, 14
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 20
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 8
+    SCRIPT_ACTION act_move_right, 12
+    SCRIPT_ACTION act_move_left, 15
+    SCRIPT_ACTION act_move_right, 15
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_disappear, 0
+    SCRIPT_END
+}
 .object_script_d
-    EQUB &90, &3C, &24, &68, &2A, &A0, &A2, &0A, &82, &80, &3A, &0F
-    EQUB &01, &18, &06, &D4, &28, &41, &50, &40, &0C, &21, &E0, &2B
-    EQUB &70
+{
+    script_start = P%
+    SCRIPT_BEGIN 144, 60
+    SCRIPT_ACTION act_move_left, 35
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_right, 7
+    SCRIPT_ACTION act_stand, 15
+    SCRIPT_ACTION act_move_right, 8
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_move_right, 13
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 20
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 8
+    SCRIPT_ACTION act_move_right, 12
+    SCRIPT_ACTION act_move_left, 15
+    SCRIPT_ACTION act_move_right, 10
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_disappear, 0
+    SCRIPT_END
+}
 .object_script_e
-    EQUB &08, &3C, &04, &95, &05, &10, &64, &18, &02, &10, &49, &12
-    EQUB &C4, &2A, &A0, &A2, &0C, &80, &80, &42, &12, &21, &40, &3D
-    EQUB &02, &80, &AD, &C0
+{
+    script_start = P%
+    SCRIPT_BEGIN 8, 60
+    SCRIPT_ACTION act_move_right, 36
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_left, 6
+    SCRIPT_ACTION act_stand, 12
+    SCRIPT_ACTION act_move_right, 8
+    SCRIPT_ACTION act_stand, 9
+    SCRIPT_ACTION act_move_left, 18
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_move_left, 10
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_left, 6
+    SCRIPT_ACTION act_stand, 2
+    SCRIPT_ACTION act_move_right, 8
+    SCRIPT_ACTION act_stand, 18
+    SCRIPT_ACTION act_move_left, 10
+    SCRIPT_ACTION act_move_right, 15
+    SCRIPT_ACTION act_stand, 5
+    SCRIPT_ACTION act_move_right, 10
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_disappear, 0
+    SCRIPT_END
+}
 .object_script_f
-    EQUB &08, &3C, &04, &95, &05, &10, &64, &18, &02, &10, &48, &07
-    EQUB &C0, &36, &A0, &C2, &0E, &80, &80, &4A, &12, &21, &48, &50
-    EQUB &85, &6E
+{
+    script_start = P%
+    SCRIPT_BEGIN 8, 60
+    SCRIPT_ACTION act_move_right, 36
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 10
+    SCRIPT_ACTION act_move_left, 6
+    SCRIPT_ACTION act_stand, 12
+    SCRIPT_ACTION act_move_right, 8
+    SCRIPT_ACTION act_stand, 9
+    SCRIPT_ACTION act_move_right, 7
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_move_right, 13
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 12
+    SCRIPT_ACTION act_move_left, 7
+    SCRIPT_ACTION act_stand, 2
+    SCRIPT_ACTION act_move_right, 9
+    SCRIPT_ACTION act_stand, 18
+    SCRIPT_ACTION act_move_left, 10
+    SCRIPT_ACTION act_stand, 20
+    SCRIPT_ACTION act_move_left, 10
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_disappear, 0
+    SCRIPT_END
+}
 .object_script_g
-    EQUB &08, &3C, &00, &F5, &0A, &10, &54, &1E, &01, &90, &C8, &22
-    EQUB &C0, &3A, &A1, &E2, &0A, &85, &00, &61, &0F, &01, &FB, &80
+{
+    script_start = P%
+    SCRIPT_BEGIN 8, 60
+    SCRIPT_ACTION act_move_right, 7
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 20
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 15
+    SCRIPT_ACTION act_move_right, 6
+    SCRIPT_ACTION act_stand, 25
+    SCRIPT_ACTION act_move_right, 34
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_move_right, 14
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 30
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 20
+    SCRIPT_ACTION act_move_right, 12
+    SCRIPT_ACTION act_move_left, 15
+    SCRIPT_ACTION act_move_right, 15
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_disappear, 0
+    SCRIPT_END
+}
 .object_script_h
-    EQUB &08, &3C, &00, &F5, &11, &90, &54, &46, &01, &90, &78, &22
-    EQUB &C0, &3A, &A1, &92, &0A, &82, &00, &61, &0F, &01, &FB, &80
+{
+    script_start = P%
+    SCRIPT_BEGIN 8, 60
+    SCRIPT_ACTION act_move_right, 7
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 35
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 35
+    SCRIPT_ACTION act_move_right, 6
+    SCRIPT_ACTION act_stand, 15
+    SCRIPT_ACTION act_move_right, 34
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_move_right, 14
+    SCRIPT_ACTION act_drop_delayed, 0
+    SCRIPT_ACTION act_stand, 25
+    SCRIPT_ACTION act_move_left, 5
+    SCRIPT_ACTION act_stand, 8
+    SCRIPT_ACTION act_move_right, 12
+    SCRIPT_ACTION act_move_left, 15
+    SCRIPT_ACTION act_move_right, 15
+    SCRIPT_ACTION act_drop, 0
+    SCRIPT_ACTION act_disappear, 0
+    SCRIPT_END
+}
 
 ; Entry: no arguments.
 ; Exit: queues the two level-start sound effects.
