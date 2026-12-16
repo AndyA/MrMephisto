@@ -731,6 +731,7 @@ ENDMACRO
 .transfer_high_scores
     PHA
     PR TX_WINDOW$ + BOUNDS$ + CLS$ ; &0CA7
+; TODO why copy the control block? It doesn't change.
     LDX #&12
 .ths10
     LDA score_file_control_block, X
