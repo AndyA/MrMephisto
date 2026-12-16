@@ -3790,7 +3790,7 @@ NEXT
     PHA
     TYA
     PHA
-    LDX #&13
+    LDX #20 - 1
     JSR repeat_32_byte_tile_on_screen_row
     LDscratch level_background_narrow_tile
     JSR copy_16_bytes_to_screen
@@ -3804,7 +3804,7 @@ NEXT
     BNE dssb10
     LDscratch level_background_wide_tile_b
     TYA
-    LDX #&13
+    LDX #20 - 1
     JSR repeat_32_byte_tile_on_screen_row
     LDscratch level_background_narrow_tile
     JSR copy_16_bytes_to_screen
