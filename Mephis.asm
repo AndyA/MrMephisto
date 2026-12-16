@@ -572,6 +572,22 @@ ENDMACRO
     JSR OSNEWL
     JMP initialise_game_defaults
 
+; .display_error
+;     LDA #&7E
+;     JSR OSBYTE ; &7E: acknowledge Escape
+;     JSR OSNEWL
+;     LDY #0
+;     LDA #&81
+; .de10
+;     JSR OSWRCH
+;     INY
+;     LDA (mos_error_pointer), Y
+;     BNE de10
+;     JSR OSRDCH
+;     BCS err_escape
+;     JSR OSNEWL
+;     JMP initialise_game_defaults
+
 .initialise_machine
     CLD
     LDA #&C8
