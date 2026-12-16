@@ -6436,7 +6436,7 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     STA frame_timer_reloads_left
     LDA #&C0
     STA user_via_interrupt_enable
-    LDA #&00
+    LDA #0
     STA frame_timer_done
     RTS
 
