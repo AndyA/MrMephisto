@@ -6443,29 +6443,29 @@ FOR unused_key, 1, 6: HBS " ": NEXT
 ; Entry: player position/collision state are current.
 ; Exit: updates player_dead and level_exit_target.
 .check_player_status
-    LDY #&00
+    LDY #0
     STY player_dead
     DEY
     STY level_exit_target
     LDA player_collision_mask
     BNE cps20
     LDA player_y
-    CMP #&3C
+    CMP #60
     BCS cps10
     JSR check_level_exit
-    CMP #&01
+    CMP #1
     BEQ cps30
-    CMP #&02
+    CMP #2
     BEQ cps30
-    CMP #&03
+    CMP #3
     BEQ cps20
 .cps10
-    LDA #&00
+    LDA #0
     JSR get_player_environment_at_y_offset
-    CMP #&01
+    CMP #1
     BEQ cps20
     LDA current_level
-    CMP #&04
+    CMP #4
     BEQ cps30
     LDA player_background_pixels
     BNE cps30
@@ -6485,21 +6485,21 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     ASL A
     ASL A
     TAX
-    LDY #&02
+    LDY #2
 .pno10
     LDA level_item_x_positions, X
     SEC
     SBC player_x
     CLC
-    ADC #&04
-    CMP #&08
+    ADC #4
+    CMP #8
     BCS pno20
     LDA level_item_y_positions, X
     SEC
     SBC player_y
     CLC
-    ADC #&06
-    CMP #&0A
+    ADC #6
+    CMP #10
     BCS pno20
     LDA level_item_interaction_data, X
     JMP collect_level_item
@@ -6521,7 +6521,7 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     LDA level_item_y_positions, X
     STA work_y
     JSR calculate_screen_address
-    LDY #&1F
+    LDY #32 - 1
 .clis10
     LDA (screen_ptr), Y
     AND #&0F
@@ -6536,11 +6536,11 @@ FOR unused_key, 1, 6: HBS " ": NEXT
 .collect_level_item
     PHA
     JSR clear_level_item_sprite
-    LDX #&00
+    LDX #0
     STX item_collected
     PLA
     LDX current_level
-    CPX #&04
+    CPX #4
     BNE cli10
     LDA level_object_state_flags
     BMI cli50
@@ -6548,8 +6548,8 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     LDA #&FF
     STA level_object_state_flags
     JSR play_item_collected_sound
-    LDX #&64
-    LDA #&0A
+    LDX #100
+    LDA #10
     JSR add_score_repeated
     SEC
     RTS
@@ -6566,14 +6566,14 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     STA level_object_state_flags, Y
     LDA level_object_x_positions, Y
     CLC
-    ADC #&04
+    ADC #4
     TAX
     TYA
     PHA
-    LDA #&01
+    LDA #1
     JSR draw_rising_pixel_columns
-    LDX #&0A
-    LDA #&0A
+    LDX #10
+    LDA #10
     JSR add_score_repeated
     PLA
     TAY
