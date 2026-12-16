@@ -835,12 +835,12 @@ ENDMACRO
     LDA high_scores, X
     STA high_scores + high_score_entry_size, X
     LDY #(high_score_entry_size - 1)
-    LDA #&00
+    LDA #0
 .ihs50
     STA (high_score_ptr), Y
     DEY
     BPL ihs50
-    LDY #&03
+    LDY #3
 .ihs60
     LDA score_bcd_0, Y
     STA (high_score_ptr), Y
@@ -942,11 +942,11 @@ ENDMACRO
 ; Entry: X is a high-score record offset.
 ; Exit: prints its four score bytes and leaves X at the name field.
 .print_high_score_value
-    LDA #&20
+    LDA #ASC(" ")
     STA score_leading_char
-    LDY #&04
+    LDY #4
     TXA
-    ORA #&03
+    ORA #3
     TAX
 .phsv10
     LDA high_scores, X
