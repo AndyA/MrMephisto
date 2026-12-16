@@ -87,7 +87,7 @@
 
     speech_parameter_buffer = &05D0 ; 8-byte OSWORD speech block
 ; &05D8-&05E3 is not used by the game.
-    staircase_step_lookup_buffer = &05E4 ; Three 3-byte step descriptors
+    level_layout_feature_lookup_buffer = &05E4 ; Three 3-byte feature descriptors
     object_script_address_table = &05ED  ; Six 16-bit script addresses
     saved_irq1v = &05F9                  ; Saved two-byte IRQ vector
 ; Eight bytes are copied here; the final two extend beyond page &05.
@@ -109,12 +109,12 @@
 ; The pointer bytes are also used independently as scratch values.
     scratch_ptr = &08
     staircase_step_draw_base = &0A
-    staircase_step_width = &0C
+    level_layout_feature_width = &0C
     staircase_step_index = &0D
     level2_effect_offset = &0E
     level2_effect_direction = &0F
     staircase_step_count = &10
-    staircase_step_initial_y = &11
+    level_layout_row_y = &11
     high_score_ptr = &12
     inline_text_ptr = &12
 
@@ -2014,7 +2014,7 @@ NEXT
     EQUB &07, &16, &22, &33, &41, &56, &62, &73, &80, &96, &A2, &B3
     EQUB &C5, &D6, &E2, &F3
 
-.staircase_step_background_tile
+.level_layout_feature_background_tile
 ; Level background tile: 4x8 pixels, &1735.
 {
     sprite_address = P%
@@ -2030,7 +2030,7 @@ NEXT
     END_SCREEN_BITMAP sprite_address, 2, 8
 }
 
-.staircase_step_end_tile
+.level_layout_feature_end_tile
 ; Level background tile 0: 4x8 pixels, &1745.
 {
     sprite_address = P%
@@ -2986,7 +2986,7 @@ NEXT
     ADC #&00
     STA staircase_step_draw_base + 1
     JSR draw_staircase_step_left_end
-    LDA staircase_step_width
+    LDA level_layout_feature_width
     STA scratch_a
     LDA #&00
     STA scratch_b
@@ -3005,14 +3005,14 @@ NEXT
     JSR draw_staircase_step_right_end
     LDA #&06
     JSR set_animated_staircase_step_screen_row
-    LDX staircase_step_width
+    LDX level_layout_feature_width
 
 ; Clear old edge
     LDA #&00
     JSR draw_step_edge
     LDA #&0F
     JSR set_animated_staircase_step_screen_row
-    LDX staircase_step_width
+    LDX level_layout_feature_width
 ; Draw new edge
     LDA #&C0
     JSR draw_step_edge
@@ -3052,7 +3052,7 @@ NEXT
     TXA
     PHA
     JSR set_animated_staircase_step_screen_row
-    LDX staircase_step_width
+    LDX level_layout_feature_width
     LDA #&C0
     JSR draw_step_edge
     PLA
@@ -3120,7 +3120,7 @@ NEXT
     LDA staircase_step_y_positions, X
     STA work_y
     LDA staircase_step_widths, X
-    STA staircase_step_width
+    STA level_layout_feature_width
     LDA staircase_step_states, X
     BEQ us70
     BMI us70
@@ -3527,8 +3527,8 @@ NEXT
     RTS
 ; Entry: A is a platform feature type; work_x/work_y and width describe its
 ;         position.
-; Exit: draws the step background.
-.draw_staircase_step_background
+; Exit: draws the feature background.
+.draw_level_layout_feature_background
     PHA
     PHA
     JSR calculate_screen_address
@@ -3536,42 +3536,42 @@ NEXT
     LDY #&00
     PLA
     CMP #ft_plt_sl_l
-    BNE dssbg10
+    BNE dlfb10
     LDY #&20
-.dssbg10
-    LDA staircase_step_background_tile, Y
+.dlfb10
+    LDA level_layout_feature_background_tile, Y
     STA (screen_ptr), Y
     INY
     DEX
-    BNE dssbg10
+    BNE dlfb10
     LDA #&30
-.dssbg20
+.dlfb20
     LDX #&08
-.dssbg30
+.dlfb30
     STA (screen_ptr), Y
     INY
-    BNE dssbg40
+    BNE dlfb40
     INC screen_ptr + 1
-.dssbg40
+.dlfb40
     DEX
-    BNE dssbg30
-    DEC staircase_step_width
-    BNE dssbg20
+    BNE dlfb30
+    DEC level_layout_feature_width
+    BNE dlfb20
     PLA
     CMP #ft_plt_sl_r
-    BNE dssbg50
+    BNE dlfb50
     LDX #&20
-.dssbg50
-    LDA staircase_step_end_tile, X
+.dlfb50
+    LDA level_layout_feature_end_tile, X
     STA (screen_ptr), Y
     INY
-    BNE dssbg60
+    BNE dlfb60
     INC screen_ptr + 1
-.dssbg60
+.dlfb60
     INX
     TXA
     AND #&10
-    BEQ dssbg50
+    BEQ dlfb50
     RTS
 
 ; Return the byte at scratch_ptr in A and advance the pointer.
@@ -3588,41 +3588,41 @@ NEXT
 
 ; Entry: Y is the level row and scratch_ptr addresses the next feature record.
 ; Exit: consumes the record, drawing its platform or recording its step.
-.process_staircase_step
+.process_level_layout_feature
     STY work_y
     JSR read_next_scratch_byte
     PHA
     JSR read_next_scratch_byte
     STA work_x
     JSR read_next_scratch_byte
-    STA staircase_step_width
+    STA level_layout_feature_width
     PLA
-    BEQ pss30 ; ft_nothing
+    BEQ plf30 ; ft_nothing
     CMP #ft_stp_up
-    BEQ pss10
+    BEQ plf10
     CMP #ft_stp_lo
-    BEQ pss30
-    JSR draw_staircase_step_background
-    BNE pss30
-.pss10
+    BEQ plf30
+    JSR draw_level_layout_feature_background
+    BNE plf30
+.plf10
     LDX staircase_step_count
     LDA work_x
     STA staircase_step_x_positions, X
     LDA work_y
     STA staircase_step_y_positions, X
-    LDA staircase_step_width
+    LDA level_layout_feature_width
     STA staircase_step_widths, X
     LDY #&01
     LDA #&04
     CMP current_level
-    BNE pss20
+    BNE plf20
     DEY
     DEY
-.pss20
+.plf20
     TYA
     STA staircase_step_states, X
     INC staircase_step_count
-.pss30
+.plf30
     RTS
 
 ; Entry: no arguments.
@@ -3649,17 +3649,17 @@ NEXT
 
 ; Entry: scratch_ptr and the initial level row are set.
 ; Exit: processes three feature records and advances scratch_ptr.
-.process_three_staircase_steps
+.process_three_level_layout_features
     LDX #&03
-.ptss10
+.ptlf10
     TXA
     PHA
-    LDY staircase_step_initial_y
-    JSR process_staircase_step
+    LDY level_layout_row_y
+    JSR process_level_layout_feature
     PLA
     TAX
     DEX
-    BNE ptss10
+    BNE ptlf10
     RTS
 
 ; Entry: A is the screen row, X is the repeat count, and scratch_ptr
@@ -3775,7 +3775,7 @@ NEXT
     STA scratch_ptr + 1
     JSR prepare_level_display
     LDA #&C0
-    STA staircase_step_initial_y
+    STA level_layout_row_y
     LDA #&01
     STA level2_effect_direction
     LDA #&00
@@ -3784,13 +3784,13 @@ NEXT
 .is10
     TXA
     PHA
-    JSR process_three_staircase_steps
+    JSR process_three_level_layout_features
     PLA
     TAX
-    LDA staircase_step_initial_y
+    LDA level_layout_row_y
     SEC
     SBC #&08
-    STA staircase_step_initial_y
+    STA level_layout_row_y
     DEX
     BNE is10
     LDA scratch_ptr
@@ -4143,7 +4143,7 @@ NEXT
 ; Entry: X/Y give the test position.
 ; Exit: carry clear and Y is the matching feature type; carry set means no
 ;         match.
-.find_staircase_step_at_position
+.find_level_layout_feature_at_position
     TXA
     CLC
     ADC #4
@@ -4170,24 +4170,24 @@ NEXT
     LDX #0
 .fssap10
     LDA (scratch_ptr), Y
-    STA staircase_step_lookup_buffer, X
+    STA level_layout_feature_lookup_buffer, X
     INY
     INX
     CPX #9
     BCC fssap10
     LDX #0
 .fssap20
-    LDA staircase_step_lookup_buffer, X
+    LDA level_layout_feature_lookup_buffer, X
     TAY
     BEQ fssap40 ; ft_nothing
-    LDA staircase_step_lookup_buffer + 1, X
+    LDA level_layout_feature_lookup_buffer + 1, X
     CMP scratch_a
     BCS fssap40
     LDA #4
     CLC
-    ADC staircase_step_lookup_buffer + 2, X
+    ADC level_layout_feature_lookup_buffer + 2, X
     ASL A
-    ADC staircase_step_lookup_buffer + 1, X
+    ADC level_layout_feature_lookup_buffer + 1, X
     CMP scratch_a
     BCC fssap40
     CPY #ft_stp_up
@@ -4390,15 +4390,15 @@ NEXT
     CLC
     ADC player_y
     TAY
-    JSR find_staircase_step_at_position
+    JSR find_level_layout_feature_at_position
     LDA #1
     BCS gpeayo10
-    LDA staircase_environment_lookup, Y
+    LDA level_layout_environment_lookup, Y
 .gpeayo10
     RTS
 
 ; Lookup table.
-.staircase_environment_lookup
+.level_layout_environment_lookup
     EQUB &00, &02, &03, &03, &03, &02 ; &2BDD  ......
 
 ; Entry: current/previous player positions and sprite data are set.
@@ -4932,7 +4932,7 @@ NEXT
     PHA
     LDA object_x, X
     TAX
-    JSR find_staircase_step_at_position
+    JSR find_level_layout_feature_at_position
     CPY #ft_stp_up
     BEQ usobj10
     CPY #ft_stp_lo
