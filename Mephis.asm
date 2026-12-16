@@ -1161,7 +1161,7 @@ NEXT
     DEY
     STY sound_enabled
     STY player_animation_offset
-    JSR queue_level_start_sound_effects
+    JSR play_drone
 
 ; Start again at level 1 after completing a set of levels.
 .restart_game
@@ -3836,7 +3836,7 @@ NEXT
     STX bonus_bcd_2
     LDY #&00
     JSR OSBYTE ; &0F: flush all buffers
-    JSR queue_level_start_sound_effects
+    JSR play_drone
     LDA current_level
     CLC
     ADC level_set_index
@@ -4178,7 +4178,7 @@ NEXT
     LDX #&00
     LDY #&00
     JSR OSBYTE ; &D2: enable sound
-    JMP queue_level_start_sound_effects
+    JMP play_drone
 .hc30
     LDA #control_sound_off
     BIT control_state
@@ -4463,11 +4463,11 @@ NEXT
 .play_player_movement_sound
     CMP #&01
     BNE ppms10
-    JMP queue_player_movement_sound_a
+    JMP play_footstep_a
 .ppms10
     CMP #&02
     BNE ppms20
-    JMP queue_player_movement_sound_b
+    JMP play_footstep_b
 .ppms20
     RTS
 ; Entry: A is a vertical offset from player_y.
@@ -5632,42 +5632,46 @@ NEXT
 
 ; Entry: no arguments.
 ; Exit: queues the two level-start sound effects.
-.queue_level_start_sound_effects
+.play_drone
     LDA #&0F
     LDX #&00
     LDY #&00
     JSR OSBYTE ; &0F: flush all buffers
-    LDX #<sound_block_338e
-    LDY #>sound_block_338e
+    LDX #<drone_a
+    LDY #>drone_a
     JSR play_sound_if_enabled
-    LDX #<sound_block_10
-    LDY #>sound_block_10
+    LDX #<drone_b
+    LDY #>drone_b
     JMP play_sound_if_enabled
 
 ; OSWORD sound parameter blocks.
-.sound_block_338e
+.drone_a
     SOUND 1, -3, 0, 255 ; &338E
-.sound_block_10
+.drone_b
     SOUND 2, -3, 1, 255 ; &3396
-.queue_player_movement_sound_a
-    LDX #<sound_block_33a10
-    LDY #>sound_block_33a10
+
+.play_footstep_a
+    LDX #<footstep_a
+    LDY #>footstep_a
     JMP play_sound_if_enabled
 
 ; OSWORD sound parameter block.
-.sound_block_33a10
+.footstep_a
     SOUND 0, -15, 5, 1 ; &33A5
-.queue_player_movement_sound_b
-    LDX #<sound_block_33b10
-    LDY #>sound_block_33b10
+
+.play_footstep_b
+    LDX #<footstep_b
+    LDY #>footstep_b
     JMP play_sound_if_enabled
 
 ; OSWORD sound and envelope parameter blocks.
-.sound_block_33b10
+.footstep_b
     SOUND 0, -15, 6, 1 ; &33B4
+
 .envelope_33bc
     EQUB &01, &01, &00, &00, &00, &00, &00, &00, &7E, &F9, &3C, &FC ; &33BC
     EQUB &C8, &64                                                   ; &33C8
+
 .define_game_sound_envelope
     LDX #<envelope_33bc
     LDY #>envelope_33bc
