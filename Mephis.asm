@@ -5225,9 +5225,9 @@ FOR unused_key, 1, 6: HBS " ": NEXT
     LDY #>speech_parameter_buffer
     JMP play_sound_if_enabled
 
-; OSWORD parameter data.
+; OSWORD sound parameter template for speech.
 .speech_parameter_template
-    EQUB &FF, &FF, &00, &00, &00, &00, &00, &00
+    SOUND -1, 0, 0, 0
 
 ; X and Y contain the caller's sound parameter block address.
 ; Entry: X/Y address an OSWORD sound block.
