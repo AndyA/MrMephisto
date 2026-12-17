@@ -7,7 +7,7 @@
     act_stand        = 2
     act_nop1         = 3
     act_nop2         = 4
-    act_step_down = 5
+    act_step_down    = 5
     act_drop         = 6
     act_disappear    = 7
     act_synchronise  = 8
