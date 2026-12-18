@@ -22,7 +22,7 @@ test: verify
 	sh tests/check_envelope.sh "$(BEEBASM)"
 
 test-play:
-	node --test tests/test_jsbeeb.mjs
+	JSBEEB_DIR="$(abspath $(JSBEEB_DIR))" node --test tests/test_jsbeeb.mjs
 
 ssd: $(SSD_IMAGE)
 
@@ -31,9 +31,7 @@ play: $(SSD_IMAGE)
 		{ echo "jsbeeb or its Vite dependency not found in $(JSBEEB_DIR)" >&2; exit 1; }
 	@echo 'Opening http://127.0.0.1:$(JSBEEB_PORT)/?disc1=http://127.0.0.1:$(JSBEEB_PORT)/MrMephisto.ssd&autoboot'
 	cd "$(JSBEEB_DIR)" && MR_MEPHISTO_SSD="$(abspath $(SSD_IMAGE))" \
-		node node_modules/vite/bin/vite.js --config "$(CURDIR)/bin/jsbeeb.config.mjs" \
-		--host 127.0.0.1 --port "$(JSBEEB_PORT)" --strictPort \
-		--open "/?disc1=http://127.0.0.1:$(JSBEEB_PORT)/MrMephisto.ssd&autoboot"
+		JSBEEB_PORT="$(JSBEEB_PORT)" node "$(CURDIR)/bin/jsbeeb-server.mjs"
 
 $(SSD_IMAGE): $(DFS_FILES) $(DFS_INF_FILES) out/Mephis | out
 	rm -f "$@"

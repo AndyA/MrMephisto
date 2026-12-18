@@ -33,6 +33,9 @@ checkout with its npm dependencies installed. By default it expects
 `../jsbeeb`; override this with `JSBEEB_DIR=/path/to/jsbeeb`. It serves jsbeeb
 and the disk on `127.0.0.1:5173`, opens the browser and boots the disk.
 Set `JSBEEB_PORT` to use another port; press Ctrl-C to stop the server.
+After updating jsbeeb, run `npm install` in its checkout to refresh its
+dependencies. `make test-play` also checks Vite configuration integration when
+that checkout is available.
 
 ## BeebAsm beautifier
 
