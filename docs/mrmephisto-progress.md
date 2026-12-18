@@ -3,8 +3,9 @@
 ## User requests
 
 1. Produce a color-coded binary memory-layout diagram.
-2. Play the game to a high score and save screenshots every second. The latest
-   instruction is to place this attempt's screenshots under `ref/runs2/`.
+2. Play the game to a high score and save screenshots every second. Earlier
+   attempts are under `ref/runs2/`; the latest attempt and replay log are under
+   `ref/interaction/attempt01/`.
 
 ## Completed: memory diagram
 
@@ -15,9 +16,10 @@
 
 ## In progress: gameplay
 
-- No high score has been achieved. Attempts are being recorded below
-  `ref/runs2/`, with sequential `frame%05d.png` captures at 50-frame
-  (approximately one-second) intervals.
+- No high score has been achieved; the score is still 728. Earlier attempts
+  are under `ref/runs2/`. The latest attempt records input/frame commands as
+  JSONL and sequential `frame%05d.png` screenshots at 50-frame intervals in
+  `ref/interaction/attempt01/`.
 - Game boots from `out/MrMephisto.ssd` in jsbeeb's headless `MachineSession`
   using model `B-DFS1.2`.
 - Reconfigure controls with `K`, then assign `ArrowUp`, `ArrowDown`,
@@ -163,6 +165,15 @@
     no objectives collected. The known left staircase reaches `(40,124)` but
     is isolated from the upper surfaces explored so far; investigate a
     different route/platform entry before repeating it.
+  - `ref/interaction/attempt01` replayed the proven level-one route and reached
+    level two with 728 points. The left staircase reaches `(40,124)`, but
+    tested turns from this ledge and a Down+Right descent did not reach an
+    objective; the run ended with no lives. `frame00051.png` shows the game-over
+    high-score table, whose entries are all 1000, so this was not a high score.
+    Its `events.jsonl` contains 1,552 ordered events and 3,785 explicit
+    emulated frames; 52 screenshots are saved beside it. Replay with
+    `node ref/interaction/replay.mjs ref/interaction/attempt01/events.jsonl
+    --verify-screenshots` reproduced all recorded states and PNGs exactly.
 
 ## Earlier exploratory screenshots
 
@@ -181,4 +192,5 @@
 - `Mephis.asm` (layout near line 3238; movement near 4070-4465; status/item
   handling near 6444-6639)
 - `jsbeeb/src/machine-session.js`
+- `ref/interaction/replay.mjs`
 - `out/MrMephisto.ssd`
