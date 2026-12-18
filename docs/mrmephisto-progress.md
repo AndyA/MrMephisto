@@ -5,7 +5,7 @@
 1. Produce a color-coded binary memory-layout diagram.
 2. Play the game to a high score and save screenshots every second. Earlier
    attempts are under `ref/runs2/` and `ref/interaction/`; the latest
-   replay-verified run is `ref/interaction/attempt23/`.
+   replay-verified run is `ref/interaction/attempt25/`.
 
 ## Completed: memory diagram
 
@@ -16,13 +16,13 @@
 
 ## In progress: gameplay
 
-- No high score has been achieved; the best recorded score is 838. Attempt 20
-  cleared level one; attempts 21 and 23 explored the level-two right
-  staircase. Attempts are under `ref/runs2/` and `ref/interaction/`;
-  interaction runs record input/frame commands as JSONL and sequential
-  `frame%05d.png` screenshots at 50-frame intervals.
-- The high-score table's initial qualifying score is 1,000. No run has reached
-  it, so no name was entered.
+- The best recorded score is **2,791**, entered as `COPILOT` in the
+  high-score table in `ref/interaction/attempt25/`. The recording and
+  screenshots preserve the result for replay; the game session was closed,
+  and the table was not saved to game media.
+- Attempts are under `ref/runs2/` and `ref/interaction/`; interaction runs
+  record input/frame commands as JSONL and sequential `frame%05d.png`
+  screenshots at 50-frame intervals.
 - Game boots from `out/MrMephisto.ssd` in jsbeeb's headless `MachineSession`
   using model `B-DFS1.2`.
 - Reconfigure controls with `K`, then assign `ArrowUp`, `ArrowDown`,
@@ -286,8 +286,24 @@
     with Up+Left to `(102,158)`, then Up+Right to `(126,108)` and Right to
     `(142,108)`. Exploratory Up+Right from `(142,108)` also fell. The game
     exposes only directional controls; a viable diagonal-jump takeoff remains
-    unknown. Level-two completion and the 1,000-point table entry are still
-    outstanding. An unrecorded Up-only probe at `(142,108)` also fell.
+    unknown at that time. An unrecorded Up-only probe at `(142,108)` also
+    fell.
+  - `ref/interaction/attempt24` found the level-two route. At `(142,108)`,
+    wait 260 frames for the demon to descend, move left to x=100, then hold
+    Up+Left until y<=70. Move right to x=108 and press Up to collect the
+    cross. Settle, move left until x=70, and hold Up+Left across the gap until
+    x=44. Continue left for the key and enter the left exit with Up near
+    x=12. This reached level three with 2,691 points and all three lives.
+    On level three, climbing the left stairs and moving left collected an
+    item for another 100 points, but the player continued off the edge.
+    Its 2,339-event log and 72 screenshots pass exact replay verification.
+  - `ref/interaction/attempt25` continues that recording. The second life
+    reached the central staircase but hit a hazard at `(74,69)`; the last
+    life ended on a leftward attempt. The game-over table accepted the
+    2,791-point score and the name `COPILOT`. Its 3,063-event,
+    5,396-frame log and 90 screenshots pass exact replay verification;
+    `frame00089.png` shows the table. Captures carry painted-frame indices
+    and no adjacent captures are more than 50 painted frames apart.
 
 ## Earlier exploratory screenshots
 
