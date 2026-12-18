@@ -88,6 +88,15 @@ try {
             case "runFrames": {
                 const result = await session.runFrames(event.requested);
                 assertEqual(result.framesRun, event.actual, `seq ${event.seq} frame count`);
+                if (!result.completed) {
+                    throw new Error(`seq ${event.seq} stopped before a painted frame boundary`);
+                }
+                if (event.completed !== undefined) {
+                    assertEqual(result.completed, event.completed, `seq ${event.seq} frame completion`);
+                }
+                if (event.paintFrame !== undefined) {
+                    assertEqual(session.frameCount, event.paintFrame, `seq ${event.seq} painted frame`);
+                }
                 frames += result.framesRun;
                 assertState(state(session), event.state, `seq ${event.seq} frame state`);
                 break;
@@ -97,6 +106,9 @@ try {
                 break;
             case "capture": {
                 assertState(state(session), event.state, `seq ${event.seq} capture state`);
+                if (event.paintFrame !== undefined) {
+                    assertEqual(session.frameCount, event.paintFrame, `seq ${event.seq} capture frame`);
+                }
                 if (verifyScreenshots) {
                     const actual = Buffer.from(await session.screenshot());
                     const expected = await readFile(resolve(dirname(eventPath), event.path));

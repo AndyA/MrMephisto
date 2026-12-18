@@ -5,7 +5,7 @@
 1. Produce a color-coded binary memory-layout diagram.
 2. Play the game to a high score and save screenshots every second. Earlier
    attempts are under `ref/runs2/` and `ref/interaction/`; the latest
-   replay-verified run is `ref/interaction/attempt18/`.
+   replay-verified run is `ref/interaction/attempt23/`.
 
 ## Completed: memory diagram
 
@@ -17,10 +17,10 @@
 ## In progress: gameplay
 
 - No high score has been achieved; the best recorded score is 838. Attempt 20
-  followed the stair route into level two with all three lives. Attempts are
-  under `ref/runs2/` and `ref/interaction/`; interaction runs record
-  input/frame commands as JSONL and sequential `frame%05d.png` screenshots at
-  50-frame intervals.
+  cleared level one; attempts 21 and 23 explored the level-two right
+  staircase. Attempts are under `ref/runs2/` and `ref/interaction/`;
+  interaction runs record input/frame commands as JSONL and sequential
+  `frame%05d.png` screenshots at 50-frame intervals.
 - The high-score table's initial qualifying score is 1,000. No run has reached
   it, so no name was entered.
 - Game boots from `out/MrMephisto.ssd` in jsbeeb's headless `MachineSession`
@@ -261,13 +261,33 @@
     level two with 838 points and all three lives. Its 580-event, 2,213-frame
     log and 25 screenshots pass exact replay verification. The game-over
     table still requires 1,000 points, so no name was entered.
-  - Level-two route probes following attempt 20 found a safe timing at
-    10 frames after level entry. From `(38,124)`, Down then Right reaches the
-    lower central slope; Up at `(78,165)` followed by three Up+Left steps
-    reaches `(64,124)`, then Right reaches `(80,124)`. Further movement from
-    this platform edge has not been solved, and no level-two objective has
-    been collected. These probes were exploratory and are not in the replay
-    log.
+  - `ref/interaction/attempt21` used the same level-one timing and tested the
+    user's level-two jump suggestion. After a 10-frame level-two delay, the
+    player crossed the central lower platform, climbed the right staircase,
+    and reached `(142,108)`. Up+Left toward the left platform fell at
+    `(138,103)`; score remained 838 and no objective was collected. Its
+    1,309-event, 3,074-frame log and 42 screenshots pass exact replay
+    verification.
+  - `ref/interaction/attempt22` replayed the 838-point attempt-20 prefix and
+    continued with painted-frame metadata on every frame run and capture.
+    The replay harness now rejects incomplete frame runs and mismatched
+    painted-frame indices. Its 732-event, 2,347-frame log and 29 screenshots
+    pass exact replay verification. The repeated level-two stair approach
+    died at `(40,124)` before reaching the right-side route; score remained
+    838.
+  - `ref/interaction/attempt23` used the proven attempt-21 route to reach the
+    right-stair base at `(114,180)`, then climbed Up-only to `(114,108)`.
+    Up+Left fell at `(110,103)`; no item was collected and the score remained
+    838. Its 1,350-event, 3,074-frame log and 42 screenshots include painted
+    frame indices and pass exact replay verification.
+  - The repeatable route to the right ledge is: from the safe left stair at
+    `(38,124)`, Down to `(38,140)`, then Right to `(78,165)`; Down reaches
+    `(78,178)`, and Right continues to `(114,180)`. Climb the right staircase
+    with Up+Left to `(102,158)`, then Up+Right to `(126,108)` and Right to
+    `(142,108)`. Exploratory Up+Right from `(142,108)` also fell. The game
+    exposes only directional controls; a viable diagonal-jump takeoff remains
+    unknown. Level-two completion and the 1,000-point table entry are still
+    outstanding. An unrecorded Up-only probe at `(142,108)` also fell.
 
 ## Earlier exploratory screenshots
 
