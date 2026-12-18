@@ -4,8 +4,8 @@
 
 1. Produce a color-coded binary memory-layout diagram.
 2. Play the game to a high score and save screenshots every second. Earlier
-   attempts are under `ref/runs2/` and `ref/interaction/`; the latest replay
-   log and screenshots are under `ref/interaction/attempt05/`.
+   attempts are under `ref/runs2/` and `ref/interaction/`; the latest
+   replay-verified run is `ref/interaction/attempt18/`.
 
 ## Completed: memory diagram
 
@@ -16,10 +16,13 @@
 
 ## In progress: gameplay
 
-- No high score has been achieved; the best score is still 728. Earlier attempts
-  are under `ref/runs2/`. The latest attempt records input/frame commands as
-  JSONL and sequential `frame%05d.png` screenshots at 50-frame intervals in
-  `ref/interaction/attempt01/`.
+- No high score has been achieved; the best recorded score is 838. Attempt 20
+  followed the stair route into level two with all three lives. Attempts are
+  under `ref/runs2/` and `ref/interaction/`; interaction runs record
+  input/frame commands as JSONL and sequential `frame%05d.png` screenshots at
+  50-frame intervals.
+- The high-score table's initial qualifying score is 1,000. No run has reached
+  it, so no name was entered.
 - Game boots from `out/MrMephisto.ssd` in jsbeeb's headless `MachineSession`
   using model `B-DFS1.2`.
 - Reconfigure controls with `K`, then assign `ArrowUp`, `ArrowDown`,
@@ -191,6 +194,80 @@
     each have ordered `events.jsonl` input/frame records and 50-frame
     screenshots; all three passed replay verification. The early timing
     probes did not improve on the best 728-point run.
+  - `ref/interaction/attempt06` waited with no controls on the stairs. The
+    player slid down to the lower platform while the demon moved; the run lost
+    a life and ended at score zero. Its 166-event, 2,137-frame log and 21
+    screenshots pass replay verification. Lesson: do not leave the player
+    idle on a stair.
+  - `ref/interaction/attempt07` held Up+Right from the left staircase and
+    reached the upper platform at `(84,53)`, confirming that continuous climb
+    input avoids the slide. Starting too early left the horizontal demon at
+    X=110, which caught the player at X=100 before the ring. Its 207-event,
+    1,566-frame log and 9 screenshots pass replay verification.
+  - `ref/interaction/attempt08` waited for the known start window
+    (horizontal demon X=48; stair demons `(78,72)` and `(66,168)`). The player
+    reached `(74,69)` but pressing Up there entered the locked exit and caused
+    a death. Its 1,019-event, 2,363-frame log and 25 screenshots pass replay
+    verification.
+  - `ref/interaction/attempt09` repeated the timing but held Up+Right one
+    burst too long past `(72,69)`, falling at the doorway edge before reaching
+    the ring. Its 1,023-event, 2,401-frame log and 26 screenshots pass replay
+    verification.
+  - `ref/interaction/attempt10` repeated the known timing, stopped the
+    diagonal climb at about `(72,69)`, stepped right across the doorway to
+    `(88,79)`, and climbed to the upper platform. It collected the ring at
+    `(144,53)`, returned left only to X=80, and exited level one. The game
+    reached level two with 724 points and all three lives; the best remains
+    728 and the 1,000-point high-score threshold is not yet met. Its
+    1,564-event, 2,831-frame log and 34 screenshots pass replay verification.
+  - `ref/interaction/attempt11` replayed attempt 10 and explored level two.
+    The left stair reached `(40,124)`, where the player died before reaching
+    an objective. Its 1,773-event log and 38 screenshots pass replay
+    verification.
+  - `ref/interaction/attempt12` began the level-two route immediately after
+    the transition. Up+Left reached `(34,124)` safely from `(38,135)`, but
+    continuing the diagonal fell at `(30,120)`. Its 1,722-event log and 35
+    screenshots pass replay verification.
+  - `ref/interaction/attempt13` tested Down+Right across the lower gap from
+    `(14,180)`; it caused a death and respawned at the start with two lives.
+    Its 1,605-event log and 35 screenshots pass replay verification.
+  - `ref/interaction/attempt14` tested Down+Right from the left staircase at
+    `(38,135)`; it also ended in a death and respawn. Its 1,710-event log and
+    37 screenshots pass replay verification.
+  - `ref/interaction/attempt15` tried the level-one route without a timing
+    delay. It reached `(96,55)`, but the horizontal demon at X=120 caught the
+    player at `(106,60)` before the ring. Score remained zero. Its 201-event
+    log and 10 screenshots pass replay verification.
+  - `ref/interaction/attempt16` routed around the fixed level-two stair
+    hazard and tested Up+Right from the left edge of the ledge. The player
+    died at `(10,124)` before reaching an item. Its 1,790-event log and 36
+    screenshots pass replay verification.
+  - `ref/interaction/attempt17` descended Down+Right from `(34,124)` to
+    `(56,148)`, but continuing toward the central platform ended in a death
+    and respawn. Its 1,959-event log and 40 screenshots pass replay
+    verification.
+  - `ref/interaction/attempt18` continued from `(56,148)` with Down-only;
+    the player fell to `(56,188)` and died rather than landing on the central
+    platform. Its 1,926-event log and 39 screenshots pass replay verification.
+  - `ref/interaction/attempt19` contains timing studies rather than recorded
+    gameplay. Restoring one exact emulator snapshot, an exhaustive scan of
+    delays 0–530 found 19 successful level-one clears. The earliest was delay
+    497 (829 points); the best was 838 at delays 524–526. Results are in
+    `timing-sweep-frames.json`. A separate level-two scan of delays 0–500 in
+    five-frame steps found 29 timings that safely reached `(38,124)`; results
+    are in `level2-stair-scan.json`.
+  - `ref/interaction/attempt20` is the recorded best run so far. Starting the
+    level-one route after a 524-frame delay collected the ring and entered
+    level two with 838 points and all three lives. Its 580-event, 2,213-frame
+    log and 25 screenshots pass exact replay verification. The game-over
+    table still requires 1,000 points, so no name was entered.
+  - Level-two route probes following attempt 20 found a safe timing at
+    10 frames after level entry. From `(38,124)`, Down then Right reaches the
+    lower central slope; Up at `(78,165)` followed by three Up+Left steps
+    reaches `(64,124)`, then Right reaches `(80,124)`. Further movement from
+    this platform edge has not been solved, and no level-two objective has
+    been collected. These probes were exploratory and are not in the replay
+    log.
 
 ## Earlier exploratory screenshots
 

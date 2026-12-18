@@ -1,0 +1,5268 @@
+{
+  "delays": [
+    10,
+    20,
+    30,
+    40,
+    60,
+    70,
+    80,
+    90,
+    110,
+    120,
+    130,
+    140,
+    160,
+    170,
+    180,
+    190,
+    210,
+    220,
+    230,
+    240,
+    260,
+    270,
+    280,
+    290,
+    310,
+    320,
+    330,
+    340,
+    360,
+    370,
+    380,
+    390,
+    410,
+    420,
+    430,
+    440,
+    460,
+    470,
+    480,
+    490,
+    510,
+    520,
+    530,
+    540,
+    560,
+    570,
+    580,
+    590,
+    610,
+    620,
+    630,
+    640,
+    660,
+    670,
+    680,
+    690,
+    710,
+    720,
+    730,
+    740,
+    760,
+    770,
+    780,
+    790,
+    810,
+    820,
+    830,
+    840,
+    860,
+    870,
+    880,
+    890
+  ],
+  "results": [
+    {
+      "delay": 10,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 995,
+        "demonX": 156,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          114,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 925,
+        "demonX": 122,
+        "objectsX": [
+          8,
+          8,
+          8,
+          18,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 20,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 993,
+        "demonX": 156,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          108,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 917,
+        "demonX": 118,
+        "objectsX": [
+          8,
+          8,
+          8,
+          34,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 30,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 991,
+        "demonX": 154,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          112,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 923,
+        "demonX": 120,
+        "objectsX": [
+          8,
+          8,
+          8,
+          22,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 40,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 989,
+        "demonX": 154,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          110,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 919,
+        "demonX": 118,
+        "objectsX": [
+          8,
+          8,
+          8,
+          30,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 60,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 984,
+        "demonX": 152,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          106,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 913,
+        "demonX": 116,
+        "objectsX": [
+          8,
+          8,
+          8,
+          42,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 70,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 982,
+        "demonX": 150,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          104,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 904,
+        "demonX": 112,
+        "objectsX": [
+          8,
+          8,
+          8,
+          60,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 80,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 980,
+        "demonX": 150,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          104,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 904,
+        "demonX": 112,
+        "objectsX": [
+          8,
+          8,
+          8,
+          60,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 90,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 978,
+        "demonX": 148,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          102,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 902,
+        "demonX": 110,
+        "objectsX": [
+          8,
+          8,
+          8,
+          64,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 110,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 973,
+        "demonX": 146,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          82,
+          57
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 920,
+        "demonX": 120,
+        "objectsX": [
+          8,
+          8,
+          8,
+          28,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 120,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 971,
+        "demonX": 144,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          104,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 907,
+        "demonX": 112,
+        "objectsX": [
+          8,
+          8,
+          8,
+          54,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 130,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 969,
+        "demonX": 144,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          102,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 903,
+        "demonX": 110,
+        "objectsX": [
+          8,
+          8,
+          8,
+          62,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 140,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 967,
+        "demonX": 142,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          98,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 892,
+        "demonX": 106,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 160,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 962,
+        "demonX": 140,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          98,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 893,
+        "demonX": 106,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 170,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 960,
+        "demonX": 140,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          86,
+          57
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 897,
+        "demonX": 108,
+        "objectsX": [
+          8,
+          8,
+          8,
+          74,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 180,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 958,
+        "demonX": 138,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          98,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 895,
+        "demonX": 106,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 190,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 956,
+        "demonX": 136,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          82,
+          57
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 905,
+        "demonX": 112,
+        "objectsX": [
+          8,
+          8,
+          8,
+          58,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 210,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 951,
+        "demonX": 134,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          90,
+          68
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 892,
+        "demonX": 106,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 220,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 949,
+        "demonX": 134,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          91
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 867,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          78,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 230,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 947,
+        "demonX": 132,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          88,
+          71
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 895,
+        "demonX": 106,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 240,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 945,
+        "demonX": 132,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          82,
+          72
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 893,
+        "demonX": 106,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 260,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 940,
+        "demonX": 130,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          78,
+          68
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 891,
+        "demonX": 104,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 270,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 938,
+        "demonX": 128,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 889,
+        "demonX": 104,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 280,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 936,
+        "demonX": 128,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          105
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 854,
+        "demonX": 86,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          91,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 290,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 934,
+        "demonX": 126,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          86,
+          74
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 880,
+        "demonX": 100,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          65,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 310,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 929,
+        "demonX": 124,
+        "objectsX": [
+          8,
+          8,
+          8,
+          10,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          88,
+          93
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 874,
+        "demonX": 96,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          71,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 320,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 927,
+        "demonX": 122,
+        "objectsX": [
+          8,
+          8,
+          8,
+          14,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          74
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 879,
+        "demonX": 98,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          66,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 330,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 925,
+        "demonX": 122,
+        "objectsX": [
+          8,
+          8,
+          8,
+          18,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          73
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 876,
+        "demonX": 98,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          69,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 340,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 923,
+        "demonX": 120,
+        "objectsX": [
+          8,
+          8,
+          8,
+          22,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          63
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 873,
+        "demonX": 96,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          72,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 360,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 918,
+        "demonX": 118,
+        "objectsX": [
+          8,
+          8,
+          8,
+          32,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          82,
+          96
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 865,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          74,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          80,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 370,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 916,
+        "demonX": 118,
+        "objectsX": [
+          8,
+          8,
+          8,
+          36,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          82,
+          94
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 865,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          74,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          80,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 380,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 914,
+        "demonX": 116,
+        "objectsX": [
+          8,
+          8,
+          8,
+          40,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          91
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 865,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          74,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          80,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 390,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 912,
+        "demonX": 114,
+        "objectsX": [
+          8,
+          8,
+          8,
+          44,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          106
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 865,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          74,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          80,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 410,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 907,
+        "demonX": 112,
+        "objectsX": [
+          8,
+          8,
+          8,
+          54,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          70,
+          94
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 864,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          72,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          81,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 420,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 905,
+        "demonX": 112,
+        "objectsX": [
+          8,
+          8,
+          8,
+          58,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          66,
+          87
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 861,
+        "demonX": 90,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          84,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 430,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 903,
+        "demonX": 110,
+        "objectsX": [
+          8,
+          8,
+          8,
+          62,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          129
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 853,
+        "demonX": 86,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          92,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 440,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 901,
+        "demonX": 110,
+        "objectsX": [
+          8,
+          8,
+          8,
+          66,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          72,
+          107
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 853,
+        "demonX": 86,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          92,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 460,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 896,
+        "demonX": 108,
+        "objectsX": [
+          8,
+          8,
+          8,
+          76,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          68,
+          130
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 852,
+        "demonX": 86,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          93,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 470,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 894,
+        "demonX": 106,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          78,
+          67
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 844,
+        "demonX": 82,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          101,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 480,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 892,
+        "demonX": 106,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          62
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 842,
+        "demonX": 80,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          103,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 490,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 890,
+        "demonX": 104,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          62
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 842,
+        "demonX": 80,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          103,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 510,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 885,
+        "demonX": 102,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          78,
+          60
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 702,
+        "demonX": 10,
+        "objectsX": [
+          8,
+          68,
+          62,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          147,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 520,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 883,
+        "demonX": 100,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          62,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          78,
+          108
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 836,
+        "demonX": 78,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          109,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 530,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 881,
+        "demonX": 100,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          64,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 2,
+        "dead": 0,
+        "score": 833,
+        "scoreBytes": [
+          51,
+          8,
+          0,
+          0
+        ],
+        "bonus": 2000,
+        "demonX": 160,
+        "objectsX": [
+          8,
+          8,
+          80,
+          44,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          116,
+          183,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": true
+    },
+    {
+      "delay": 540,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 879,
+        "demonX": 98,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          66,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          62
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 826,
+        "demonX": 72,
+        "objectsX": [
+          8,
+          8,
+          18,
+          72,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          119,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 560,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 874,
+        "demonX": 96,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          71,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          72,
+          68
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 827,
+        "demonX": 72,
+        "objectsX": [
+          8,
+          8,
+          16,
+          70,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          118,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 570,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 872,
+        "demonX": 96,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          73,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 2,
+        "dead": 0,
+        "score": 813,
+        "scoreBytes": [
+          19,
+          8,
+          0,
+          0
+        ],
+        "bonus": 2000,
+        "demonX": 160,
+        "objectsX": [
+          8,
+          46,
+          82,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          136,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": true
+    },
+    {
+      "delay": 580,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 870,
+        "demonX": 94,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          75,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          58
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 718,
+        "demonX": 18,
+        "objectsX": [
+          8,
+          36,
+          82,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          131,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 590,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 868,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          77,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 2,
+        "dead": 0,
+        "score": 816,
+        "scoreBytes": [
+          22,
+          8,
+          0,
+          0
+        ],
+        "bonus": 2000,
+        "demonX": 160,
+        "objectsX": [
+          8,
+          40,
+          82,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          133,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": true
+    },
+    {
+      "delay": 610,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 863,
+        "demonX": 90,
+        "objectsX": [
+          8,
+          8,
+          8,
+          70,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          82,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 2,
+        "dead": 0,
+        "score": 822,
+        "scoreBytes": [
+          34,
+          8,
+          0,
+          0
+        ],
+        "bonus": 2000,
+        "demonX": 160,
+        "objectsX": [
+          8,
+          28,
+          82,
+          44,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          127,
+          188,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": true
+    },
+    {
+      "delay": 620,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 861,
+        "demonX": 90,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          84,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          82,
+          57
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 809,
+        "demonX": 64,
+        "objectsX": [
+          8,
+          8,
+          52,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          136,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 630,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 859,
+        "demonX": 88,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          86,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          57
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 808,
+        "demonX": 64,
+        "objectsX": [
+          8,
+          8,
+          54,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          137,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 640,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 857,
+        "demonX": 88,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          88,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          58
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 705,
+        "demonX": 12,
+        "objectsX": [
+          8,
+          62,
+          68,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          144,
+          60,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 660,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 852,
+        "demonX": 86,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          93,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          92,
+          61
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 796,
+        "demonX": 58,
+        "objectsX": [
+          8,
+          8,
+          78,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          149,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 670,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 850,
+        "demonX": 84,
+        "objectsX": [
+          8,
+          8,
+          8,
+          72,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          95,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          84,
+          66
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 797,
+        "demonX": 58,
+        "objectsX": [
+          8,
+          8,
+          76,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          148,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 680,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 848,
+        "demonX": 84,
+        "objectsX": [
+          8,
+          8,
+          8,
+          76,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          97,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          84,
+          67
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 796,
+        "demonX": 58,
+        "objectsX": [
+          8,
+          8,
+          78,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          149,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 690,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 846,
+        "demonX": 82,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          99,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          72
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 797,
+        "demonX": 58,
+        "objectsX": [
+          8,
+          8,
+          76,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          148,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 710,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 841,
+        "demonX": 80,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          104,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          63
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 793,
+        "demonX": 56,
+        "objectsX": [
+          8,
+          8,
+          78,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          152,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 720,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 839,
+        "demonX": 78,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          106,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          86,
+          86
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 783,
+        "demonX": 50,
+        "objectsX": [
+          8,
+          8,
+          78,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          66,
+          162,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 730,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 837,
+        "demonX": 78,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          108,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          86,
+          80
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 782,
+        "demonX": 50,
+        "objectsX": [
+          8,
+          8,
+          78,
+          76,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          67,
+          163,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 740,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 835,
+        "demonX": 76,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          110,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          77
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 782,
+        "demonX": 50,
+        "objectsX": [
+          8,
+          8,
+          78,
+          76,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          67,
+          163,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 760,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 830,
+        "demonX": 74,
+        "objectsX": [
+          8,
+          8,
+          10,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          115,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          78
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 781,
+        "demonX": 50,
+        "objectsX": [
+          8,
+          8,
+          78,
+          74,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          68,
+          164,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 770,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 828,
+        "demonX": 74,
+        "objectsX": [
+          8,
+          8,
+          14,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          117,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          73
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 780,
+        "demonX": 50,
+        "objectsX": [
+          8,
+          8,
+          78,
+          72,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          69,
+          165,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 780,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 826,
+        "demonX": 72,
+        "objectsX": [
+          8,
+          8,
+          18,
+          72,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          119,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          62
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 778,
+        "demonX": 48,
+        "objectsX": [
+          8,
+          8,
+          78,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          71,
+          167,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 790,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 824,
+        "demonX": 70,
+        "objectsX": [
+          8,
+          8,
+          22,
+          76,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          121,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          82,
+          99
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 768,
+        "demonX": 44,
+        "objectsX": [
+          8,
+          8,
+          72,
+          64,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          81,
+          177,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 810,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 819,
+        "demonX": 68,
+        "objectsX": [
+          8,
+          8,
+          32,
+          86,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          126,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          97
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 771,
+        "demonX": 44,
+        "objectsX": [
+          8,
+          8,
+          78,
+          64,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          78,
+          174,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 820,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 817,
+        "demonX": 68,
+        "objectsX": [
+          8,
+          8,
+          36,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          128,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          108
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 768,
+        "demonX": 44,
+        "objectsX": [
+          8,
+          8,
+          72,
+          64,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          81,
+          177,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 830,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 815,
+        "demonX": 66,
+        "objectsX": [
+          8,
+          8,
+          40,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          130,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          70,
+          98
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 767,
+        "demonX": 42,
+        "objectsX": [
+          8,
+          8,
+          70,
+          64,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          82,
+          178,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 840,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 812,
+        "demonX": 66,
+        "objectsX": [
+          8,
+          8,
+          44,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          132,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          70,
+          96
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 767,
+        "demonX": 42,
+        "objectsX": [
+          8,
+          8,
+          70,
+          64,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          82,
+          178,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 860,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 808,
+        "demonX": 64,
+        "objectsX": [
+          8,
+          8,
+          54,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          137,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          126
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 758,
+        "demonX": 38,
+        "objectsX": [
+          8,
+          8,
+          68,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          91,
+          180,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 870,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 806,
+        "demonX": 62,
+        "objectsX": [
+          8,
+          8,
+          58,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          139,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          133
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 757,
+        "demonX": 38,
+        "objectsX": [
+          8,
+          8,
+          68,
+          82,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          92,
+          180,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 880,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 804,
+        "demonX": 60,
+        "objectsX": [
+          8,
+          8,
+          62,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          141,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          131
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 757,
+        "demonX": 38,
+        "objectsX": [
+          8,
+          8,
+          68,
+          82,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          92,
+          180,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    },
+    {
+      "delay": 890,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 801,
+        "demonX": 60,
+        "objectsX": [
+          8,
+          8,
+          66,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          143,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          68,
+          128
+        ],
+        "level": 1,
+        "dead": 255,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 757,
+        "demonX": 38,
+        "objectsX": [
+          8,
+          8,
+          68,
+          82,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          92,
+          180,
+          0,
+          0
+        ]
+      },
+      "reachedLevel2": false
+    }
+  ],
+  "successes": [
+    {
+      "delay": 530,
+      "score": 833,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 881,
+        "demonX": 100,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          64,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "delay": 570,
+      "score": 813,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 872,
+        "demonX": 96,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          73,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "delay": 590,
+      "score": 816,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 868,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          77,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "delay": 610,
+      "score": 822,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "level": 1,
+        "dead": 0,
+        "score": 0,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bonus": 863,
+        "demonX": 90,
+        "objectsX": [
+          8,
+          8,
+          8,
+          70,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          82,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

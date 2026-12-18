@@ -1,0 +1,1736 @@
+{
+  "route": "attempt10 stair route, start delay varied",
+  "delays": [
+    0,
+    50,
+    100,
+    150,
+    200,
+    250,
+    300,
+    350,
+    400,
+    450,
+    500,
+    550,
+    600,
+    650,
+    700,
+    750,
+    800,
+    850,
+    900
+  ],
+  "results": [
+    {
+      "delay": 0,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          152,
+          9,
+          0
+        ],
+        "bonus": 998,
+        "lives": 3,
+        "demonX": 158,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          106,
+          60
+        ],
+        "animation": 16,
+        "environment": 3,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          16,
+          9,
+          0
+        ],
+        "bonus": 910,
+        "lives": 3,
+        "demonX": 114,
+        "objectsX": [
+          8,
+          8,
+          8,
+          48,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1429,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 50,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          134,
+          9,
+          0
+        ],
+        "bonus": 986,
+        "lives": 3,
+        "demonX": 152,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          57
+        ],
+        "animation": 84,
+        "environment": 3,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          55,
+          9,
+          0
+        ],
+        "bonus": 937,
+        "lives": 3,
+        "demonX": 128,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1313,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 100,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          118,
+          9,
+          0
+        ],
+        "bonus": 976,
+        "lives": 3,
+        "demonX": 146,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          106,
+          60
+        ],
+        "animation": 12,
+        "environment": 3,
+        "collision": 7,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          9,
+          9,
+          0
+        ],
+        "bonus": 909,
+        "lives": 3,
+        "demonX": 114,
+        "objectsX": [
+          8,
+          8,
+          8,
+          50,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1434,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 150,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          100,
+          9,
+          0
+        ],
+        "bonus": 964,
+        "lives": 3,
+        "demonX": 142,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          98,
+          58
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          153,
+          8,
+          0
+        ],
+        "bonus": 899,
+        "lives": 3,
+        "demonX": 108,
+        "objectsX": [
+          8,
+          8,
+          8,
+          70,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1480,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 200,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          83,
+          9,
+          0
+        ],
+        "bonus": 953,
+        "lives": 3,
+        "demonX": 136,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          57
+        ],
+        "animation": 84,
+        "environment": 3,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          4,
+          9,
+          0
+        ],
+        "bonus": 904,
+        "lives": 3,
+        "demonX": 112,
+        "objectsX": [
+          8,
+          8,
+          8,
+          60,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1463,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 250,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          66,
+          9,
+          0
+        ],
+        "bonus": 942,
+        "lives": 3,
+        "demonX": 130,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          78,
+          68
+        ],
+        "animation": 92,
+        "environment": 2,
+        "collision": 3,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          145,
+          8,
+          0
+        ],
+        "bonus": 891,
+        "lives": 3,
+        "demonX": 104,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1525,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 300,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          49,
+          9,
+          0
+        ],
+        "bonus": 931,
+        "lives": 3,
+        "demonX": 124,
+        "objectsX": [
+          8,
+          8,
+          8,
+          8,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          86,
+          77
+        ],
+        "animation": 84,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          121,
+          8,
+          0
+        ],
+        "bonus": 879,
+        "lives": 3,
+        "demonX": 98,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          66,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1587,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 350,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          32,
+          9,
+          0
+        ],
+        "bonus": 920,
+        "lives": 3,
+        "demonX": 120,
+        "objectsX": [
+          8,
+          8,
+          8,
+          28,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          97
+        ],
+        "animation": 84,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          103,
+          8,
+          0
+        ],
+        "bonus": 867,
+        "lives": 3,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          78,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1649,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 400,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          9,
+          9,
+          0
+        ],
+        "bonus": 909,
+        "lives": 3,
+        "demonX": 114,
+        "objectsX": [
+          8,
+          8,
+          8,
+          50,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          70,
+          101
+        ],
+        "animation": 88,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          98,
+          8,
+          0
+        ],
+        "bonus": 862,
+        "lives": 3,
+        "demonX": 90,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          83,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1675,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 450,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          152,
+          8,
+          0
+        ],
+        "bonus": 898,
+        "lives": 3,
+        "demonX": 108,
+        "objectsX": [
+          8,
+          8,
+          8,
+          72,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          68,
+          133
+        ],
+        "animation": 84,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          82,
+          8,
+          0
+        ],
+        "bonus": 852,
+        "lives": 3,
+        "demonX": 86,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          93,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1737,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 500,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          135,
+          8,
+          0
+        ],
+        "bonus": 887,
+        "lives": 3,
+        "demonX": 102,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          60,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          127
+        ],
+        "animation": 88,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          53,
+          8,
+          0
+        ],
+        "bonus": 835,
+        "lives": 3,
+        "demonX": 76,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          110,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1811,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 550,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          118,
+          8,
+          0
+        ],
+        "bonus": 876,
+        "lives": 3,
+        "demonX": 98,
+        "objectsX": [
+          8,
+          8,
+          8,
+          78,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          69,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          62
+        ],
+        "animation": 84,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          38,
+          8,
+          0
+        ],
+        "bonus": 826,
+        "lives": 3,
+        "demonX": 72,
+        "objectsX": [
+          8,
+          8,
+          18,
+          72,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          119,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1813,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 600,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          101,
+          8,
+          0
+        ],
+        "bonus": 865,
+        "lives": 3,
+        "demonX": 92,
+        "objectsX": [
+          8,
+          8,
+          8,
+          74,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          80,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          86,
+          59
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          152,
+          7,
+          0
+        ],
+        "bonus": 798,
+        "lives": 3,
+        "demonX": 58,
+        "objectsX": [
+          8,
+          8,
+          74,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          147,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1938,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 650,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          84,
+          8,
+          0
+        ],
+        "bonus": 854,
+        "lives": 3,
+        "demonX": 86,
+        "objectsX": [
+          8,
+          8,
+          8,
+          68,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          91,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          92,
+          61
+        ],
+        "animation": 84,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          150,
+          7,
+          0
+        ],
+        "bonus": 796,
+        "lives": 3,
+        "demonX": 58,
+        "objectsX": [
+          8,
+          8,
+          78,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          149,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1949,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 700,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          67,
+          8,
+          0
+        ],
+        "bonus": 843,
+        "lives": 3,
+        "demonX": 80,
+        "objectsX": [
+          8,
+          8,
+          8,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          102,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          76,
+          78
+        ],
+        "animation": 88,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          151,
+          7,
+          0
+        ],
+        "bonus": 797,
+        "lives": 3,
+        "demonX": 58,
+        "objectsX": [
+          8,
+          8,
+          76,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          148,
+          0,
+          0
+        ]
+      },
+      "framesRun": 1963,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 750,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          50,
+          8,
+          0
+        ],
+        "bonus": 832,
+        "lives": 3,
+        "demonX": 76,
+        "objectsX": [
+          8,
+          8,
+          8,
+          72,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          113,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          80,
+          75
+        ],
+        "animation": 84,
+        "environment": 2,
+        "collision": 3,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          130,
+          7,
+          0
+        ],
+        "bonus": 782,
+        "lives": 3,
+        "demonX": 50,
+        "objectsX": [
+          8,
+          8,
+          78,
+          76,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          67,
+          163,
+          0,
+          0
+        ]
+      },
+      "framesRun": 2025,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 800,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          33,
+          8,
+          0
+        ],
+        "bonus": 821,
+        "lives": 3,
+        "demonX": 70,
+        "objectsX": [
+          8,
+          8,
+          28,
+          82,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          124,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          74,
+          100
+        ],
+        "animation": 84,
+        "environment": 2,
+        "collision": 3,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          88,
+          7,
+          0
+        ],
+        "bonus": 758,
+        "lives": 3,
+        "demonX": 38,
+        "objectsX": [
+          8,
+          8,
+          68,
+          80,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          91,
+          180,
+          0,
+          0
+        ]
+      },
+      "framesRun": 2123,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 850,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          16,
+          8,
+          0
+        ],
+        "bonus": 810,
+        "lives": 3,
+        "demonX": 64,
+        "objectsX": [
+          8,
+          8,
+          50,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          135,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          66,
+          97
+        ],
+        "animation": 92,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          102,
+          7,
+          0
+        ],
+        "bonus": 766,
+        "lives": 3,
+        "demonX": 42,
+        "objectsX": [
+          8,
+          8,
+          68,
+          64,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          83,
+          179,
+          0,
+          0
+        ]
+      },
+      "framesRun": 2113,
+      "reachedLevel2": false,
+      "score": 0
+    },
+    {
+      "delay": 900,
+      "start": {
+        "player": [
+          4,
+          180
+        ],
+        "animation": 255,
+        "environment": 3,
+        "collision": 0,
+        "dead": 0,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          153,
+          7,
+          0
+        ],
+        "bonus": 799,
+        "lives": 3,
+        "demonX": 58,
+        "objectsX": [
+          8,
+          8,
+          72,
+          88,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          60,
+          146,
+          0,
+          0
+        ]
+      },
+      "state": {
+        "player": [
+          68,
+          126
+        ],
+        "animation": 84,
+        "environment": 2,
+        "collision": 0,
+        "dead": 255,
+        "level": 1,
+        "scoreBytes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "score": 0,
+        "bonusBytes": [
+          87,
+          7,
+          0
+        ],
+        "bonus": 757,
+        "lives": 3,
+        "demonX": 38,
+        "objectsX": [
+          8,
+          8,
+          68,
+          82,
+          0,
+          0
+        ],
+        "objectsY": [
+          60,
+          60,
+          92,
+          180,
+          0,
+          0
+        ]
+      },
+      "framesRun": 2163,
+      "reachedLevel2": false,
+      "score": 0
+    }
+  ]
+}
