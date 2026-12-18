@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1160" role="img" aria-labelledby="title description">
+  <title id="title">Mr Mephisto binary memory layout</title>
+  <desc id="description">Color-coded address map of the relocated game image, plus the file offset and load-address mapping for the trailing loader.</desc>
+  <defs>
+    <pattern id="uncertain-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#334155"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2"/>
+    </pattern>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #e2e8f0; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #cbd5e1; }
+      .section { font-size: 19px; font-weight: 650; }
+      .label { font-size: 14px; }
+      .small { font-size: 12px; fill: #cbd5e1; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .card { fill: #172033; stroke: #334155; stroke-width: 1; }
+      .card-title { font-size: 16px; font-weight: 650; }
+      .range { font-size: 12px; font-weight: 700; }
+      .detail { font-size: 12px; fill: #cbd5e1; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="1160" fill="#0b1220"/>
+  <text x="60" y="58" class="title">Mr Mephisto — binary memory layout</text>
+  <text x="60" y="86" class="subtitle">The first &amp;3300 bytes are a relocated game image; the final &amp;40 bytes are the loader.</text>
+
+  <g transform="translate(60 112)">
+    <rect width="16" height="16" rx="3" fill="#38bdf8"/>
+    <text x="24" y="13" class="label">Code-dominant</text>
+    <rect x="180" width="16" height="16" rx="3" fill="#4ade80"/>
+    <text x="204" y="13" class="label">Sprite / bitmap graphics</text>
+    <rect x="430" width="16" height="16" rx="3" fill="#fbbf24"/>
+    <text x="454" y="13" class="label">Other embedded data</text>
+    <rect x="650" width="16" height="16" rx="3" fill="url(#uncertain-hatch)"/>
+    <text x="674" y="13" class="label">Mixed / not fully classified</text>
+  </g>
+
+  <text x="60" y="174" class="section">1. Runtime address map — relocated game image</text>
+  <text x="60" y="198" class="small">Runtime addresses &amp;0A00–&amp;3CFF map to the first &amp;3300 file bytes; the game runs from this relocated image.</text>
+
+  <svg x="190" y="212" width="1030" height="84" viewBox="0 0 13056 84" preserveAspectRatio="none" aria-label="Address map from 0A00 to 3D00">
+    <rect x="0" y="30" width="13056" height="38" rx="5" fill="#075985"/>
+    <rect x="0" y="30" width="13056" height="38" rx="5" fill="#38bdf8" opacity=".82"/>
+
+    <rect x="1765" y="30" width="4024" height="38" fill="url(#uncertain-hatch)"/>
+    <rect x="10714" y="30" width="584" height="38" fill="url(#uncertain-hatch)"/>
+    <rect x="11907" y="30" width="484" height="38" fill="url(#uncertain-hatch)"/>
+
+    <g fill="#4ade80">
+      <rect x="1765" y="30" width="944" height="38"/>
+      <rect x="2725" y="30" width="512" height="38"/>
+      <rect x="3237" y="30" width="128" height="38"/>
+      <rect x="3381" y="30" width="176" height="38"/>
+      <rect x="3557" y="30" width="400" height="38"/>
+      <rect x="4037" y="30" width="960" height="38"/>
+      <rect x="4997" y="30" width="672" height="38"/>
+      <rect x="5669" y="30" width="64" height="38"/>
+      <rect x="6934" y="30" width="128" height="38"/>
+      <rect x="9104" y="30" width="384" height="38"/>
+      <rect x="10722" y="30" width="384" height="38"/>
+    </g>
+    <g fill="#fbbf24">
+      <rect x="707" y="30" width="215" height="38"/>
+      <rect x="942" y="30" width="32" height="38"/>
+      <rect x="1362" y="30" width="14" height="38"/>
+      <rect x="1385" y="30" width="8" height="38"/>
+      <rect x="1421" y="30" width="115" height="38"/>
+      <rect x="2709" y="30" width="16" height="38"/>
+      <rect x="3365" y="30" width="16" height="38"/>
+      <rect x="5902" y="30" width="14" height="38"/>
+      <rect x="6389" y="30" width="450" height="38"/>
+      <rect x="8752" y="30" width="160" height="38"/>
+      <rect x="10005" y="30" width="18" height="38"/>
+      <rect x="10229" y="30" width="386" height="38"/>
+      <rect x="10714" y="30" width="8" height="38"/>
+      <rect x="11106" y="30" width="192" height="38"/>
+    </g>
+
+    <g stroke="#cbd5e1" stroke-opacity=".4" stroke-width="1">
+      <path d="M0 22V72 M1024 22V72 M2048 22V72 M3072 22V72 M4096 22V72 M5120 22V72 M6144 22V72 M7168 22V72 M8192 22V72 M9216 22V72 M10240 22V72 M11264 22V72 M12288 22V72"/>
+    </g>
+    <g stroke="#e2e8f0" stroke-width="2">
+      <path d="M0 24V74 M13056 24V74"/>
+    </g>
+  </svg>
+  <g class="small mono" text-anchor="middle">
+    <text x="190" y="310">&amp;0A00</text>
+    <text x="271" y="310">&amp;0E00</text>
+    <text x="352" y="310">&amp;1200</text>
+    <text x="433" y="310">&amp;1600</text>
+    <text x="514" y="310">&amp;1A00</text>
+    <text x="595" y="310">&amp;1E00</text>
+    <text x="675" y="310">&amp;2200</text>
+    <text x="756" y="310">&amp;2600</text>
+    <text x="838" y="310">&amp;2A00</text>
+    <text x="919" y="310">&amp;2E00</text>
+    <text x="1000" y="310">&amp;3200</text>
+    <text x="1080" y="310">&amp;3600</text>
+    <text x="1160" y="310">&amp;3A00</text>
+    <text x="1220" y="310">&amp;3D00</text>
+  </g>
+  <text x="60" y="336" class="small">The map uses the source's identified data regions; blue is code-dominant, not a byte-by-byte proof of executable code.</text>
+
+  <text x="60" y="378" class="section">Identified embedded regions</text>
+
+  <g>
+    <rect x="60" y="396" width="560" height="358" rx="9" class="card"/>
+    <text x="82" y="426" class="card-title" fill="#4ade80">Sprite and bitmap graphics</text>
+    <g class="mono">
+      <text x="82" y="458" class="range" fill="#4ade80">&amp;10E5–&amp;1494</text><text x="220" y="458" class="detail">icons, objects and level-four sprites</text>
+      <text x="82" y="490" class="range" fill="#4ade80">&amp;14A5–&amp;16A4</text><text x="220" y="490" class="detail">staircase-cap animation frames</text>
+      <text x="82" y="522" class="range" fill="#4ade80">&amp;16A5–&amp;1724</text><text x="220" y="522" class="detail">level-two effect bitmap</text>
+      <text x="82" y="554" class="range" fill="#4ade80">&amp;1735–&amp;17E4</text><text x="220" y="554" class="detail">level-background tiles</text>
+      <text x="82" y="586" class="range" fill="#4ade80">&amp;17E5–&amp;1974</text><text x="220" y="586" class="detail">status panels and score digits</text>
+      <text x="82" y="618" class="range" fill="#4ade80">&amp;1985–&amp;1D84</text><text x="220" y="618" class="detail">background bitmap and player sprites</text>
+      <text x="82" y="650" class="range" fill="#4ade80">&amp;1D85–&amp;2064</text><text x="220" y="650" class="detail">level-four bitmaps and tile</text>
+      <text x="82" y="682" class="range" fill="#4ade80">&amp;2516–&amp;2595</text><text x="220" y="682" class="detail">demon sprite</text>
+      <text x="82" y="714" class="range" fill="#4ade80">&amp;2D90–&amp;2F0F</text><text x="220" y="714" class="detail">level graphic tiles</text>
+    </g>
+  </g>
+
+  <g>
+    <rect x="640" y="396" width="580" height="358" rx="9" class="card"/>
+    <text x="662" y="426" class="card-title" fill="#fbbf24">Other embedded data</text>
+    <g class="mono">
+      <text x="662" y="458" class="range" fill="#fbbf24">&amp;0CC3–&amp;0D99</text><text x="804" y="458" class="detail">score heading, OS blocks, key-name table</text>
+      <text x="662" y="483" class="range" fill="#fbbf24">&amp;0DAE–&amp;0DCD</text><text x="804" y="483" class="detail">initial high-score entry</text>
+      <text x="662" y="508" class="range" fill="#fbbf24">&amp;0F52–&amp;0F5F</text><text x="804" y="508" class="detail">default envelope</text>
+      <text x="662" y="533" class="range" fill="#fbbf24">&amp;0F69–&amp;0F70</text><text x="804" y="533" class="detail">sound parameter block</text>
+      <text x="662" y="558" class="range" fill="#fbbf24">&amp;0F8D–&amp;0FFF</text><text x="804" y="558" class="detail">unclassified text/data fragment</text>
+      <text x="662" y="583" class="range" fill="#fbbf24">&amp;1495–&amp;14A4</text><text x="804" y="583" class="detail">player-death palette</text>
+      <text x="662" y="608" class="range" fill="#fbbf24">&amp;1725–&amp;1734</text><text x="804" y="608" class="detail">game palette values</text>
+      <text x="662" y="633" class="range" fill="#fbbf24">&amp;210E–&amp;211B</text><text x="804" y="633" class="detail">CRTC register values</text>
+      <text x="662" y="658" class="range" fill="#fbbf24">&amp;22F5–&amp;24B6</text><text x="804" y="658" class="detail">level-layout streams</text>
+      <text x="662" y="683" class="range" fill="#fbbf24">&amp;2C30–&amp;2CCF</text><text x="804" y="683" class="detail">tables and game data</text>
+      <text x="662" y="708" class="range" fill="#fbbf24">&amp;3115–&amp;3126</text><text x="804" y="708" class="detail">indirect-dispatch addresses</text>
+      <text x="662" y="733" class="range" fill="#fbbf24">&amp;31F5–&amp;3376</text><text x="804" y="733" class="detail">demon action-sequence offsets/data</text>
+    </g>
+  </g>
+
+  <g>
+    <rect x="60" y="774" width="1160" height="76" rx="9" class="card"/>
+    <rect x="82" y="794" width="18" height="18" rx="3" fill="url(#uncertain-hatch)"/>
+    <text x="112" y="808" class="card-title">Mixed / not fully classified</text>
+    <text x="356" y="808" class="small mono">&amp;10E5–&amp;209C graphics and tables (specific graphics above)</text>
+    <text x="356" y="830" class="small mono">&amp;33DA–&amp;3621 sound block and game data (graphics: &amp;33E2–&amp;3561)</text>
+    <text x="862" y="808" class="small mono">&amp;3883–&amp;3A66 game data, including graphics</text>
+  </g>
+
+  <text x="60" y="892" class="section">2. File order and load / execution addresses</text>
+  <text x="60" y="916" class="small">File offsets count from the start of the &amp;3340-byte binary. The game image is copied down by the loader; the loader remains in place.</text>
+
+  <g>
+    <rect x="60" y="936" width="1160" height="76" rx="9" fill="#102a43" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="60" y="936" width="12" height="76" rx="5" fill="#38bdf8"/>
+    <text x="92" y="964" class="card-title">Game image — &amp;3300 bytes</text>
+    <text x="92" y="988" class="small mono">File &amp;0000–&amp;32FF  →  loaded at &amp;1A00–&amp;4CFF  →  copied to &amp;0A00–&amp;3CFF</text>
+  </g>
+  <g>
+    <rect x="60" y="1024" width="1160" height="76" rx="9" fill="#162b3b" stroke="#38bdf8" stroke-width="1.5"/>
+    <rect x="60" y="1024" width="12" height="76" rx="5" fill="#38bdf8"/>
+    <text x="92" y="1052" class="card-title">Loader — &amp;40 bytes</text>
+    <text x="92" y="1076" class="small mono">File &amp;3300–&amp;333F  →  loaded and executed in place at &amp;4D00–&amp;4D3F</text>
+  </g>
+  <text x="60" y="1138" class="small">The source's address comments are after relocation. Broad or uncertain data areas are intentionally not classified as code or sprites.</text>
+</svg>

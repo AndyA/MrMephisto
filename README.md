@@ -79,6 +79,12 @@ image in the output. For the main image, a runtime address maps to file offset
 `address - &0A00`; a loader address maps to `&3300 + (address - &4D00)`.
 Do not disassemble the relocated game at its original load address.
 
+See the [color-coded memory layout diagram](docs/memory-layout.svg) for the
+address ranges of code, graphics and embedded data, plus the file-offset and
+relocation mapping.
+
+![Color-coded memory layout of the binary](docs/memory-layout.svg)
+
 ## Architecture
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for runtime flow and subsystem diagrams.
