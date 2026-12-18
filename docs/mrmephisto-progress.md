@@ -4,8 +4,8 @@
 
 1. Produce a color-coded binary memory-layout diagram.
 2. Play the game to a high score and save screenshots every second. Earlier
-   attempts are under `ref/runs2/`; the latest attempt and replay log are under
-   `ref/interaction/attempt01/`.
+   attempts are under `ref/runs2/` and `ref/interaction/`; the latest replay
+   log and screenshots are under `ref/interaction/attempt05/`.
 
 ## Completed: memory diagram
 
@@ -16,7 +16,7 @@
 
 ## In progress: gameplay
 
-- No high score has been achieved; the score is still 728. Earlier attempts
+- No high score has been achieved; the best score is still 728. Earlier attempts
   are under `ref/runs2/`. The latest attempt records input/frame commands as
   JSONL and sequential `frame%05d.png` screenshots at 50-frame intervals in
   `ref/interaction/attempt01/`.
@@ -174,6 +174,23 @@
     emulated frames; 52 screenshots are saved beside it. Replay with
     `node ref/interaction/replay.mjs ref/interaction/attempt01/events.jsonl
     --verify-screenshots` reproduced all recorded states and PNGs exactly.
+  - `ref/interaction/attempt02` repeated the level-one clear and tested
+    continuous Right, Up+Left, and Up+Right inputs from the level-two ledge.
+    None reached an objective; the run ended at score 728 with zero lives.
+    `frame00052.png` confirms the high-score table still requires 1000. The
+    event log contains 1,226 events and 3,764 explicit frames, with 53
+    screenshots; its states and images also pass the replay verifier.
+  - `ref/interaction/attempt03` tried the level-one route immediately after
+    gameplay began. It reached `(102,60)` but the horizontal demon at X=112
+    caused a death before the objective; score remained zero.
+  - `ref/interaction/attempt04` delayed 200 frames before the route. A stair
+    demon was at `(78,66)` and the player died at `(84,172)` before reaching
+    the upper platform.
+  - `ref/interaction/attempt05` delayed 700 frames. It also died before
+    collecting the level-one objective; score remained zero. Attempts 03–05
+    each have ordered `events.jsonl` input/frame records and 50-frame
+    screenshots; all three passed replay verification. The early timing
+    probes did not improve on the best 728-point run.
 
 ## Earlier exploratory screenshots
 

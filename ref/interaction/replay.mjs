@@ -35,6 +35,8 @@ function state(session) {
         lives: session.memory.read(0x70)[0],
         demonX: session.memory.read(0x59)[0],
         stairDemons: [[xs[2], ys[2]], [xs[3], ys[3]]],
+        objectsX: xs,
+        objectsY: ys,
     };
 }
 
@@ -42,6 +44,16 @@ function assertEqual(actual, expected, label) {
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
         throw new Error(`${label} mismatch: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
     }
+}
+
+function assertState(actual, expected, label) {
+    if (expected && typeof expected === "object" && !Array.isArray(expected)) {
+        for (const [key, value] of Object.entries(expected)) {
+            assertState(actual?.[key], value, `${label}.${key}`);
+        }
+        return;
+    }
+    assertEqual(actual, expected, label);
 }
 
 const session = new MachineSession(header.model, {
@@ -67,24 +79,24 @@ try {
                 break;
             case "keyDown":
                 session.keyDown(event.code);
-                assertEqual(state(session), event.state, `seq ${event.seq} keyDown state`);
+                assertState(state(session), event.state, `seq ${event.seq} keyDown state`);
                 break;
             case "keyUp":
                 session.keyUp(event.code);
-                assertEqual(state(session), event.state, `seq ${event.seq} keyUp state`);
+                assertState(state(session), event.state, `seq ${event.seq} keyUp state`);
                 break;
             case "runFrames": {
                 const result = await session.runFrames(event.requested);
                 assertEqual(result.framesRun, event.actual, `seq ${event.seq} frame count`);
                 frames += result.framesRun;
-                assertEqual(state(session), event.state, `seq ${event.seq} frame state`);
+                assertState(state(session), event.state, `seq ${event.seq} frame state`);
                 break;
             }
             case "observe":
-                assertEqual(state(session), event.state, `seq ${event.seq} observation`);
+                assertState(state(session), event.state, `seq ${event.seq} observation`);
                 break;
             case "capture": {
-                assertEqual(state(session), event.state, `seq ${event.seq} capture state`);
+                assertState(state(session), event.state, `seq ${event.seq} capture state`);
                 if (verifyScreenshots) {
                     const actual = Buffer.from(await session.screenshot());
                     const expected = await readFile(resolve(dirname(eventPath), event.path));
