@@ -14,8 +14,10 @@ Install [BeebAsm](https://github.com/stardot/beebasm) at
 ```sh
 make                            # build out/Mephis and verify SHA-256
 make test                       # verify the binary and run macro tests
+make test-play                  # test the local disk-serving endpoint
 make BEEBASM=/path/to/beebasm test
 make ssd                        # build out/MrMephisto.ssd
+make play                       # build the disk and launch it in jsbeeb
 ```
 
 The checked-in `ref/beebasm` is a macOS ARM64 executable. On a compatible
@@ -25,6 +27,12 @@ high-bit-terminated strings and graphics transposition, including invalid input.
 The `ssd` target uses `dfsimage` (override with `DFSIMAGE=/path/to/dfsimage`)
 to build a single-sided 80-track disk using the assembled `out/Mephis` program
 and the supporting files in `ref/files`.
+
+`make play` uses a local [jsbeeb](https://github.com/mattgodbolt/jsbeeb)
+checkout with its npm dependencies installed. By default it expects
+`../jsbeeb`; override this with `JSBEEB_DIR=/path/to/jsbeeb`. It serves jsbeeb
+and the disk on `127.0.0.1:5173`, opens the browser and boots the disk.
+Set `JSBEEB_PORT` to use another port; press Ctrl-C to stop the server.
 
 ## BeebAsm beautifier
 
