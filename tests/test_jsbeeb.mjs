@@ -50,7 +50,7 @@ test("serves only the configured disk image", async (t) => {
 });
 
 test("launches with the jsbeeb project's Vite configuration", { timeout: 20000 }, async (t) => {
-    const jsbeebDir = resolve(process.env.JSBEEB_DIR ?? "../jsbeeb");
+    const jsbeebDir = resolve(process.env.JSBEEB_DIR ?? "jsbeeb");
     const modules = join(jsbeebDir, "node_modules");
     if (!existsSync(join(modules, "vite", "bin", "vite.js"))) {
         return t.skip("jsbeeb Vite dependency is not installed");

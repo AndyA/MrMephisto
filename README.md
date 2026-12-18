@@ -28,14 +28,21 @@ The `ssd` target uses `dfsimage` (override with `DFSIMAGE=/path/to/dfsimage`)
 to build a single-sided 80-track disk using the assembled `out/Mephis` program
 and the supporting files in `ref/files`.
 
-`make play` uses a local [jsbeeb](https://github.com/mattgodbolt/jsbeeb)
-checkout with its npm dependencies installed. By default it expects
-`../jsbeeb`; override this with `JSBEEB_DIR=/path/to/jsbeeb`. It serves jsbeeb
-and the disk on `127.0.0.1:5173`, opens the browser and boots the disk.
-Set `JSBEEB_PORT` to use another port; press Ctrl-C to stop the server.
-After updating jsbeeb, run `npm install` in its checkout to refresh its
-dependencies. `make test-play` also checks Vite configuration integration when
-that checkout is available.
+`make play` uses the [jsbeeb](https://github.com/mattgodbolt/jsbeeb)
+submodule, which requires Node.js 24.15.0 or later. Initialise it and install
+its npm dependencies before playing:
+
+```sh
+git submodule update --init -- jsbeeb
+npm ci --prefix jsbeeb
+make play
+```
+
+It serves jsbeeb and the disk on `127.0.0.1:5173`, opens the browser and boots
+the disk. Set `JSBEEB_PORT` to use another port; press Ctrl-C to stop the
+server. `JSBEEB_DIR` can override the submodule path. After updating jsbeeb,
+run `npm ci --prefix jsbeeb` again. `make test-play` also checks Vite
+configuration integration when the checkout and dependencies are available.
 
 ## BeebAsm beautifier
 

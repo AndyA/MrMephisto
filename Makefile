@@ -1,6 +1,6 @@
 BEEBASM ?= $(HOME)/.local/bin/beebasm
 DFSIMAGE ?= $(HOME)/bin/dfsimage
-JSBEEB_DIR ?= ../jsbeeb
+JSBEEB_DIR ?= jsbeeb
 JSBEEB_PORT ?= 5173
 
 DFS_FILES := ref/files/!BOOT ref/files/Meph-L ref/files/Mephist
@@ -27,8 +27,10 @@ test-play:
 ssd: $(SSD_IMAGE)
 
 play: $(SSD_IMAGE)
+	@test -f "$(JSBEEB_DIR)/package.json" || \
+		{ echo "jsbeeb checkout not found in $(JSBEEB_DIR); run git submodule update --init -- jsbeeb" >&2; exit 1; }
 	@test -f "$(JSBEEB_DIR)/node_modules/vite/bin/vite.js" || \
-		{ echo "jsbeeb or its Vite dependency not found in $(JSBEEB_DIR)" >&2; exit 1; }
+		{ echo "jsbeeb dependencies not found in $(JSBEEB_DIR); run npm ci --prefix '$(JSBEEB_DIR)'" >&2; exit 1; }
 	@echo 'Opening http://127.0.0.1:$(JSBEEB_PORT)/?disc1=http://127.0.0.1:$(JSBEEB_PORT)/MrMephisto.ssd&autoboot'
 	cd "$(JSBEEB_DIR)" && MR_MEPHISTO_SSD="$(abspath $(SSD_IMAGE))" \
 		JSBEEB_PORT="$(JSBEEB_PORT)" node "$(CURDIR)/bin/jsbeeb-server.mjs"
